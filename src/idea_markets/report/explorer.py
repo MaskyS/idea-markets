@@ -1184,7 +1184,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
   }
   @media (max-width: 720px) { .tw-item { grid-template-columns: 1fr; gap: .3rem; } }
   .tw-item:hover, .tw-item.hl { background: var(--paper-active); }
-  .tw-item.excluded { opacity: .45; }
+  .tw-item.excluded .tw-gauge { color: var(--ink-3); }
   .tw-when {
     font-family: var(--mono);
     font-size: .73rem;
@@ -2256,7 +2256,7 @@ function renderInspector() {
 
         <text x="${PL}" y="${H - 8}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${d0}</text>
         <text x="${(PL + W - PR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${dMid}</text>
-        <text x="${W - PR}" y="${H - 8}" text-anchor="end" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${d1} (settled)</text>
+        <text x="${W - PR}" y="${H - 8}" text-anchor="end" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${d1} (price endpoint)</text>
       </svg>
     </div>
 
