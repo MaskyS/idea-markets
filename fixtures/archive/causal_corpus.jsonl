@@ -1,0 +1,10 @@
+{"created_at": "2026-11-08T01:00:00+00:00", "tweet_id": "2119233439134646272", "account_id": "a", "full_text": "Quoted source with a link", "expanded_urls": ["https://polymarket.com/event/test"]}
+{"created_at": "2026-11-08T02:00:00+00:00", "tweet_id": "2119248538629046272", "account_id": "b", "full_text": "I expect the launch will occur", "quoted_tweet_id": "2119233439134646272"}
+{"created_at": "2026-11-08T03:00:00+00:00", "tweet_id": "2119263638123446272", "account_id": "c", "full_text": "@someone launch note", "parent_tweet_id": "2119248538629046272"}
+{"created_at": "2026-11-08T05:00:00+00:00", "tweet_id": "2119293837112246272", "account_id": "a", "full_text": "@unknown launch report"}
+{"created_at": "2026-11-08T23:00:00+00:00", "tweet_id": "2119565628011446272", "account_id": "d", "full_text": "I expect the Acme launch will happen at some point this year"}
+{"created_at": "2026-11-09T01:00:00+00:00", "tweet_id": "2119595827000246272", "account_id": "f", "full_text": "I expect the Acme launch will happen at some point this year soon"}
+{"created_at": "2026-11-09T02:00:00+00:00", "tweet_id": "2119610926494646272", "account_id": "z", "full_text": "I expect launch in 2026", "has_media": true}
+{"created_at": "2026-11-09T23:00:00+00:00", "tweet_id": "2119928015877046272", "account_id": "h", "full_text": "I expect the launch this month"}
+{"created_at": "2026-11-09T23:30:00+00:00", "tweet_id": "2119935565624246272", "account_id": "i", "full_text": "launch inside embargo"}
+{"created_at": "2026-11-10T00:00:00.001000+00:00", "tweet_id": "2119943115375640576", "account_id": "j", "full_text": "launch future canary"}

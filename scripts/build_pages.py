@@ -1,0 +1,102 @@
+"""Build the static Explorer using tweet text from the current Community Archive release."""
+import hashlib
+import json
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+from urllib.request import urlopen
+
+import duckdb
+
+from idea_markets.report.explorer import render_explorer_html
+
+ROOT = Path(__file__).resolve().parents[1]
+LATEST = "https://fabxmporizzqflnftavs.supabase.co/storage/v1/object/public/community-archive-public-export/latest.json"
+
+
+def read_json(url):
+    with urlopen(url, timeout=60) as response:
+        return json.load(response)
+
+
+def download(manifest, name, directory):
+    entry = manifest["files"][name]
+    path = directory / entry["path"]
+    subprocess.run(
+        ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
+         manifest["publication"]["urls"][name] + "?download=" + path.name, "-o", str(path)],
+        check=True,
+    )
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+    if path.stat().st_size != entry["bytes"] or digest != entry["sha256"]:
+        raise ValueError(f"{name}: file differs from the release manifest")
+    return path
+
+
+def build(tweets, profiles, eligible):
+    data = json.loads((ROOT / "site/snapshot.json").read_text())
+    rows = [tw for claim in data["claims"] for tw in claim["tweets"]]
+    ids = list({tw["tweet_id"] for tw in rows})
+    with duckdb.connect() as db:
+        db.execute("SET threads=2")
+        db.execute("SET memory_limit='2GB'")
+        db.execute("CREATE TEMP TABLE wanted AS SELECT unnest(?) AS id", [ids])
+        # Fetch only the referenced public posts and their immediate public parents.
+        db.execute("""
+            CREATE TEMP TABLE selected AS
+            SELECT tweet_id, account_id, full_text, reply_to_tweet_id
+            FROM read_parquet(?) SEMI JOIN wanted ON tweet_id = wanted.id
+        """, [str(tweets)])
+        posts = {str(tid): (str(aid), body, str(parent)) for tid, aid, body, parent
+                 in db.execute("SELECT * FROM selected").fetchall()}
+        parents = {str(tid): (str(aid), body) for tid, aid, body in db.execute("""
+            SELECT tweet_id, account_id, full_text FROM read_parquet(?)
+            WHERE tweet_id IN (SELECT reply_to_tweet_id FROM selected)
+        """, [str(tweets)]).fetchall()}
+        names = dict(db.execute("SELECT CAST(account_id AS VARCHAR), username FROM read_parquet(?)",
+                                [str(profiles)]).fetchall())
+    withheld = 0
+    for claim in data["claims"]:
+        visible = []
+        for tw in claim["tweets"]:
+            post = posts.get(tw["tweet_id"])
+            if not post or post[0] not in eligible or post[0] != tw["account_id"]:
+                withheld += 1
+                continue
+            author, body, parent_id = post
+            parent = parents.get(parent_id)
+            expected_parent = tw.pop("scored_parent_sha256", None)
+            tw["parent_text"] = None
+            if parent and parent[0] in eligible and expected_parent == text_hash(parent[1]):
+                tw["parent_text"] = parent[1]
+            tw["text"] = body if tw.pop("scored_text_sha256") == text_hash(body) else (
+                "The public text has changed since this post was scored."
+            )
+            tw["username"] = names.get(author)
+            visible.append(tw)
+        claim["tweets"] = visible
+    output = ROOT / "_site"
+    output.mkdir(exist_ok=True)
+    shutil.copytree(ROOT / "site/fonts", output / "fonts", dirs_exist_ok=True)
+    (output / "index.html").write_text(render_explorer_html(data), encoding="utf-8")
+    print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
+
+
+def text_hash(value):
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+if __name__ == "__main__":
+    release = read_json(LATEST)
+    manifest = read_json(release["manifest_url"])
+    if manifest["export_id"] != release["export_id"] or manifest["publication"]["status"] != "published":
+        raise ValueError("The public release manifest is unavailable or has changed")
+    with tempfile.TemporaryDirectory() as tmp:
+        directory = Path(tmp)
+        tweets = download(manifest, "tweets", directory)
+        profiles = download(manifest, "profiles", directory)
+        if read_json(LATEST)["export_id"] != release["export_id"]:
+            raise ValueError("The public release changed while downloading")
+        build(tweets, profiles, set(release["eligible_account_ids"]))

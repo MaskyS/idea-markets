@@ -1,0 +1,120 @@
+{
+  "description": "Frozen S0 golden fixtures for 1e-9 cross-verification between independent S6/S7 implementations (Opus 5.5 ref_math vs GPT-6.2 Astra signal/evaluate).",
+  "scoring_cases": {
+    "binary_basic": {
+      "y": 1,
+      "p_market": 0.60,
+      "p_tw": 0.70,
+      "eps": 0.0002,
+      "expected_brier_market": 0.16,
+      "expected_brier_tw": 0.09,
+      "expected_brier_diff": 0.07,
+      "expected_raw_log_gain_nats": 0.15415067982725836
+    },
+    "multiclass_basic": {
+      "probs": [0.2, 0.5, 0.3],
+      "y_index": 1,
+      "expected_multiclass_brier": 0.38,
+      "expected_rps_ordered": 0.065
+    },
+    "crps_point_mass": {
+      "point_prediction": 10.0,
+      "y_numeric": 13.0,
+      "expected_crps": 3.0
+    }
+  },
+  "aggregation_spec": {
+    "half_life_days": 14.0,
+    "prior_pi": 0.40,
+    "prior_k0": 5.0,
+    "rho": 0.10,
+    "checkpoint_t_utc": "2026-11-10T00:00:00Z",
+    "embargo_seconds": 3600,
+    "cases": [
+      {
+        "name": "silent_returns_prior",
+        "judgments": [],
+        "expected_q": 0.40,
+        "expected_n_eff": 0.0
+      },
+      {
+        "name": "single_author_cap_and_echo_filter",
+        "judgments": [
+          {
+            "tweet_id": "2000000000000000001",
+            "account_id": "acct_A",
+            "tweet_created_at": "2026-11-09T20:00:00Z",
+            "rel": 0.90,
+            "act_weight": 0.90,
+            "direction": 0.80,
+            "cond": 0.0,
+            "is_echo": false
+          },
+          {
+            "tweet_id": "2000000000000000002",
+            "account_id": "acct_A",
+            "tweet_created_at": "2026-11-09T21:00:00Z",
+            "rel": 0.95,
+            "act_weight": 0.95,
+            "direction": 0.90,
+            "cond": 0.0,
+            "is_echo": false
+          },
+          {
+            "tweet_id": "2000000000000000003",
+            "account_id": "acct_B",
+            "tweet_created_at": "2026-11-09T22:00:00Z",
+            "rel": 0.90,
+            "act_weight": 0.90,
+            "direction": -0.80,
+            "cond": 0.0,
+            "is_echo": true
+          },
+          {
+            "tweet_id": "2000000000000000004",
+            "account_id": "acct_C",
+            "tweet_created_at": "2026-11-09T23:30:00Z",
+            "rel": 1.0,
+            "act_weight": 1.0,
+            "direction": -1.0,
+            "cond": 0.0,
+            "is_echo": false,
+            "note": "Inside 1h embargo (30m before t_utc) -> MUST be excluded!"
+          }
+        ],
+        "notes": "acct_A capped at w_a <= 1.0 despite 2 high-weight tweets; acct_B excluded by S_noecho; acct_C excluded by 3600s embargo."
+      }
+    ]
+  },
+  "matching_cases": [
+    {
+      "name": "exact_match_pair",
+      "expected_grade": "A_exact",
+      "listing_a": {
+        "platform": "polymarket",
+        "title": "Will the Federal Reserve cut interest rates at its October 2026 FOMC meeting?",
+        "deadline_utc": "2026-10-29T18:00:00Z"
+      },
+      "listing_b": {
+        "platform": "kalshi",
+        "title": "Fed interest rate cut at October 2026 FOMC meeting?",
+        "deadline_utc": "2026-10-29T18:00:00Z"
+      }
+    },
+    {
+      "name": "near_miss_threshold_difference",
+      "expected_grade": "B_shifted",
+      "listing_a": {
+        "platform": "polymarket",
+        "title": "Will Fed cut rates by 50+ bps in October 2026?",
+        "deadline_utc": "2026-10-29T18:00:00Z"
+      },
+      "listing_b": {
+        "platform": "kalshi",
+        "title": "Will Fed cut rates by more than 50 bps in October 2026?",
+        "deadline_utc": "2026-10-29T18:00:00Z"
+      },
+      "reason": "Inclusive >= 50 bps differs from strict > 50 bps at equality."
+    }
+  ]
+}

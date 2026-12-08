@@ -1,0 +1,42 @@
+[project]
+name = "idea-markets"
+version = "0.1.0"
+description = "Empirical study: Community Archive Twitter vs. prediction markets (Polymarket, Kalshi, Manifold, Metaculus)"
+requires-python = ">=3.12"
+dependencies = [
+  "duckdb>=1.1.0",
+  "httpx>=0.27.0",
+  "numpy>=2.0.0",
+  "pyarrow>=18.0.0",
+  "pydantic>=2.9.0",
+  "scikit-learn>=1.5.0",
+  "scipy>=1.14.0",
+  "typer>=0.12.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "ruff>=0.8.0",
+]
+
+[project.scripts]
+idea-markets = "idea_markets.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/idea_markets"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+  "live: hits live network APIs or local ClickHouse/Jev services",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
