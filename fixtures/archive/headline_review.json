@@ -138,5 +138,138 @@
     "label": "author forecast",
     "rationale": "On July 9 the author expects GPT-5 in two months, which places release in September. That supports NO for July 31.",
     "request_sha256": "e0da93b33e84ad98eee39b5efac9b71c6170b67a82463c558e22633999ac6031"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1821651984400998753",
+    "label": "author forecast",
+    "rationale": "The author expects Trump to win by a landslide. The election is the natural referent of this August 2024 forecast.",
+    "request_sha256": "08e8f4226ba9aa621212d1198685655b7f57686342d3d12b095346960246d845"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1846316964693610853",
+    "label": "other or insufficient",
+    "rationale": "The author mocks a quoted claim that Jill Stein will cost Harris the election. The quotation supplies no clear prediction from the author.",
+    "request_sha256": "9e34873b7b0a873e0c9d2452dc59723669019544bda287f981584d5f40f9c4a2"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1846983080294121853",
+    "label": "other or insufficient",
+    "rationale": "Saying Trump will be president unless Harris wins leaves the outcome open. The author gives neither candidate an advantage.",
+    "request_sha256": "3c5cbb4f4e77eb2b2f81b0c011fbb031ccc9d7ce9133f0ef4de4d4ad1e9e0769"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1851460109479600202",
+    "label": "author forecast",
+    "rationale": "The author predicts a Trump victory in the election seven days away. The accompanying claim about earlier elections is separate from that forecast.",
+    "request_sha256": "9343724632ef3526576f9e14918a64055a1409fcd9eef96a7a7c08737aba2965"
+  },
+  {
+    "claim_id": "polymarket:253727",
+    "tweet_id": "1850974582892642541",
+    "label": "other or insufficient",
+    "rationale": "The author expects their side to win the popular vote. The post does not identify that side, and no parent or quoted post connects it to Harris.",
+    "request_sha256": "0ab4f61e2c0fa2856d57b964ec074dc84f542412f67f2408f4ad56cb0ad1d4c0"
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "1986160605565493270",
+    "label": "author forecast",
+    "rationale": "The author says the Senate leans Republican in the following year’s election. The conversation about the Democrats and the November 2025 posting date identify the 2026 midterms.",
+    "request_sha256": "4bf9cfc8ac9db916aa9c18881bd47b527d0b20ac5bda6bb612141f24f100b01e"
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2029969056699224484",
+    "label": "author forecast",
+    "rationale": "The author expresses a favorable view of Democrats taking the Senate in the upcoming midterms. The post gives a direction without a numerical probability.",
+    "request_sha256": "24c69ea45d12f80f9a2dc36f3ad68ee317b5e2ced1bec9d1a4f5c941b8cbb91b"
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2104313501791715597",
+    "label": "author forecast",
+    "rationale": "The author doubts Republicans will lose the Senate and explains that judgment using the Maine and Texas races. The prediction concerns control of the chamber.",
+    "request_sha256": "67da2f506346d3bf4ecb61096c585ab6758c4532d4ea9206b5514f028379c061"
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2113201071766360482",
+    "label": "author forecast",
+    "rationale": "In discussing the two years following the election, the author takes a Democratic Senate victory as the expected outcome.",
+    "request_sha256": "b1df08618ffe86fcbfa3cd57f6a67576fc9a06f392b3a9c0ca455291de29769f"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "1965068586789241095",
+    "label": "related evidence",
+    "rationale": "The author projects a Republican House majority under redistricting in a nationally even election. The earlier post describes that electoral environment as one possibility, so the projection is conditional.",
+    "request_sha256": "5867661076652e0cfb2e1260c55144eaf504b48507b31c4ce6da95944fb44748"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2025233007653597440",
+    "label": "related evidence",
+    "rationale": "The post attributes the House prediction to Pavlick. It gives a directional forecast from a named source without showing the posting author’s own view.",
+    "request_sha256": "8179182d73074cddf43a7531025902e6d2a468b80642d9866844d63939368f92"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2046749124133867923",
+    "label": "author forecast",
+    "rationale": "The author expects Republicans to lose the House in the approaching midterms and uses that prediction to explain why the redistricting fight matters little.",
+    "request_sha256": "d3dfd9225501c749442e6d7ad46243544bbdbcfb75c8eeeb5a9f7c66f3b67ca7"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2113201071766360482",
+    "label": "author forecast",
+    "rationale": "The author discusses what follows a Democratic House win as an expected consequence of the election later that month.",
+    "request_sha256": "7773ae46b44465b04e46fefe2236dadaa3f51904b186890415a98ab5a15c2cbc"
+  },
+  {
+    "claim_id": "polymarket:548296",
+    "tweet_id": "1937547993978491021",
+    "label": "related evidence",
+    "rationale": "The author compares Tesla and Waymo disengagement rates. This bears on safety, but does not predict a publicly accessible driverless service by June 30.",
+    "request_sha256": "af5fd1b2a331e6792af7c4cc739ab1e29710beb10b8354ac4b8f21222d0a2866"
+  },
+  {
+    "claim_id": "polymarket:254432",
+    "tweet_id": "1762477774864797798",
+    "label": "author forecast",
+    "rationale": "An $8,000 ETH target for 2024 exceeds the $4,868 strike. Both forecast checks accepted YES. The odds-attribution filter excludes it, although the 50–50 split in the post is a suggested ETH/DOGE allocation.",
+    "request_sha256": "eec28a74d6487e4879d2385adf6aaa87b3f1d77c58759681b2cf8ad626fd3963"
+  },
+  {
+    "claim_id": "polymarket:516863",
+    "tweet_id": "1883703351218725097",
+    "label": "author forecast",
+    "rationale": "The author expects Bitcoin to climb to $220,000 within seven to eleven months of January 27. The midpoint supports YES in 2025. The stated ±$30,000 range also includes prices below the threshold.",
+    "request_sha256": "63249307a3a6dd01aa7f9947d9d3ea7af26f88f0c1c52075086a3c08587cf6dc"
+  },
+  {
+    "claim_id": "polymarket:516938",
+    "tweet_id": "1887558273081221529",
+    "label": "related evidence",
+    "rationale": "This explains the attribution of 2024 warming as El Niño weakened. The author makes no prediction about the 2025 annual record.",
+    "request_sha256": "246b8b27fa692b726795a42425bb88da6ffb114cef911382ef22da0522eeea9c"
+  },
+  {
+    "claim_id": "polymarket:516938",
+    "tweet_id": "1933310895691649078",
+    "label": "related evidence",
+    "rationale": "This predicts crossing 1.5°C over the next three to five years. Its measurement and time horizon differ from the 2025 record in the contract.",
+    "request_sha256": "6e7a83a0d2b63eb89e8a3ea8203040d79304794d8d8908811e3c2b9c588133d2"
+  },
+  {
+    "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+    "tweet_id": "1692204538978292206",
+    "label": "related evidence",
+    "rationale": "The author doubts that LK-99 is a superconductor and disputes an experiment. That bears on replication. The reply parent is absent.",
+    "request_sha256": "61399338f158bc42d06d5fc7c6eeff8cb5e887fe68e242683ce4af560a15da95"
   }
 ]

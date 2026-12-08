@@ -111,13 +111,22 @@ class ClickHouse:
                 alternative.append(f"match(full_text, {{alt{i}:String}})")
             required = "(" + required + ") OR (" + " AND ".join(alternative) + ")"
         score = " + ".join("toUInt16(" + check + ")" for check in checks)
+        order = f"({score}) DESC, cityHash64(tweet_id), tweet_id"
+        if query.priority_pattern:
+            # Interleave exact-contract directional language with the ordinary search.
+            # Ranking each lane first also works if either one has fewer than half the slots.
+            priority = "match(full_text, unhex({priority:String}))"
+            params["priority"] = query.priority_pattern.encode("utf-8").hex()
+            required = f"({required}) OR {priority}"
+            rank = f"row_number() OVER (PARTITION BY {priority} ORDER BY {order})"
+            order = f"intDiv({rank}-1, if({priority}, 1, 3)), {priority} DESC, {rank}"
         rows = self._rows(
             f"""
             SELECT tweet_id, count() OVER () AS total_matches
             FROM community_archive.tweets_serving
             PREWHERE is_retweet=0 AND {WINDOW}
             WHERE {required}
-            ORDER BY ({score}) DESC, cityHash64(tweet_id), tweet_id LIMIT {{k:UInt32}}
+            ORDER BY {order} LIMIT {{k:UInt32}}
             """,
             **params,
             start=utc(start),
@@ -125,6 +134,23 @@ class ClickHouse:
             k=limit,
         )
         return [r["tweet_id"] for r in rows], int(rows[0]["total_matches"]) if rows else 0
+
+    def subject_coverage(self, query, start, end, scored_ids):
+        """Count scoped subject-word matches independently of sampling and model judgments."""
+        rows = self._rows(
+            f"""
+            SELECT count() AS mentions, uniqExact(account_id) AS authors,
+                   countIf(tweet_id IN (SELECT arrayJoin(JSONExtract({{ids:String}}, 'Array(String)'))))
+                     AS scored_mentions
+            FROM tweets_serving PREWHERE is_retweet=0 AND {WINDOW}
+            WHERE match(full_text, {{subject:String}})
+            """,
+            start=utc(start),
+            end=utc(end),
+            subject=query.patterns[0],
+            ids=list(scored_ids),
+        )
+        return {key: int(value) for key, value in rows[0].items()}
 
     def named_model_coverage(self, query, start, end):
         """Count distinct archived authors and original mentions on either side of listing open."""

@@ -4,6 +4,10 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from .climate import CLIMATE_CONTEXT_PATTERN
+from .election import election_position_pattern
+from .price_targets import price_target_pattern
+
 # Each tuple contains interchangeable spellings for one subject or event. An alias
 # can expand a term in a question, but cannot add the name of a later participant.
 CLIMATE = (
@@ -279,6 +283,8 @@ class ClaimQuery:
     semantic_text: str
     alternative: tuple[tuple[str, ...], ...] = ()
     named_model_mentions: bool = False
+    subject_mentions: bool = False
+    priority_pattern: str | None = None
 
     def describe(self):
         description = {
@@ -288,6 +294,10 @@ class ClaimQuery:
         }
         if self.named_model_mentions:
             description["named_model_mentions"] = True
+        if self.subject_mentions:
+            description["subject_mentions"] = True
+        if self.priority_pattern:
+            description["priority_pattern"] = self.priority_pattern
         if self.alternative:
             description["alternative_required"] = [list(group) for group in self.alternative]
         return description
@@ -303,6 +313,8 @@ class ClaimQuery:
     def semantic_anchor(self, text):
         # A nearest neighbour is only a candidate. Require some evidence of the subject
         # locally, even when the tweet paraphrases the event in a wholly different way.
+        if self.priority_pattern and re.search(self.priority_pattern, text):
+            return True
         if self.alternative and all(_matches(text, group) for group in self.alternative):
             return True
         if not _matches(text, self.concepts[0]):
@@ -445,7 +457,8 @@ def build_query(claim):
                 *(m for m in MONTHS if _matches(title, (m,))),
             )
         )
-    required_count = 1 if named_model else len(groups)
+    subject_mentions = subject[0] in {"lk-99", "robotaxi", "full self driving"}
+    required_count = 1 if named_model or subject_mentions else len(groups)
     dates = tuple(re.findall(r"\b(?:19|20)\d\d\b", title))
     dates += tuple(m for m in MONTHS if _matches(title, (m,)))
     extras = (*subjects, *events, *remaining, money, dates)
@@ -468,4 +481,8 @@ def build_query(claim):
         semantic,
         CLIMATE_MEASUREMENT if subject[0] == "global temperature" else (),
         named_model,
+        subject_mentions,
+        CLIMATE_CONTEXT_PATTERN
+        if subject[0] == "global temperature"
+        else election_position_pattern(title) or price_target_pattern(title),
     )

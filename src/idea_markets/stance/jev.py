@@ -154,6 +154,14 @@ def state_for(claim, row, variant="original", entities=()):
         "written in response to the market question. For example, ranking companies' products "
         "says nothing about which company will IPO first."
     )
+    # For a record-price market the absolute strike often appears only in the
+    # venue rules, while ordinary forecasts state a dollar target per coin.
+    if re.search(r"\ball[ -]time[ -]high\b", claim.canonical_question, re.IGNORECASE) and re.search(
+        r"\b(?:BTC|ETH)/USDT?\b", state.get("native_yes_condition", "")
+    ):
+        state["interpreting_per_coin_prices"] = (
+            "Compare the author's USD price per coin with the threshold and deadline in the native YES condition. A higher dollar forecast for the same coin within the contract window implies crossing a lower price threshold, even if the author omits the words 'all-time high', the strike or the exchange. An unspecified venue is weaker than a contradictory instrument. An expected peak after the deadline, a holding measured in tokens, or a supply record is a different proposition. Interpret 'this year' using the individual post date. Keep explicit and unknown horizons distinct."
+        )
     return state
 
 
