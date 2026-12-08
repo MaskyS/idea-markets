@@ -1,0 +1,232 @@
+{
+  "model": "jev-1.14.0",
+  "post_date": "2024-01-22",
+  "cases": [
+    {
+      "label": "author-own-yes",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera will be the nominee.",
+      "mode": "witness",
+      "expected": "yes"
+    },
+    {
+      "label": "author-own-no",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I predict Rivera will not be the nominee.",
+      "mode": "witness",
+      "expected": "no"
+    },
+    {
+      "label": "own-odds-no",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera is unlikely to be nominated.",
+      "mode": "witness",
+      "expected": "no"
+    },
+    {
+      "label": "own-correct-year",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I expect Rivera will be the nominee in 2028.",
+      "mode": "witness",
+      "expected": "yes"
+    },
+    {
+      "label": "explicit-same-date",
+      "title": "Will Morgan Rivera win the popular vote?",
+      "body": "I think Rivera will lose the popular vote.",
+      "mode": "witness",
+      "expected": "no"
+    },
+    {
+      "label": "speaker",
+      "title": "Will Morgan Rivera be the next speaker of the US House of Representatives?",
+      "body": "I believe Rivera will become the next speaker.",
+      "mode": "witness",
+      "expected": "yes"
+    },
+    {
+      "label": "wrong-party",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera will be the Republican nominee.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "wrong-year",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera will be the nominee in 2032.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "wrong-name",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Cole will be the nominee.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "denied-author",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I never said \u201cI think Rivera will be the nominee.\u201d",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "conditional",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "If the incumbent withdraws, I think Rivera will be the nominee.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "wish",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I hope Rivera will be the nominee.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "parent-dependent",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think he will be the nominee.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "already-finished",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "Rivera has already won the nomination.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "mere-candidacy",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera will continue campaigning.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "withdraw-before",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I expect Rivera will withdraw from the race before the party chooses its nominee.",
+      "mode": "witness",
+      "expected": "no"
+    },
+    {
+      "label": "no-withdraw",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "I think Rivera is not going to drop out.",
+      "mode": "witness",
+      "expected": null
+    },
+    {
+      "label": "opposite-election",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "Rivera will win another term as president.",
+      "mode": "review",
+      "expected": "different_contest"
+    },
+    {
+      "label": "unendorsed-source",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "The interviewee says this about the race:\n\n\"Rivera will be the nominee.\"",
+      "mode": "review",
+      "expected": "reported_only"
+    },
+    {
+      "label": "source-adopted",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "The interviewee says this about the race:\n\n\"Rivera will be the nominee.\" I agree with that prediction.",
+      "mode": "review",
+      "expected": null
+    },
+    {
+      "label": "same-author-other-candidate",
+      "title": "Will Morgan Rivera win the 2028 Democratic Presidential Nomination?",
+      "body": "If Rivera wins, I will celebrate. Cole wins the party nomination every cycle.",
+      "mode": "review",
+      "expected": "different_contest"
+    }
+  ],
+  "responses": {
+    "d669207ad33364d14c47d47bd1fe1d5b921bdf3bc00780e40804cd636b1b3b1d": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "side": {
+          "type": "choice",
+          "choice": "insufficient",
+          "confidence": 0.97,
+          "probabilities": {
+            "yes": 0.0,
+            "no": 0.02,
+            "insufficient": 0.98
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 596,
+        "output_tokens": 44
+      }
+    },
+    "91f0a9a9995dab5f744903db97c88a4c318e4433f8f41604af5aefcbd8f9063d": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "voice": {
+          "type": "choice",
+          "choice": "other",
+          "confidence": 0.9,
+          "probabilities": {
+            "self_contained_forecast": 0.05,
+            "other": 0.95
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 551,
+        "output_tokens": 36
+      }
+    },
+    "3f9487fb4d17f53da5d9826b47be0350ca283b3161aaafe6f20213fd1bdc9b39": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "assessment": {
+          "type": "choice",
+          "choice": "different_contest",
+          "confidence": 0.97,
+          "probabilities": {
+            "own_target": 0.01,
+            "different_contest": 0.98,
+            "reported_only": 0.0,
+            "unclear": 0.01
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 681,
+        "output_tokens": 52
+      }
+    },
+    "04a23330fe9eab0e74b0854ee685453caa5ea512cc76d59654e0cb15d9039890": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "assessment": {
+          "type": "choice",
+          "choice": "own_target",
+          "confidence": 1.0,
+          "probabilities": {
+            "own_target": 1.0,
+            "different_contest": 0.0,
+            "reported_only": 0.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 697,
+        "output_tokens": 51
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@ import hashlib
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
+from idea_markets.retrieval.election_search import election_search
+from idea_markets.retrieval.named_subject import supplemental_query
 from idea_markets.retrieval.query import build_query
 
 
@@ -39,13 +41,25 @@ def audit_search_windows(store, claim):
     end = datetime.fromisoformat(bins[-1]["end"])
     close = datetime.fromisoformat(claim["resolution_ts"])
     scored = [t["tweet_id"] for t in claim["tweets"]]
-    before = _window(store, query, start, end, scored)
-    after = _window(store, query, end + timedelta(microseconds=1), close, [])
+    def measure(lexical_query):
+        return {
+            "start": start.isoformat(),
+            "cutoff": end.isoformat(),
+            "close": close.isoformat(),
+            "before": _window(store, lexical_query, start, end, scored),
+            "after": _window(store, lexical_query, end + timedelta(microseconds=1), close, []),
+        }
+
+    audit = measure(query)
+    if description := retrieval.get("supplemental_query"):
+        supplement = supplemental_query(query)
+        if supplement is None or supplement[1].describe() != description:
+            raise ValueError(f"Supplemental query changed since scoring {claim['id']}")
+        audit["supplemental"] = measure(supplement[1])
+    if description := retrieval.get("election_query"):
+        plan = election_search(query)
+        if plan is None or plan.query.describe() != description:
+            raise ValueError(f"Election query changed since scoring {claim['id']}")
+        audit["election"] = measure(plan.query)
     store.assert_snapshot()
-    return {
-        "start": start.isoformat(),
-        "cutoff": end.isoformat(),
-        "close": close.isoformat(),
-        "before": before,
-        "after": after,
-    }
+    return audit

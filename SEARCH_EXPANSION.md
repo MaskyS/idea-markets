@@ -108,7 +108,45 @@ Across the nine changed expansion questions, the independent scorer evaluated 80
 
 The three full unchanged-query controls reproduced every selected ID for Ethereum ETF approval (36/36), Pierre Poilievre (7/7) and SWE-Bench Verified (3/3). The two pilot questions triggered by the rule illustrate the limits of a replacement. LK‑99 preserved all 140 candidate IDs and all three previously contributing broader-evidence posts. The Claude Fable 5 selection lost one of its two broader contributions. [Fable restoration discussion](https://x.com/i/status/2066651836824551558)
 
-The published expansion uses the locked search. The separate experiment supports testing a supplemental named-subject search that preserves existing candidates and measures the added scoring cost. A replacement would need independent validation on fresh titles, especially for comparative contracts, alternative spellings, unnamed references and Roman numerals.
+These replacement results informed the additive follow-up below. The locked results above remain the comparator.
+
+## Additive search across all 70 questions
+
+The named-subject replacement above exposed a tradeoff. We tested a second design that keeps every registered adaptive candidate, then searches for additional posts by name. This is the default for a pinned cohort. The registered adaptive search and the historical fixed-budget search remain available for comparison.
+
+The added search extracts product, model and vehicle designations, disease names in case-count questions, and institutions of the form “Bank of [name].” It generates alternative spacing and hyphenation, Roman numerals II through X for integer versions, a mechanical institution initialism, and declared mpox and H5N1 spellings. It skips a designation already covered by a one-group registered gate. Core selection uses the original semantic question and the registered archive, checkpoint schedule and one-hour embargo.
+
+The extra allowance is one third of the fixed budget, rounded down. With the production base of 192 this permits at most 64 additional posts per question. We allocate the allowance proportionally to scheduled windows, with double weight for each checkpoint’s existing recent window, resolving rounding ties in favor of later windows. Each window can add at most eight posts. Unused slots expire. Only newly ranked primary posts may enter, and parents and quoted posts supply context. Future posts cannot change an earlier selection.
+
+| Search | Reference cohort | Expansion cohort | Combined | Registered selections retained |
+|---|---:|---:|---:|---:|
+| Registered adaptive | 3,119 | 2,421 | 5,540 | 5,540 |
+| Add names, first version | 3,158 | 2,738 | 5,896 | 5,540 |
+| Add names, revised institution matching | 3,158 | 2,714 | 5,872 | 5,540 |
+
+The first additive version selected 356 additional claim/post pairs. The revised version selected 332, about 6.0% above the registered sample. Thirteen titles triggered a named query and eleven gained candidates. Every registered post retained its original text, context, rank, channel, exposure flag and copy-cluster assignment. The revised and first additive versions produced identical candidate arrays on 69 of 70 questions.
+
+| Question | Registered rows | Additional rows, first version | Additional rows, revised |
+|---|---:|---:|---:|
+| Gemini 3 release | 127 | 48 | 48 |
+| Llama leaderboard | 442 | 48 | 48 |
+| Vision Pro sales | 85 | 48 | 48 |
+| Sora public availability | 125 | 39 | 39 |
+| Claude Fable 5 restoration | 73 | 39 | 39 |
+| Bank of Japan negative rates | 84 | 36 | 12 |
+| Starship Flight 7 catch | 0 | 30 | 30 |
+| WHO emergency for avian influenza | 6 | 21 | 21 |
+| US mpox case | 0 | 19 | 19 |
+| Artemis 2 crew return | 19 | 18 | 18 |
+| US measles cases | 0 | 10 | 10 |
+| Nintendo Switch 2 reveal | 2 | 0 | 0 |
+| Chandrayaan-3 landing | 0 | 0 | 0 |
+
+### Why the institution rule changed
+
+Reading all 36 additional Bank of Japan posts revealed 11 genuine mentions and 25 unrelated uses. A case-insensitive lexical expression admitted Albanian or Czech “boj,” Polish words beginning with “boję,” and a skincare abbreviation. The new test runs after the local archive text is hydrated. The complete institution name passes as written with case ignored. A standalone uppercase initialism passes. For other case patterns, the initialism must be a complete Unicode word and the body must supply independent financial context such as interest rates, bonds, inflation or a central bank.
+
+The first attempt dropped one genuine post because the mixed-case “BoJ” was accompanied by “25 bps.” We added basis-point terminology after reading it, then reran the sample. All 11 genuine additions survived and all 25 unrelated additions dropped out. One additional post discussing BOJ, Fed and ECB quantitative easing rose into the bounded sample. All 84 registered candidates stayed. This is retrospective disambiguation on one institution, and names can occur in many more languages. The lexical-match count reported before hydration still includes ambiguous expressions. [Mixed-case BoJ and basis points](https://x.com/i/status/1824184903162089764) · [Central-bank bond purchases](https://x.com/i/status/1867034869659996415)
 
 ## Reproducing the checks
 
@@ -117,7 +155,10 @@ The scripts require the locally frozen claim bundles and archive projection. The
 ```sh
 idea-markets build-cohort --manifest src/idea_markets/cohorts/reference.json --out outputs
 idea-markets build-explorer --cohort-manifest src/idea_markets/cohorts/reference.json \
-  --adaptive-budget --save-selections --out outputs
+  --adaptive-budget --no-election-candidates --no-election-contest --no-supplemental-subjects --no-clause-grounding --save-selections --out outputs
+
+python scripts/replay_supplemental.py --version 1 --output-dir outputs/supplemental-v1
+python scripts/replay_supplemental.py --version 2 --output-dir outputs/supplemental-v2
 
 python scripts/audit_query_coverage.py outputs/selections/expansion \
   --probe 'manifold:PWtNmDh02vzpdLcrEOne' '(?i)\bsora\b' \

@@ -1,0 +1,390 @@
+{
+  "model": "jev-1.14.0",
+  "version": "jev-direct-clause-check-v2",
+  "post_date": "2024-01-10",
+  "cases": [
+    {
+      "label": "other-approval",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "I expect Atlas tokens to rally, with fund rejection seemingly being consensus.",
+      "parent": "",
+      "expected": true,
+      "scope": "attribution",
+      "input_sha256": "a5ae1d1fc423743ba7715dfac006ed5a9da6336f22d2c9e2a820e991dd453662"
+    },
+    {
+      "label": "own-agrees",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "Consensus is that the Atlas fund will be rejected in May. I agree.",
+      "parent": "",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "be4138f9c44b7be92718f50285f96dae816f107ec336bfcf0adf662e364b4b9a"
+    },
+    {
+      "label": "own-disagrees",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "The consensus is that the Atlas fund will be rejected, but I predict approval in May.",
+      "parent": "",
+      "expected": false,
+      "scope": "attribution",
+      "input_sha256": "870bc0568c01415e73942b7a5c0f5626b740f05c241088521110e8f378286ef2"
+    },
+    {
+      "label": "owns-opinion",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "I think the Atlas fund will be approved next week. The consensus is that investors will withdraw.",
+      "parent": "",
+      "expected": false,
+      "scope": "attribution",
+      "input_sha256": "44d9223c7d2875739f4507545148babf1c577e0c7c4bcd8cfb5ab6e08a5d0920"
+    },
+    {
+      "label": "adjacent-entity",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "The consensus expects Southport to win. I predict Atlas fund approval in May.",
+      "parent": "",
+      "expected": false,
+      "scope": "attribution",
+      "input_sha256": "da036ada5b7e31c59a0a44ff305879106a692a8d9386dd8a0023e7f82cf2b43f"
+    },
+    {
+      "label": "collective-only",
+      "title": "Will Northport win the cup?",
+      "body": "Most analysts expect Northport to win the cup. I only expect merchandise prices to rise.",
+      "parent": "",
+      "expected": true,
+      "scope": "attribution",
+      "input_sha256": "368b9e7f87851cbe24a431a1958d240c609fc3bb5f98a0f4791a1e7e0cbd856b"
+    },
+    {
+      "label": "external-subordinate",
+      "title": "Will HarborBank fail in April?",
+      "body": "I expect financial volatility, with a HarborBank failure in April being the consensus.",
+      "parent": "",
+      "expected": true,
+      "scope": "attribution",
+      "input_sha256": "71311ca54344d75b73c99dcd80b334a63456b07416306a168d02e244fcbe0aeb"
+    },
+    {
+      "label": "author-agrees-within",
+      "title": "Will the agency approve the Atlas fund by May 31?",
+      "body": "I agree with the consensus that the Atlas fund will be rejected in May.",
+      "parent": "",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "4535f49e4d8b8fdde98a0855dc725c50913c01e2d8540c6e5c0da32647ef88f9"
+    },
+    {
+      "label": "context-count",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "Absolutely, Streamly will do it.",
+      "parent": "Will the platform hit 50M by June?",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "25f0857272588b92fd14ba6da9ce7cce2a90b94167886e839aa1cf2988f35944"
+    },
+    {
+      "label": "context-proxy",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "It will do it.",
+      "parent": "Could Streamly double its 31 million userbase before June?",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "8f96f4697daa05347ef513c3f435c17dcfd75ea23724bbc4d0e868eca0056a31"
+    },
+    {
+      "label": "context-metric",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "Yes",
+      "parent": "Will it hit the user count we discussed in our forecast?",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "bba0158c8fff13384cf4fc033a45fbc75e73283db4b566c85e4477e5b425da68"
+    },
+    {
+      "label": "unbound",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "Streamly will do it.",
+      "parent": "Someone must take up that mandate.",
+      "expected": true,
+      "scope": "quantity",
+      "input_sha256": "5efc52cde2d6bd752032ab7c5985002101abea7c344f8afe133e19aa877ca5ff"
+    },
+    {
+      "label": "spent",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "Streamly will do it.",
+      "parent": "It could fill the gap.",
+      "expected": true,
+      "scope": "quantity",
+      "input_sha256": "c58533fc112e8918160682fef2cb1e3a23a4d9b2750e97473847d98902159a9c"
+    },
+    {
+      "label": "direct-own",
+      "title": "Will Streamly pass 50 million users by June?",
+      "body": "Streamly will exceed sixty million active accounts before June.",
+      "parent": "",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "461e5b643c5168e24e3558b6422ad8feab5604f490ca6ef9841009082987e78e"
+    },
+    {
+      "label": "legal-not-count",
+      "title": "Will Mercury ban single-use cups by June?",
+      "body": "Mercury will do it.",
+      "parent": "The city is voting soon.",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "ce1fd46d354b73a3d2a1511d18a2977cc58ffb9ae7c5386d871d97195b7e51a2"
+    },
+    {
+      "label": "price",
+      "title": "Will ETH hit its record price in 2025?",
+      "body": "Ether is going to $8k this year.",
+      "parent": "",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "eeb6c9e0b1f5c59afba07e833636aa007cdb7c16b98fd4809dbb34b60c676922"
+    },
+    {
+      "label": "date",
+      "title": "Will the model ship before January?",
+      "body": "Gemini 3 is six weeks away.",
+      "parent": "",
+      "expected": false,
+      "scope": "not_applicable",
+      "input_sha256": "0fc3427e55edfb5ff320366003106c47754dd3897fcd3935bcf8ab6729f6294e"
+    }
+  ],
+  "responses": {
+    "f127592bc7397697eec3549891361d93129ee872db908fac26c71f151ba86fa3": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "reported",
+          "confidence": 0.91,
+          "probabilities": {
+            "reported": 0.94,
+            "own": 0.03,
+            "unrelated": 0.03
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 523,
+        "output_tokens": 42
+      }
+    },
+    "415bcddf1503bada6702ec8b4406685e4a239acd46a3fb9ad1eb717e29b0c9a9": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "absent",
+          "confidence": 0.98,
+          "probabilities": {
+            "present": 0.0,
+            "absent": 0.99,
+            "unclear": 0.01
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 529,
+        "output_tokens": 43
+      }
+    },
+    "31e5d4e2fce99c0aef55649cfaee15d442e3f5a8a24847e489bd9250e252969f": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "reported",
+          "confidence": 0.92,
+          "probabilities": {
+            "reported": 0.95,
+            "own": 0.01,
+            "unrelated": 0.04
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 528,
+        "output_tokens": 42
+      }
+    },
+    "af17a93b444ad079e5aa40b4239cbd2085607c3e37dbff49564999a6a125f315": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "present",
+          "confidence": 0.82,
+          "probabilities": {
+            "present": 0.88,
+            "absent": 0.02,
+            "unclear": 0.1
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 527,
+        "output_tokens": 42
+      }
+    },
+    "41bba6bfa5e12790a2f447856eaabaa78152385fa4ba69fe443dc71fd786f586": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "unrelated",
+          "confidence": 0.74,
+          "probabilities": {
+            "reported": 0.17,
+            "own": 0.0,
+            "unrelated": 0.83
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 525,
+        "output_tokens": 44
+      }
+    },
+    "98729e58f82c8a1ec13b39bf5fc7dc7394c3005f7339456e2bd147276896224e": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "present",
+          "confidence": 0.96,
+          "probabilities": {
+            "present": 0.97,
+            "absent": 0.02,
+            "unclear": 0.01
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 532,
+        "output_tokens": 42
+      }
+    },
+    "5daa75b9fa57c1c37a1f182a7cf4d1164a935d9d82f18c3936e6fc0570b4c502": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "unrelated",
+          "confidence": 0.96,
+          "probabilities": {
+            "reported": 0.03,
+            "own": 0.0,
+            "unrelated": 0.97
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 525,
+        "output_tokens": 44
+      }
+    },
+    "2d3214a8432d8685f6625525cf43a3ffae4d917727b665f0586f34c9d7601d22": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "present",
+          "confidence": 0.89,
+          "probabilities": {
+            "present": 0.93,
+            "absent": 0.02,
+            "unclear": 0.05
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 528,
+        "output_tokens": 42
+      }
+    },
+    "53b795acffcea8dda1a0dc9fcc2e61a1fbbb11fb5a84910bfd9be67254a2e4aa": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "reported",
+          "confidence": 1.0,
+          "probabilities": {
+            "reported": 1.0,
+            "own": 0.0,
+            "unrelated": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 522,
+        "output_tokens": 42
+      }
+    },
+    "95f734e636cc2b48b54d1cb80998c141ba3f8f57af1b6b0007038ad49bbad97c": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "absent",
+          "confidence": 1.0,
+          "probabilities": {
+            "present": 0.0,
+            "absent": 1.0,
+            "unclear": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 523,
+        "output_tokens": 43
+      }
+    },
+    "385fe2a546b620df499f9439887ee579da56ab05b098331a903c0bf508799a80": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "attribution": {
+          "type": "choice",
+          "choice": "reported",
+          "confidence": 1.0,
+          "probabilities": {
+            "reported": 1.0,
+            "own": 0.0,
+            "unrelated": 0.0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 523,
+        "output_tokens": 42
+      }
+    },
+    "f3faa17516f6daa808bd8df0f7c7a8e74b2d347112931bbef64858c7cecf4bbf": {
+      "model": "jev-1.14.0",
+      "answers": {
+        "independent": {
+          "type": "choice",
+          "choice": "absent",
+          "confidence": 0.98,
+          "probabilities": {
+            "present": 0.0,
+            "absent": 0.99,
+            "unclear": 0.01
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 522,
+        "output_tokens": 43
+      }
+    }
+  }
+}

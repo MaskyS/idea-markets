@@ -5,13 +5,36 @@ from html import escape
 from urllib.parse import urlencode
 
 
-def audit_filename(claim_id):
+def audit_filename(claim_id, *, channel="primary"):
     digest = hashlib.sha256(claim_id.encode()).hexdigest()[:16]
-    return f"search-{digest}.html"
+    prefix = {"primary": "search", "supplemental": "subject", "election": "election"}[channel]
+    return f"{prefix}-{digest}.html"
 
 
-def render_matches(claim, posts, names, eligible):
-    audit = claim["search_audit"]
+def render_matches(claim, posts, names, eligible, *, channel="primary"):
+    audit = claim["search_audit"] if channel == "primary" else claim["search_audit"][channel]
+    retrieval = claim["retrieval"]
+    supplemental_ids = set(retrieval.get("supplemental_ids", []))
+    election_ids = set(retrieval.get("election_ids", []))
+    directional_ids = set(retrieval.get("directional_overflow_ids", []))
+    description = "These posts matched the original lexical query."
+    query_details = ""
+    if channel == "election":
+        description = ("These posts matched the additional query for this electoral contest. "
+                       "A post can also match the original query.")
+        query = retrieval["election_query"]
+        groups = query["concepts"][:query["required_count"]]
+        terms = " AND ".join("(" + " / ".join(escape(w) for w in group) + ")" for group in groups)
+        priority = escape(query.get("priority_pattern", ""))
+        query_details = (f"<details><summary>Election query terms</summary><p>{terms}</p>"
+                         f"<p>Directional phrases can also qualify a post. The expression used was</p>"
+                         f"<code>{priority}</code></details>")
+    elif channel == "supplemental":
+        aliases = " / ".join(retrieval["supplemental_query"]["concepts"][0])
+        description = f"These posts matched the additional search for {escape(aliases)}. A post can also match the original query."
+        if retrieval.get("supplemental_subject") == "named institution":
+            description += (" These are raw text matches. The scoring sample checks short names such as BOJ "
+                            "for uppercase spelling or nearby financial terms to exclude unrelated uses.")
     scored = {t["tweet_id"] for t in claim["tweets"]}
     contributing = set(claim["headline"]["contributing_ids"])
     cards = []
@@ -36,6 +59,12 @@ def render_matches(claim, posts, names, eligible):
                 "scored": "Scored",
                 "unscored": "Outside scoring sample",
             }[status]
+            if tid in supplemental_ids:
+                label += " · Added by subject-name search"
+            if tid in directional_ids:
+                label += " · Additional directional match"
+            elif tid in election_ids:
+                label += " · Added by election search"
             if phase == "after":
                 label = "After the evidence cutoff"
             url = "https://x.com/i/status/" + tid
@@ -58,13 +87,13 @@ def render_matches(claim, posts, names, eligible):
 h1,h2{{font:normal clamp(1.8rem,5vw,3rem)/1.12 Newsreader,Georgia,serif;max-width:23em;margin:1.1rem 0}}h2{{font-size:1.6rem}}a{{color:#165854}}
 .stats{{display:flex;gap:1rem 2rem;flex-wrap:wrap;list-style:none;padding:0}}.stats b{{display:block;font:2rem Georgia,serif}}
 .track{{background:#dcdcd6;height:.45rem}}.track i{{display:block;background:#27665f;height:100%}}
-fieldset{{display:flex;flex-wrap:wrap;gap:.6em 1em;border:0;padding:0}}label{{display:grid;font-size:.85rem}}
+details code{{overflow-wrap:anywhere;white-space:pre-wrap}}fieldset{{display:flex;flex-wrap:wrap;gap:.6em 1em;border:0;padding:0}}label{{display:grid;font-size:.85rem}}
 select,input{{padding:.45em;font:inherit;max-width:100%}}article{{padding:1rem 0;border-top:1px solid #d3d5cf}}
 header{{display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}}time,small{{color:#515852;font-size:.85rem}}
 article p{{white-space:pre-wrap;overflow-wrap:anywhere;margin:.45em 0}}[hidden]{{display:none}}
 </style><main><a href="{escape(dest)}">← Return to the claim</a><h1>{title}</h1><h2>What the archive search found</h2>
-<p>These posts matched the production lexical query. The scorer also receives posts through semantic search.
-Topic matches include advocacy, news, jokes and forecasts.</p>
+<p>{description} The scorer also receives posts through semantic search.
+Topic matches include advocacy, news, jokes and forecasts.</p>{query_details}
 <ul class="stats"><li><b>{before["matches"]:,}</b>lexical matches by cutoff</li>
 <li><b>{before["scored"]:,}</b>of those reached scoring</li><li><b>{after["matches"]:,}</b>later matches through close</li></ul>
 <div class="track" aria-hidden="true"><i style="width:{share:.2f}%"></i></div>

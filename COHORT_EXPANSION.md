@@ -51,9 +51,10 @@ Broader headline evidence changed from five to twelve contributors across the ni
 To reproduce the scoring, save the expansion selections during the Explorer build and use the same scoring cache. The scoring command accepts a snapshot containing a `claims` array or a directory of per-claim results.
 
 ```sh
-uv run idea-markets build-explorer --cohort-manifest src/idea_markets/cohorts/reference.json --save-selections --out outputs/expanded-explorer
+uv run idea-markets build-explorer --cohort-manifest src/idea_markets/cohorts/reference.json --no-election-candidates --no-election-contest --no-supplemental-subjects --no-clause-grounding --save-selections --out outputs/expanded-explorer
 uv run python scripts/audit_title_subjects.py --bundles outputs/expanded-explorer/expanded-bundles.pkl --baseline-dir outputs/expanded-explorer/selections/expansion --output-dir outputs/subject-experiment --semantic-cache outputs/expanded-explorer/semantic_cache
-uv run python scripts/score_title_subjects.py --selection outputs/subject-experiment --registered-selections outputs/expanded-explorer/selections/expansion --registered-claims site/snapshot.json --output outputs/subject-scores --cache outputs/expanded-explorer/jev_cache
+git show be25aa6:site/snapshot.json > outputs/registered-adaptive.json
+uv run python scripts/score_title_subjects.py --selection outputs/subject-experiment --registered-selections outputs/expanded-explorer/selections/expansion --registered-claims outputs/registered-adaptive.json --output outputs/subject-scores --cache outputs/expanded-explorer/jev_cache
 ```
 
 The SHA-256 of the original filed selection was `a24480aaf16609b773183f745c889a485102597c22d446733643c398e05b2a90`. Four later-added manifest fields point to the frozen reference artifact, reviewed pairs, recorded verifier responses and selection audit. The `nomination_sha256` helper reconstructs the original checksum using only the filed selection fields.

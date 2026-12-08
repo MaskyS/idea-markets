@@ -109,6 +109,7 @@ def retrieve(
     jump_times=(),
     archive_only=False,
     diagnostics=None,
+    query=None,
 ):
     """Pass known market jump instants for the 24h media sensitivity flag (past jumps only)."""
     for record in (claim, checkpoint):
@@ -134,7 +135,8 @@ def retrieve(
             )
         )
     )
-    query = build_query(claim)
+    supplied_query = query is not None
+    query = query or build_query(claim)
     claim_lexical = getattr(store, "claim_lexical", None)
     bins = []
     jumps = tuple(jump_times)
@@ -145,7 +147,9 @@ def retrieve(
         if claim_lexical:
             lexical, matches = claim_lexical(query, start, end, limit)
         else:
-            lexical = store.lexical_ids(terms, start, end, limit)
+            lexical = store.lexical_ids(
+                query.concepts[0] if supplied_query else terms, start, end, limit
+            )
             matches = None
         rankings = [lexical]
         neighbors = []
@@ -164,11 +168,10 @@ def retrieve(
             row = pool.get(key)
             if row is None:
                 continue
-            if (
-                claim_lexical
-                and key not in lexical_set
-                and not query.semantic_anchor(row.full_text)
-            ):
+            needs_anchor = (supplied_query and not claim_lexical) or (
+                claim_lexical and key not in lexical_set
+            )
+            if needs_anchor and not query.semantic_anchor(row.full_text):
                 continue
             hits[key] = row
             if len(hits) == limit:

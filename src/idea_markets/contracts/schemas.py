@@ -298,7 +298,23 @@ class CandidateTweet(StrictModel):
         return _ensure_utc(v)
 
 
+class ClauseGrounding(StrictModel):
+    version: str
+    scope: Literal["not_applicable", "quantity", "attribution"]
+    input_sha256: str
+    veto: Literal["numerical forecast lacks a referent", "contract expectation attributed to others"] | None = None
+    request_sha256: str | None = None
+    residual_request_sha256: str | None = None
+    attribution: Literal["reported", "own", "unrelated"] | None = None
+    attribution_probs: dict[str, float] = Field(default_factory=dict)
+    endorsement: Literal["present", "absent", "unclear"] | None = None
+    endorsement_probs: dict[str, float] = Field(default_factory=dict)
+    input_tokens: int = Field(ge=0, default=0)
+    output_tokens: int = Field(ge=0, default=0)
+
+
 class ForecastConfirmation(StrictModel):
+    clause_grounding: ClauseGrounding | None = None
     version: str
     request_sha256: str
     position: Literal["yes", "no", "insufficient"]
@@ -356,10 +372,32 @@ class ForecastConfirmation(StrictModel):
         return self
 
 
+class ElectionContestReading(StrictModel):
+    request_sha256: str
+    choice: str
+    probabilities: dict[str, float]
+
+
+class ElectionContestReceipt(StrictModel):
+    version: str
+    method_version: str
+    mode: Literal["review", "witness", "not_applicable"]
+    contest: str | None = None
+    input_sha256: str
+    basis: str | None = None
+    veto: Literal["different_contest", "reported_only", "unobserved"] | None = None
+    side: Literal["yes", "no"] | None = None
+    sentence_sha256: str | None = None
+    checks: dict[str, ElectionContestReading] = Field(default_factory=dict)
+    input_tokens: int = Field(ge=0, default=0)
+    output_tokens: int = Field(ge=0, default=0)
+
+
 class JevJudgment(StrictModel):
     """S5 TypeSafe Jev System One structured per-tweet judgment (no outcome leakage)."""
 
     request_sha256: str | None = None
+    election_contest: ElectionContestReceipt | None = None
     judgment_key: str  # sha256(model_id|question_version|claim_id|tweet_id|variant)
     claim_id: str
     tweet_id: str

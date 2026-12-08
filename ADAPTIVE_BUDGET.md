@@ -2,7 +2,7 @@
 
 The original Explorer limited each claim to 192 scored posts to bound model work and compare retrieval methods at equal cost. The limit applied to posts sent for classification. It was never an estimate of how many forecasts the archive contains.
 
-On the original 35 claims, adaptive search recovered **all three previously displaced election forecasts** and preserved every fixed-budget candidate. It admitted **17 additional direct headline contributors**. A reviewer reading their text and contemporaneous context without seeing their scores identified **13 author forecasts and four false positives**. The reviewed forecast yield increased from **28 to 41**, while the fraction of accepted posts that were genuine forecasts fell from **28/30 (93%) to 41/47 (87%)**. This is the practical tradeoff behind publishing the broader sample.
+On the original 35 claims, adaptive search recovered **all three previously displaced election forecasts** and preserved every fixed-budget candidate. It admitted **17 additional direct headline contributors**. A reviewer reading their text and contemporaneous context without seeing their scores identified **13 author forecasts and four false positives**. The reviewed forecast yield increased from **28 to 41**, while the fraction of accepted posts that were genuine forecasts fell from **28/30 (93%) to 41/47 (87%)**. This was the first 70-question release. The [subsequent search and scoring comparison](SUPPLEMENTAL_SEARCH.md) keeps this run as its baseline.
 
 ## What changed
 
@@ -69,9 +69,9 @@ In a separate nine-question experiment, searching for the subject name found a [
 The manifest-driven command replays the registered markets and defaults to adaptive allocation. The comparator uses exactly the same manifest with `--fixed-budget`. Listing nomination precedes archive retrieval. Additional independently registered markets can be supplied in a new manifest.
 
 ```sh
-uv run --locked idea-markets build-explorer --out outputs --cohort-manifest src/idea_markets/cohorts/reference.json --adaptive-budget
+uv run --locked idea-markets build-explorer --out outputs --cohort-manifest src/idea_markets/cohorts/reference.json --adaptive-budget --no-election-candidates --no-election-contest --no-supplemental-subjects --no-clause-grounding
 uv run --locked python scripts/freeze_snapshot.py outputs/explorer_data.json outputs/adaptive.json
-uv run --locked idea-markets build-explorer --out outputs --cohort-manifest src/idea_markets/cohorts/reference.json --fixed-budget
+uv run --locked idea-markets build-explorer --out outputs --cohort-manifest src/idea_markets/cohorts/reference.json --fixed-budget --no-election-candidates --no-election-contest --no-supplemental-subjects --no-clause-grounding
 uv run --locked python scripts/freeze_snapshot.py outputs/explorer_data.json outputs/fixed.json
 python3 scripts/compare_budgets.py outputs/fixed.json outputs/adaptive.json
 ```
@@ -80,5 +80,6 @@ For the original 35, the previous public snapshot is also a fixed-budget compara
 
 ```sh
 git show 1bd8758:site/snapshot.json > /tmp/idea-markets-fixed.json
-python3 scripts/compare_budgets.py /tmp/idea-markets-fixed.json site/snapshot.json
+git show be25aa6:site/snapshot.json > /tmp/idea-markets-adaptive.json
+python3 scripts/compare_budgets.py /tmp/idea-markets-fixed.json /tmp/idea-markets-adaptive.json
 ```

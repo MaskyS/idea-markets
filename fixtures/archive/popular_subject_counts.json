@@ -1,0 +1,192 @@
+[
+  {
+    "claim_id": "polymarket:253697",
+    "title": "Will Joe Biden win the 2024 Democratic Presidential Nomination?",
+    "subject": "(?i)\\b(?:joe[ -]?)?biden(?:s)?\\b",
+    "topic": "(?i)\\b(nominat\\w*|nominee|primary|primaries|drop(?:s|ped|ping)? out|withdraw\\w*|step(?:s|ped|ping)? (aside|down)|replac\\w*|ticket|delegates?|dnc|democratic convention)\\b",
+    "snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "start": "2024-01-13T01:31:00+00:00",
+    "end": "2024-07-14T23:00:01+00:00",
+    "venue_close": "2024-08-06T12:11:54+00:00",
+    "periods": {
+      "after cutoff to venue close": {
+        "subject_posts": 1297,
+        "subject_authors": 272,
+        "subject_and_topic": 226,
+        "topic_authors": 92
+      },
+      "cutoff calendar year": {
+        "subject_posts": 8599,
+        "subject_authors": 653,
+        "subject_and_topic": 858,
+        "topic_authors": 210
+      },
+      "entire archive": {
+        "subject_posts": 34327,
+        "subject_authors": 1308,
+        "subject_and_topic": 2218,
+        "topic_authors": 363
+      },
+      "search window": {
+        "subject_posts": 4798,
+        "subject_authors": 459,
+        "subject_and_topic": 462,
+        "topic_authors": 128
+      }
+    },
+    "subject_label": "Biden or JoeBiden",
+    "topic_label": "nomination, withdrawal or replacement"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "title": "Will Donald Trump win the 2024 US Presidential Election?",
+    "subject": "(?i)\\b(?:(?:donald[ -]?)?trump|(?:joe[ -]?)?biden)\\b",
+    "topic": "(?i)\\b(presiden\\w*|elect\\w*|vot\\w*|ballot|white house|beat|wins?|lose[rs]?)\\b",
+    "snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "start": "2024-01-04T22:58:00+00:00",
+    "end": "2024-10-30T14:17:41+00:00",
+    "venue_close": "2024-11-06T15:17:41+00:00",
+    "periods": {
+      "after cutoff to venue close": {
+        "subject_posts": 1587,
+        "subject_authors": 327,
+        "subject_and_topic": 559,
+        "topic_authors": 187
+      },
+      "cutoff calendar year": {
+        "subject_posts": 23950,
+        "subject_authors": 974,
+        "subject_and_topic": 6664,
+        "topic_authors": 617
+      },
+      "entire archive": {
+        "subject_posts": 142635,
+        "subject_authors": 2005,
+        "subject_and_topic": 32532,
+        "topic_authors": 1344
+      },
+      "search window": {
+        "subject_posts": 17304,
+        "subject_authors": 823,
+        "subject_and_topic": 4795,
+        "topic_authors": 495
+      }
+    },
+    "subject_label": "Biden or Trump",
+    "topic_label": "presidential election or voting"
+  },
+  {
+    "claim_id": "polymarket:253727",
+    "title": "Kamala Harris wins the popular vote?",
+    "subject": "(?i)\\b(kamala|harris)\\b",
+    "topic": "(?i)\\b(popular vote|nationwide|national vote|most votes)\\b",
+    "snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "start": "2024-01-09T23:43:00+00:00",
+    "end": "2024-10-30T23:00:03+00:00",
+    "venue_close": "2024-11-12T10:03:19+00:00",
+    "periods": {
+      "after cutoff to venue close": {
+        "subject_posts": 1104,
+        "subject_authors": 302,
+        "subject_and_topic": 9,
+        "topic_authors": 7
+      },
+      "cutoff calendar year": {
+        "subject_posts": 6144,
+        "subject_authors": 634,
+        "subject_and_topic": 32,
+        "topic_authors": 24
+      },
+      "entire archive": {
+        "subject_posts": 12484,
+        "subject_authors": 1109,
+        "subject_and_topic": 53,
+        "topic_authors": 36
+      },
+      "search window": {
+        "subject_posts": 4552,
+        "subject_authors": 530,
+        "subject_and_topic": 22,
+        "topic_authors": 19
+      }
+    },
+    "subject_label": "Kamala or Harris",
+    "topic_label": "nationwide popular vote"
+  },
+  {
+    "claim_id": "manifold:sVkaxYqTmQOG70ZewGW4",
+    "title": "Will Lai Ching-te be elected president of Taiwan?",
+    "subject": "(?i)\\b(taiwan(?:ese)?|lai ching.te|william lai)\\b",
+    "topic": "(?i)\\b(elect\\w*|presiden\\w*|vot\\w*|dpp|kmt|kuomintang)\\b",
+    "snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "start": "2023-04-13T09:33:16.763000+00:00",
+    "end": "2024-01-06T08:22:31.661000+00:00",
+    "venue_close": "2024-01-13T16:31:22.196000+00:00",
+    "periods": {
+      "after cutoff to venue close": {
+        "subject_posts": 17,
+        "subject_authors": 12,
+        "subject_and_topic": 5,
+        "topic_authors": 3
+      },
+      "cutoff calendar year": {
+        "subject_posts": 1543,
+        "subject_authors": 243,
+        "subject_and_topic": 192,
+        "topic_authors": 37
+      },
+      "entire archive": {
+        "subject_posts": 9326,
+        "subject_authors": 857,
+        "subject_and_topic": 843,
+        "topic_authors": 117
+      },
+      "search window": {
+        "subject_posts": 785,
+        "subject_authors": 138,
+        "subject_and_topic": 72,
+        "topic_authors": 13
+      }
+    },
+    "subject_label": "Taiwan or Lai Ching-te",
+    "topic_label": "elections or political parties"
+  },
+  {
+    "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+    "title": "Will TikTok be banned by December 31, 2024? (Bans)",
+    "subject": "(?i)\\btik[ -]?tok\\b",
+    "topic": "(?i)\\b(ban(?:s|ned|ning)?|divest\\w*|bytedance|congress|supreme court)\\b",
+    "snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "start": "2023-11-28T16:30:00+00:00",
+    "end": "2024-11-04T04:00:00+00:00",
+    "venue_close": "2025-01-01T04:59:00+00:00",
+    "periods": {
+      "after cutoff to venue close": {
+        "subject_posts": 444,
+        "subject_authors": 210,
+        "subject_and_topic": 33,
+        "topic_authors": 20
+      },
+      "cutoff calendar year": {
+        "subject_posts": 2412,
+        "subject_authors": 582,
+        "subject_and_topic": 190,
+        "topic_authors": 106
+      },
+      "entire archive": {
+        "subject_posts": 14684,
+        "subject_authors": 1552,
+        "subject_and_topic": 638,
+        "topic_authors": 267
+      },
+      "search window": {
+        "subject_posts": 2215,
+        "subject_authors": 546,
+        "subject_and_topic": 163,
+        "topic_authors": 101
+      }
+    },
+    "subject_label": "TikTok",
+    "topic_label": "bans, divestment or US institutions"
+  }
+]

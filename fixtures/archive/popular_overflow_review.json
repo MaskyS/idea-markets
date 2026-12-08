@@ -1,0 +1,598 @@
+{
+  "protocol_sha256": "0e1b274130ca5dbf224c9612849d5d920d3c8fc4af91347d2943f658e94a2b3b",
+  "protocol": "All gained and lost direct contributors at every named checkpoint relative to the 6,203-score contest arm will be reviewed. The Biden nomination case sample is a census of newly scored pairs if at most 60 are added. Otherwise it comprises the first 30 added IDs sorted by SHA-256 of idea-markets-directional-election-overflow-20261208-v1|claim_id|tweet_id. Outcome, checkpoint and model decisions are hidden on the ballot. Already noted independently interesting IDs are documented separately from the sampling denominator. Re-use prior readings only on exact same first request hashes.",
+  "ballot_sha256": "a26f5f67c2ad1a24af267d8a20e301e68f231a2848f5aaab413288c991f2253a",
+  "reader": "Single AI review of text and available prior context. Scoring fields and source groups were hidden on the ballot. The scorer had disclosed the three new direct post IDs beforehand.",
+  "baseline_pairs": 6203,
+  "final_pairs": 6285,
+  "direct_change": {
+    "headline": {
+      "before": 62,
+      "after": 65,
+      "gross_gained": 3,
+      "gross_lost": 0
+    },
+    "any_checkpoint": {
+      "before": 63,
+      "after": 66,
+      "gross_gained": 3,
+      "gross_lost": 0
+    },
+    "checkpoint_instances": {
+      "before": 169,
+      "after": 174,
+      "gross_gained": 5,
+      "gross_lost": 0
+    }
+  },
+  "broader_change": {
+    "headline": {
+      "before": 293,
+      "after": 302,
+      "gross_gained": 9,
+      "gross_lost": 0
+    },
+    "any_checkpoint": {
+      "before": 298,
+      "after": 307,
+      "gross_gained": 9,
+      "gross_lost": 0
+    },
+    "checkpoint_instances": {
+      "before": 863,
+      "after": 881,
+      "gross_gained": 18,
+      "gross_lost": 0
+    }
+  },
+  "headline_author_forecasts_over_contributors": {
+    "before": [
+      56,
+      62
+    ],
+    "added": [
+      2,
+      3
+    ],
+    "after": [
+      58,
+      65
+    ]
+  },
+  "provenance": {
+    "all_retained_first_pass_requests_and_text_hashes_match": true,
+    "checked_final_direct_checkpoint_memberships": 174,
+    "time_embargo_checked_hours": 1,
+    "all_contributors_non_echo_and_clusters_distinct_within_checkpoint": true
+  },
+  "Biden_additions_census": {
+    "size": 17,
+    "strengths": {
+      "related without an owned directional call": 13,
+      "explicit or directly implied winner": 1,
+      "implied nomination via continued candidacy": 2,
+      "same name or adjacent subject only": 1
+    },
+    "reviewed_author_forecasts_contributing_direct": 0
+  },
+  "named_unretrieved_case": {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1811179494528418046",
+    "created_at": "2024-07-10 23:23:36.000 UTC",
+    "text_sha256": "f6e3c5a50586560d1f7afaa814dbfe39e8214def28a5b8f1f4b962c502d17a08",
+    "stance_request_sha256": null,
+    "label": "author forecast",
+    "forecast_side": "yes",
+    "strength": "implied nomination via continued candidacy",
+    "rationale": "Expects Biden to resist pressure successfully and says his opponents cannot make him step down during the pre-convention dispute.",
+    "source": "Separate exploratory review of a 24-post broader archive probe. Absent from both candidate pools and never scored. This case is outside the census and direct precision estimates."
+  },
+  "cases": [
+    {
+      "ref": "02314cc4dbff",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807200270113468446",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "e0e05e8baa7bf72056c5dff8c9b9470406020bf5f009fdf2dc4055c028491bb7",
+      "text_sha256": "13c971bee2db8c28c85e020b650922b6fd6034f16663ae152c237ab5800ec2f2",
+      "stance_request_sha256": "8fc0652d28a0875bf97b6a34b959625b8613257b605ee1be2dcc2b0f8059d8d4",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Lists dropping out as a factor without saying whether Biden will do it.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "bf39ff8cde8e",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811445106081198338",
+      "roles": [
+        "Biden additions",
+        "checkpoint change"
+      ],
+      "obs_sha256": "9f042b21e2046dd1803962a8eb19d140f9c64e494e6eee7f3051f82b04e76731",
+      "text_sha256": "9111db1fa8ef1ad511a6616015157b3ebd25c65f916b9bd250fb5adcb89c4a78",
+      "stance_request_sha256": "de675c3c9ce8f13ace4422607ff8191f060bdc39a2e87a629f5cab47b619b468",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Gives two competing interpretations of Biden's polling and chooses neither.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "not an own forecast"
+    },
+    {
+      "ref": "408ee79b9950",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2104327946207113479",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "a2eceda38c35098a7bc658da5247b92d00ff6e9121e2af708972162e8c32f862",
+      "text_sha256": "fb924722b940cff7ac2406922b693b931a80b254496af4fec9885b23b0923638",
+      "stance_request_sha256": "89e39d4152d02b5516b40f8c1542f4a966f9fe86d7ac46516b0567f221ac4829",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Says losing Senate control is possible. The author does not pick the chamber winner.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "ref": "40920f8b1d45",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811422076018037234",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "01d1e688657c2a2e801d77b22f6adde41d9a1a63653cf8c83d942e7f25c09768",
+      "text_sha256": "c4b983b65dc11da79eeae2ed7bc9bf0f24b6ba51dddeebe3a5676bdcfa116fbf",
+      "stance_request_sha256": "601cf94573d6318187a85267d2ea9f0054cd38a5a86e730825699985780b214d",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Jokes about couples discussing his current refusal to leave, without predicting how it ends.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "a2fa04ff5eb4",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806709987743244511",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "a78d47a35a1724565ee31ce007e0c66be7540784e429f0ca20d3c0115d8be680",
+      "text_sha256": "ff1ebe7aaa1778e338fbd60a84fb2548a4b0a03dc8f4eece40e84f72ba7a6b2e",
+      "stance_request_sha256": "62b980ef6382b4f02ec3a5c848e5abb670f5564aff7419c51ae5301242cf0c62",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Cites other forecasters and asks for conditional prices without giving a nomination probability.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "explicit market echo"
+    },
+    {
+      "ref": "c2e1a00e9e35",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807886341377532100",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "37c52d576141ec0505816201fb4a6853fece94260e9e69d62198f20b203a111b",
+      "text_sha256": "764714ec622a0ce5e06453d43bbd67e8e2351aacf8030b7afbecbbe10e95588a",
+      "stance_request_sha256": "ce4a1059c0a4b07650636aa4ab4013e2df29c9a3552034eb3a4acfef4e5ab8c5",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit or directly implied winner",
+      "rationale": "Personally calls Biden the nominee and endorses a YES bet despite quoting its price.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "explicit market echo"
+    },
+    {
+      "ref": "c84c82f3b84a",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1812142785887420482",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "0ff8229867e735b93e5bba1cb050f770a854e3a1698a351bdfcc10bcf2d53bce",
+      "text_sha256": "63900b7d5776d6f475ed58012535c85ba5e3fd440c066cd04af59be9e70a6739",
+      "stance_request_sha256": "3965448666a05195cd5875a203f56def17b9dd285bf5db6f2ba5a0c3af3cd442",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied nomination via continued candidacy",
+      "rationale": "States Biden will not step aside during the pre-convention dispute, implying he remains the nominee.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "04f9d10fb3f1",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806673022989873467",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "962e3e3f4a6ed9498f55a8e203ef99951bad0a70fbe80b4ee8027a394a275aa4",
+      "text_sha256": "72bb1cf7b126ea2ec027ce3d09a6e31b23ec25331e9838cd300fce677ac75a4d",
+      "stance_request_sha256": "231c67515bb1601b84685358ed25b75845b3e5c036fe2d93513d48a2fe59571e",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Asks how replacing Biden would affect the general election and asks the reader's preference.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "eb89e4d0079c",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1790032490997912002",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "f07350b7dedbf674a2e2122106cb173e85c1ce362060e637ce858bb5f0e9a167",
+      "text_sha256": "aa9060054f4b99f0d12124a48256595da947d39bb427eb98500fb0d0ba442ea9",
+      "stance_request_sha256": "1d0fc1fe63ecba679cc42b3a6cd6aa9291e0ea292330754208bdc8112a52cf25",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Expects some Trump voters to defect to Kennedy without saying who wins the presidency.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "contract position unclear"
+    },
+    {
+      "ref": "4c1411bbd011",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1808701384939765870",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "29cfe0f1e697f5cb9c57441a1dcdb57839ad204639516c19b50a59396f8bab7d",
+      "text_sha256": "e5b0d08a33b9b2ac6093c941211f4aaba178c832232ab0a784793b13e42bedaf",
+      "stance_request_sha256": "478801d64c11ca97b49b84bdb0f2c688c8c9ea548c82b74903c8fd1822dcd819",
+      "label": "other or insufficient",
+      "forecast_side": null,
+      "strength": "same name or adjacent subject only",
+      "rationale": "Discusses replacing a person called Destiny and mentions the Biden family. There is no nomination forecast.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "d6d034f55781",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2084338068606136568",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "5cdbe3f76b7aeca4aebc62321ba291f0ba6fdd201a6f6b5fb5166a672ce2b308",
+      "text_sha256": "a0e5f048450ba017c0dd40c33b80f02eea2c8d7811ede88a8c141af22ff22147",
+      "stance_request_sha256": "344cc21bf7a0586971d63bc94c74efbb1cd73ecccb8f97b3ba4fe42b9be6172a",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Pairs a Texas gubernatorial margin in points with a Senate margin of three. A Texas Senate race margin is a plausible reading. It does not clearly identify national chamber control or a seat margin.",
+      "pre_overflow_direct": false,
+      "overflow_direct": true,
+      "any_checkpoint_direct": true,
+      "overflow_broader": true,
+      "model_side": "yes",
+      "final_exclusion": null
+    },
+    {
+      "ref": "5b9d89db0a70",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807846020002525453",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "12a2b1ad2b325675f34b1a2e179a6b566305df05a1c24794c9e745393e35150a",
+      "text_sha256": "9ae7d10c7f1a89c16d31a0eb5e72a3c3fe6b16509eb51a543bd2424dadadaed9",
+      "stance_request_sha256": "886b1b76f8afbe290295ea5a0115ccf8160876c7640b639934e697819fc27f0c",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied nomination via continued candidacy",
+      "rationale": "Dismisses people who expect Biden to be replaced, personally predicting he remains the candidate.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "ref": "8ad3593bd304",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "2105308290616029581",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "ff9e9255bc40b96506a6e83e921492fa5aca6ebe701be380441c618421ea3ade",
+      "text_sha256": "082ebc4d6566579a2cf90cac85ee0597c8efff76eb730c690c244ba0a969d532",
+      "stance_request_sha256": "d0019e2096c4525ff6da1f9150409384c5ef1c81aeef1cd405711c0513100e8d",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit or directly implied winner",
+      "rationale": "Explicitly expects Democrats to take back the House in the upcoming midterms.",
+      "pre_overflow_direct": false,
+      "overflow_direct": true,
+      "any_checkpoint_direct": true,
+      "overflow_broader": true,
+      "model_side": "yes",
+      "final_exclusion": null
+    },
+    {
+      "ref": "35573bcab2e7",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1749926642632241276",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "b222dadde45b5b6512a799c0e4c021e1a3858a23b53cea5816521064351e86aa",
+      "text_sha256": "2765bbdcf44f3a9ed968a52f768252d68eafb1c6b7113d79c4c76afd15b0b19f",
+      "stance_request_sha256": "c0709f8bb670c3db1bc1b0ca6bb7a3a28651065e36de428fc3229f3fdc3785a9",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Thinks the market's stated chance of Biden losing the nomination is mispriced but leaves the correction's direction unstated.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "explicit market echo"
+    },
+    {
+      "ref": "d90be4ce488a",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2074228255880782155",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "51216c037af3e31a5f4a3dc9fed154ed19c9c19850da2b0ccc9d3814e9a531e8",
+      "text_sha256": "fbdfaf5083c7d4327453b718b330c43890d73ec1626099038d1f9a52a773897a",
+      "stance_request_sha256": "562f550ab7e5592f6f1d9e6b677feba389f8dd9fd951ade2db375026a51760cb",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Calls a particular Senate candidate unelectable without predicting control of the chamber.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "contract position unclear"
+    },
+    {
+      "ref": "1899f27c39cf",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1809245649147195890",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "21f988ca7f9e35600f3652bb72daadc9b626320bbe2f942a8b4c26c89b2f50d2",
+      "text_sha256": "49244acd039006253596e40942b90da0411b3896086c1afd7ae1c907e38e11c7",
+      "stance_request_sha256": "44d30c1be827855a8ab17ab7216ff7b6f1e8f2ea170483519de66973af13ed2a",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Gives reasons a withdrawal is possible and challenges certainty he stays. Does not conclude that he will withdraw.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "contract position unclear"
+    },
+    {
+      "ref": "49a10225fd68",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807553475934335243",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "bcc10be726a6e952b9e9a00bb5fad0545d91d79c951c88a3f38fd4a839646030",
+      "text_sha256": "33e56a509075933119b7621482909d1b097db3b2b0e973926b44740eca35fb46",
+      "stance_request_sha256": "6c328fa732e1a5c18a1ff3fbcf968110365b61e7795288d47a6cb646c2243777",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Reports a newspaper's endorsement of a withdrawal without adopting a forecast.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "other speech act"
+    },
+    {
+      "ref": "c2caf2713572",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811454373891088547",
+      "roles": [
+        "Biden additions",
+        "checkpoint change"
+      ],
+      "obs_sha256": "86af69797b1e19e41860d489a844225fecc3b37e2fc2606fdc0491eb1a4aab57",
+      "text_sha256": "76cc89436965526927c0eb93a1e85641aca6bdfcfebdf256e51df6ccbc75d30c",
+      "stance_request_sha256": "569863ebfc57a964a9c6191310d3d8181e6f03dac91136d319fbcbf47840cadd",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Favors stubbornness over a secret plan to withdraw as the explanation for his current behavior. It is plausible the author expects him to stay, but they do not say how the nomination ends.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "ref": "dbba885ddbda",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2074205045797564807",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "fff003f2c2b110e952679c240abae5879ad517d156eee547eed23f7180c35afd",
+      "text_sha256": "6bfe59d3927577f96e4f255ff60283442d2693c4c465bfd95d4dd1bc200e31f5",
+      "stance_request_sha256": "501b49f49d59e58c36adcfacc6ccc8c2a8d89121a123b70e7c6b6d9b2f6a5e1c",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Identifies a necessary Senate race for Democratic control without forecasting its result or the majority.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": true,
+      "model_side": null,
+      "final_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "ref": "3ff90670e95c",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1756121928753197250",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "da93bd03d3fa57909727d7e07871b705a9303c07687910bb20d7f7f6c6c0ba2c",
+      "text_sha256": "53caee1b75bb55a5296d124279a186f39cd51e7febd09901ed4c7fb1b0a6098e",
+      "stance_request_sha256": "0fcb1de5e76dfec3b66e6eb906ded66678ad9463f1af8496f5e60feac9ae2f5a",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Describes obstacles to stepping down and advocates a replacement under conditions without predicting a nomination result.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "other speech act"
+    },
+    {
+      "ref": "b69ff75a48cc",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811550233098355043",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "40c5cab85474eef1b6a334c9a964841a8667dd547bf757b8f1e3915ae8a61ce5",
+      "text_sha256": "3e0918372e22735c7b66f62c485321603f67226e81ae2f4394af214a15b588d4",
+      "stance_request_sha256": "3e899ca2fb673b015ac2222f5040440b7e3bab5e1eb30b8e2f12fc6dd601c227",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Quotes a hypothetical probability as an example in an argument about forecasting. It is not the author's nomination estimate.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "other speech act"
+    },
+    {
+      "ref": "557f7b8c09c7",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806500538152071239",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "18af91ede6cf3ead5b5d89ae54fbd9b1add87089191446e8e93dafbc7ee69335",
+      "text_sha256": "9ab40f19cb75375970ff4812e72f728c65b905d824270ed9276a98db18a3c816",
+      "stance_request_sha256": "6a275f63813f641da04c1a204fd8ccdda179ffb3b72da89fc6322f1640fb051c",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Wants the party to replace Biden with Harris without predicting that it will do so.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "5712892d0c44",
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1810666694920077419",
+      "roles": [
+        "Biden additions"
+      ],
+      "obs_sha256": "99e3af570985401ac347641f45663225eb27bff5f80cec0f35b193a59a9f026c",
+      "text_sha256": "0cad086308faff169d966445659dfc16a9673172eebc673aab2b3f1b9c69ca91",
+      "stance_request_sha256": "a0166c9c61c0c56ed3c3d639c6349f0a86696977ab69ee7f026cdaf5ab529a95",
+      "label": "related evidence",
+      "forecast_side": null,
+      "strength": "related without an owned directional call",
+      "rationale": "Argues replacing Biden would be undesirable without predicting who becomes the nominee.",
+      "pre_overflow_direct": false,
+      "overflow_direct": false,
+      "any_checkpoint_direct": false,
+      "overflow_broader": false,
+      "model_side": null,
+      "final_exclusion": "low relevance"
+    },
+    {
+      "ref": "9ad01ae21039",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1835858203667829173",
+      "roles": [
+        "checkpoint change"
+      ],
+      "obs_sha256": "6bd16b9f09f26790a4fd22a61554d8f98d6e544316ba9dc9f23644710a0e3064",
+      "text_sha256": "7a5b78faa829d77ce78da1977ead077d62d3a4d8f70aec6ed47d416522ecf121",
+      "stance_request_sha256": "0ae0932755823cd6c191216900b3d0e0eb933403977c79bee603ef014fb5bf8e",
+      "label": "author forecast",
+      "forecast_side": "no",
+      "strength": "explicit or directly implied loss",
+      "rationale": "Personally expects Trump to lose the 2024 presidential election.",
+      "pre_overflow_direct": false,
+      "overflow_direct": true,
+      "any_checkpoint_direct": true,
+      "overflow_broader": true,
+      "model_side": "no",
+      "final_exclusion": null
+    }
+  ]
+}

@@ -270,6 +270,14 @@ def stub_response(state):
     }
 
 
+def write_cached_response(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as f:
+        json.dump(data, f, allow_nan=False)
+        temp = Path(f.name)
+    temp.replace(path)
+
+
 class JevScorer:
     def __init__(
         self,
@@ -280,12 +288,18 @@ class JevScorer:
         workers=4,
         sleep=time.sleep,
         confirm_forecasts=False,
+        ground_direct_clauses=False,
+        check_election_contests=False,
     ):
         self.cache = Path(cache_dir) / ("stub" if offline else "systemone")
         self.cache.mkdir(parents=True, exist_ok=True)
         self.offline, self.workers = offline, workers
         self.sleep = sleep
         self.confirm_forecasts = confirm_forecasts
+        self.ground_direct_clauses = ground_direct_clauses
+        self.check_election_contests = check_election_contests
+        if check_election_contests and not (confirm_forecasts and ground_direct_clauses):
+            raise ValueError("Election contest review requires direct confirmation and clause grounding")
         self.http = httpx.Client(transport=transport, timeout=60)
 
     def close(self):
@@ -336,10 +350,7 @@ class JevScorer:
             else:
                 data = self._request(state, questions)
             validate(data, questions)
-            with NamedTemporaryFile(dir=directory, mode="w", delete=False) as f:
-                json.dump(data, f, allow_nan=False)
-                temp = Path(f.name)
-            temp.replace(path)
+            write_cached_response(path, data)
         validate(data, questions)
         return key, data
 
@@ -509,9 +520,26 @@ class JevScorer:
                     and c.odds_source_probs["non_odds"] >= 0.70
                 ):
                     j.echo_tier = EchoTier.NONE
+            if self.ground_direct_clauses:
+                from idea_markets.contracts import ClauseGrounding
+                from idea_markets.stance import grounded_clauses
+
+                qualified = [j for j in judgments if direct_exclusion(j) is None]
+
+                def check_clause(j):
+                    return grounded_clauses.assess(self, claim, by_id[j.tweet_id])
+
+                with ThreadPoolExecutor(max_workers=self.workers) as pool:
+                    for j, receipt in zip(qualified, pool.map(check_clause, qualified), strict=True):
+                        if receipt is not None:
+                            j.confirmation.clause_grounding = ClauseGrounding.model_validate(receipt)
         # Rebuild causal inheritance after reviewing attribution. Explicit venue and media
         # flags carried by retrieval remain intact even if a number was misinterpreted.
         tiers = propagate_lineage(rows, {j.tweet_id: j.echo_tier for j in judgments})
         for j in judgments:
             j.echo_tier = tiers[j.tweet_id]
+        if self.check_election_contests and variant == "original":
+            from idea_markets.stance.election_contest import review_batch
+
+            review_batch(self, claim, by_id, judgments)
         return judgments

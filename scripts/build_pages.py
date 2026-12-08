@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -57,9 +58,10 @@ def build(tweets, profiles, eligible):
         for post in experiment["added_direct"]
     )
     for claim in data["claims"]:
-        for phase in ("before", "after"):
-            audit = claim.get("search_audit", {}).get(phase, {})
-            ids.update(record["tweet_id"] for record in audit.get("sample", []))
+        audit = claim.get("search_audit", {})
+        for window in (audit, audit.get("supplemental", {}), audit.get("election", {})):
+            for phase in ("before", "after"):
+                ids.update(record["tweet_id"] for record in window.get(phase, {}).get("sample", []))
     with duckdb.connect() as db:
         db.execute("SET threads=2")
         db.execute("SET memory_limit='2GB'")
@@ -97,12 +99,25 @@ def build(tweets, profiles, eligible):
         for r in json.loads((ROOT / "fixtures/archive/headline_review.json").read_text())
     }
     probes = json.loads((ROOT / "fixtures/archive/subject_probes.json").read_text())
+    denominators = {
+        m["claim_id"]: m for m in json.loads((ROOT / "fixtures/archive/popular_subject_counts.json").read_text())
+    }
+    candidate_reviews = {
+        (r["claim_id"], r["tweet_id"], r["stance_request_sha256"], r["text_sha256"]): r
+        for audit_name in ("supplemental_quality_review.json", "popular_quality_review.json", "popular_overflow_review.json")
+        for r in json.loads((ROOT / "fixtures/archive" / audit_name).read_text())["cases"]
+        if r.get("stance_request_sha256") and r.get("label")
+    }
     withheld = 0
     for claim in data["claims"]:
         probe = probes.get(claim["id"])
         retrieval = claim.get("retrieval", {})
         bins = retrieval.get("bins", [])
         selection_hash = text_hash("\n".join(sorted(t["tweet_id"] for t in claim["tweets"])))
+        measure = denominators.get(claim["id"])
+        if (measure and bins and measure["snapshot"] == retrieval.get("archive_snapshot")
+                and (measure["start"], measure["end"]) == (bins[0]["start"], bins[-1]["end"])):
+            claim["archive_denominators"] = measure
         experiment = subject_experiments.get(claim["id"])
         if (
             experiment and experiment["archive_snapshot"] == retrieval.get("archive_snapshot")
@@ -120,9 +135,15 @@ def build(tweets, profiles, eligible):
         if (
             probe and bins and probe["archive_snapshot"] == retrieval.get("archive_snapshot")
             and (probe["start"], probe["end"]) == (bins[0]["start"], bins[-1]["end"])
-            and probe["selected_ids_sha256"] == selection_hash
         ):
-            claim["audited_subject"] = probe
+            pattern = re.compile(probe["independent_pattern"])
+            matched = sum(
+                1 for t in claim["tweets"]
+                if (post := posts.get(t["tweet_id"])) and post[0] == t["account_id"]
+                and post[0] in eligible and text_hash(post[1]) == t["scored_text_sha256"]
+                and pattern.search(post[1])
+            )
+            claim["audited_subject"] = {**probe, "named_selected": matched}
         visible = []
         for tw in claim["tweets"]:
             post = posts.get(tw["tweet_id"])
@@ -151,6 +172,9 @@ def build(tweets, profiles, eligible):
                 (expected_parent and not tw["parent_text"])
                 or (expected_quote and not tw["quoted_text"])
             )
+            reviewed_candidate = candidate_reviews.get((claim["id"], tw["tweet_id"], tw.get("request_sha256"), text_hash(body)))
+            if reviewed_candidate:
+                tw["candidate_review"] = {k: reviewed_candidate[k] for k in ("label", "rationale")}
             review = reviews.get((claim["id"], tw["tweet_id"], tw.get("request_sha256")))
             if review:
                 tw["headline_review"] = {k: review[k] for k in ("label", "rationale")}
@@ -164,13 +188,22 @@ def build(tweets, profiles, eligible):
     for claim in data["claims"]:
         audit = claim.get("search_audit")
         if audit:
-            page = audit_filename(claim["id"])
-            (output / page).write_text(render_matches(claim, posts, names, eligible))
-            # The landing page needs only the totals and a link to the inspected sample.
-            claim["search_audit"] = {"page": page, "matches": audit["before"]["matches"],
-                                     "scored": audit["before"]["scored"], "later": audit["after"]["matches"]}
+            primary = publish_window(claim, audit, output, posts, names, eligible)
+            for channel in ("supplemental", "election"):
+                if window := audit.get(channel):
+                    primary[channel] = publish_window(claim, window, output, posts, names, eligible, channel=channel)
+            claim["search_audit"] = primary
     (output / "index.html").write_text(render_explorer_html(data), encoding="utf-8")
     print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
+
+
+def publish_window(claim, window, output, posts, names, eligible, *, channel="primary"):
+    page = audit_filename(claim["id"], channel=channel)
+    (output / page).write_text(render_matches(claim, posts, names, eligible, channel=channel))
+    return {
+        "page": page, "matches": window["before"]["matches"],
+        "scored": window["before"]["scored"], "later": window["after"]["matches"],
+    }
 
 
 def text_hash(value):

@@ -23,6 +23,10 @@ EXPLORER_EVIDENCE_POLICY = "explorer-evidence-v3"
 EXPLORER_HALF_LIFE_DAYS = 30.0
 FROZEN_HALF_LIFE_DAYS = 14.0
 DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v2"
+GROUNDED_DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v3"
+ELECTION_DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v4"
+ELECTION_CONTEST_VERSION = "election-contest-check-v2"
+CLAUSE_GROUNDING_VERSION = "jev-direct-clause-check-v2"
 FROZEN_EVIDENCE_POLICY = "study-spec-section-4"
 EVIDENCE_ACTS = ("own_forecast", "primary_evidence")
 
@@ -49,7 +53,42 @@ def direct_candidate_exclusion(j):
     return None
 
 
-def direct_exclusion(j):
+def direct_exclusion(j, *, require_clause_grounding=False, require_election_contest=False):
+    reason = _baseline_direct_exclusion(j, require_clause_grounding or require_election_contest)
+    if not require_election_contest:
+        return reason
+    check = j.election_contest
+    if check is None or check.version != ELECTION_CONTEST_VERSION:
+        return reason or "election contest check missing"
+    if check.veto:
+        return {
+            "different_contest": "different electoral contest",
+            "reported_only": "election forecast attributed to another speaker",
+            "unobserved": "election contest check missing",
+        }[check.veto]
+    if (
+        check.mode == "witness"
+        and check.side
+        and check.side == ("yes" if j.direction > 0 else "no")
+        and j.direction != 0
+        and j.act == "own_forecast"
+        and j.already_done < 0.5
+    ):
+        return None
+    return reason
+
+
+def direct_standalone_context(j):
+    receipt = j.election_contest
+    return j.standalone_context or bool(
+        receipt
+        and receipt.version == ELECTION_CONTEST_VERSION
+        and receipt.mode == "witness"
+        and receipt.side
+    )
+
+
+def _baseline_direct_exclusion(j, require_clause_grounding):
     reason = direct_candidate_exclusion(j)
     if reason:
         return reason
@@ -76,6 +115,10 @@ def direct_exclusion(j):
         return "contract basis " + (c.basis or "unconfirmed")
     if c.position != ("yes" if j.direction > 0 else "no"):
         return "direction disagrees"
+    if require_clause_grounding:
+        if c.clause_grounding is None or c.clause_grounding.version != CLAUSE_GROUNDING_VERSION:
+            return "contract clause check missing"
+        return c.clause_grounding.veto
     return None
 
 
@@ -135,6 +178,8 @@ def aggregate(
         FROZEN_EVIDENCE_POLICY,
         EXPLORER_EVIDENCE_POLICY,
         DIRECT_FORECAST_POLICY,
+        GROUNDED_DIRECT_FORECAST_POLICY,
+        ELECTION_DIRECT_FORECAST_POLICY,
     ):
         raise ValueError("unknown evidence policy")
     explorer = evidence_policy != FROZEN_EVIDENCE_POLICY
@@ -171,14 +216,30 @@ def aggregate(
         if (
             j.context_tier != 1
             and variant != SignalVariant.TIER1_AND_TIER2
-            and not (explorer and allow_standalone_replies and j.standalone_context)
+            and not (
+                explorer
+                and allow_standalone_replies
+                and (
+                    direct_standalone_context(j)
+                    if evidence_policy == ELECTION_DIRECT_FORECAST_POLICY
+                    else j.standalone_context
+                )
+            )
         ):
             continue
         if evidence_policy == EXPLORER_EVIDENCE_POLICY and explorer_exclusion(
             j.rel, j.act, j.already_done, j.direction
         ):
             continue
-        if evidence_policy == DIRECT_FORECAST_POLICY and direct_exclusion(j):
+        if evidence_policy in (
+            DIRECT_FORECAST_POLICY,
+            GROUNDED_DIRECT_FORECAST_POLICY,
+            ELECTION_DIRECT_FORECAST_POLICY,
+        ) and direct_exclusion(
+            j,
+            require_clause_grounding=evidence_policy == GROUNDED_DIRECT_FORECAST_POLICY,
+            require_election_contest=evidence_policy == ELECTION_DIRECT_FORECAST_POLICY,
+        ):
             continue
         echo = j.echo_tier != EchoTier.NONE
         eligible += 1

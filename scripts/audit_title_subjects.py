@@ -22,62 +22,8 @@ from idea_markets.pipeline import _listing_to_claim_rule
 from idea_markets.report import explorer
 from idea_markets.retrieval import hybrid
 from idea_markets.retrieval.clickhouse import WINDOW, _lexical_predicate
-from idea_markets.retrieval.query import ClaimQuery, build_query
-
-WORD = r"[A-Z][A-Za-z]+(?:-[A-Z][a-z]+)*"
-PROPER = rf"{WORD}(?: {WORD}){{0,2}}"
-VERSION = re.compile(rf"\b({WORD})[- ](\d{{1,2}}(?:\.\d+)?)(?=\b)(?![-\d])")
-CALENDAR = {
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Sept",
-    "Oct",
-    "Nov",
-    "Dec",
-}
-
-
-def experimental_subject(query: ClaimQuery) -> tuple[str, tuple[str, ...]] | None:
-    if query.priority_pattern or query.alternative or query.named_model_mentions:
-        return None
-    title = re.split(r"(?i)\b(?:than|versus|before|after|by)\b|\?", query.semantic_text)[0]
-    product = re.search(rf"\b(?:[Mm]odel|[Dd]evice|[Ss]ystem|units of) [“\"]?({PROPER})", title)
-    if product:
-        return "typed product", (product[1].lower(),)
-    version = next((m for m in VERSION.finditer(title) if m[1] not in CALENDAR), None)
-    if version:
-        name, number = version.groups()
-        versions = [number]
-        if number.endswith(".0"):
-            versions.append(number[:-2])
-        aliases = tuple(f"{name.lower()}{sep}{n}" for n in versions for sep in (" ", "-", ""))
-        return "versioned name", aliases
-    vehicle = re.search(rf"\b\d+(?:st|nd|rd|th) ({PROPER})", title)
-    if vehicle:
-        words = vehicle[1].lower().split()
-        return "ordinal designation", tuple(dict.fromkeys((" ".join(words), words[0])))
-    acronym = re.search(r"\bfor ([A-Z][A-Z0-9-]{2,})\b", title)
-    if acronym and any(char.isdigit() for char in acronym[1]):
-        return "mixed designation", (acronym[1].lower(),)
-    return None
+from idea_markets.retrieval.named_subject import title_designation as experimental_subject
+from idea_markets.retrieval.query import build_query
 
 
 def experimental_query(claim):

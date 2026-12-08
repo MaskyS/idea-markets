@@ -89,6 +89,21 @@ def build_explorer(
     adaptive_budget: Annotated[
         bool | None, typer.Option("--adaptive-budget/--fixed-budget", help="Adaptive by default for a pinned cohort; fixed for legacy discovery.")
     ] = None,
+    directional_overflow: Annotated[
+        bool | None, typer.Option("--directional-overflow/--no-directional-overflow", help="Add a second, capped allocation for remaining directional election candidates. On by default for pinned election searches.")
+    ] = None,
+    election_candidates: Annotated[
+        bool | None, typer.Option("--election-candidates/--no-election-candidates", help="Add bounded contest-specific search. On by default for a pinned cohort.")
+    ] = None,
+    supplemental_subjects: Annotated[
+        bool | None, typer.Option("--supplemental-subjects/--no-supplemental-subjects", help="Add bounded named-subject search. On by default for a pinned cohort.")
+    ] = None,
+    election_contest: Annotated[
+        bool | None, typer.Option("--election-contest/--no-election-contest", help="Verify the electoral contest and speaker. Default with a grounded pinned cohort.")
+    ] = None,
+    clause_grounding: Annotated[
+        bool | None, typer.Option("--clause-grounding/--no-clause-grounding", help="Check numerical referents and attributed expectations. On by default for a pinned cohort.")
+    ] = None,
     save_selections: Annotated[
         bool, typer.Option("--save-selections", help="Save the local candidates and search inputs for replay audits.")
     ] = False,
@@ -96,13 +111,20 @@ def build_explorer(
     verify_jev: Annotated[bool, typer.Option("--verify-jev/--no-verify-jev")] = True,
 ) -> None:
     """Build the stratified 7-domain cross-venue Explorer across Polymarket, Kalshi & Manifold."""
+    use_elections = cohort_manifest is not None if election_candidates is None else election_candidates
+    use_overflow = cohort_manifest is not None if directional_overflow is None else directional_overflow
     result = build_live_explorer(
         out,
         per_domain=per_domain,
         cohort_manifest=cohort_manifest,
+        clause_grounding=clause_grounding,
+        election_contest=election_contest,
         max_total=max_total,
         max_tweets_per_claim=max_tweets,
         adaptive_budget=cohort_manifest is not None if adaptive_budget is None else adaptive_budget,
+        election_candidates=use_elections,
+        directional_overflow=use_elections and use_overflow,
+        supplemental_subjects=cohort_manifest is not None if supplemental_subjects is None else supplemental_subjects,
         save_selections=save_selections,
         use_semantic=semantic,
         verify_with_jev=verify_jev,

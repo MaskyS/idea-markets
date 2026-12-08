@@ -488,5 +488,152 @@
     "request_sha256": "7dca20a2c9c01bbac7e14d0f72cc848d83dbe6855d3d4e5b9977ec3be8a6eff8",
     "label": "related evidence",
     "rationale": "The author expects Bluesky to take up an unspecified lost role. Neither the reply nor its available parent identifies 50 million users or the September deadline."
+  },
+  {
+    "claim_id": "kalshi:KXGEMINI3-26",
+    "tweet_id": "1964132803345600582",
+    "request_sha256": "73c267042393643540678058aef0025ec02cd44dec969d411d5bb92b566e4a46",
+    "label": "author forecast",
+    "rationale": "In September 2025 the author predicts Gemini 3 in about six weeks. That implies a launch by year's end, although the reply does not specify the availability tier."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2041546063648280947",
+    "request_sha256": "d0c1e35799a74fef57e9079bce99f898fa69d1da2c146cd636ccfab2034a5d76",
+    "label": "author forecast",
+    "rationale": "Expects Speaker Johnson to lose the House, implying control will pass to Democrats."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2081469736047518204",
+    "request_sha256": "4bafb504e67b44a21d08ffa63d992df818885048c1cdbe049695d5b60b8ff876",
+    "label": "author forecast",
+    "rationale": "Predicts a Republican Senate majority of 54 or 55 seats."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1750312098578534640",
+    "request_sha256": "c81049031b7740d38e063287201101887c5972560f6c03cafc74124244a71645",
+    "label": "author forecast",
+    "rationale": "Reaffirms an earlier Biden victory forecast against Trump, with a roadmap to the expected matchup."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1776292996180328620",
+    "request_sha256": "8a4e9fbefca6b85e92335b81983a5a8f4f8a690642a9f6c146cef1a0c09dea01",
+    "label": "author forecast",
+    "rationale": "Explicitly doubts Trump will win the 2024 election."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1796308018113732708",
+    "request_sha256": "c446ba9a5e193a3b30ce1746f727135e9210dc429c87e0c801482c5085e801cf",
+    "label": "author forecast",
+    "rationale": "The author explicitly expects Biden to defeat Trump in the 2024 general election."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1837957635578253350",
+    "request_sha256": "03747ec27617e62f0fc69ef447dcb181ac6c955c39fd611e1b6533c78519c7fc",
+    "label": "author forecast",
+    "rationale": "Predicts Harris will beat Trump and explains why."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1850662645554446432",
+    "request_sha256": "4757df133f944fc0a57acfd8cf4bda6a0f6bff8b9aa6720ad16a47b335e38afe",
+    "label": "author forecast",
+    "rationale": "Expects a Trump landslide and disagrees with the forecasts priced into markets."
+  },
+  {
+    "claim_id": "kalshi:KXMAYORNYCPARTY-25-D",
+    "tweet_id": "1952591868228968534",
+    "request_sha256": "6867c847ff93908b2fb28656f3184117f62167fba347928c1a5102688aee93a9",
+    "label": "author forecast",
+    "rationale": "Explicitly expects Democratic candidate Mamdani to win the general election."
+  },
+  {
+    "claim_id": "kalshi:KXMAYORNYCPARTY-25-D",
+    "tweet_id": "1955607049095495991",
+    "request_sha256": "d7bc5b9eb23d2cfc405e7b81c9a0c109a709e7ddbe54e7beb067474a59e4af5e",
+    "label": "author forecast",
+    "rationale": "The author states that Democratic nominee Mamdani will become NYC mayor."
+  },
+  {
+    "claim_id": "kalshi:KXMAYORNYCPARTY-25-D",
+    "tweet_id": "1973779059667833039",
+    "request_sha256": "155c8bae34c514ce3728a093018bcfe800ec7125a86f6b732cd09555bb3e1755",
+    "label": "author forecast",
+    "rationale": "Sees no viable way for opponents to stop Mamdani from winning the mayoral contest."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1752854274391031977",
+    "request_sha256": "553af3645c7b185f6dbc733593f9d4d8e76b2e50273d06f28b8fd24d903392bc",
+    "label": "related evidence",
+    "rationale": "The author predicts another Biden–Harris term. Ordinary reelection on the Democratic ticket implies Biden's nomination, although the post addresses November."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1786091724928081998",
+    "request_sha256": "c59c145880ee217f4f6b079feccf061a20da9a20b15cbdd21c97ed512baad466",
+    "label": "related evidence",
+    "rationale": "The author anticipates Biden's November victory. A nomination is a normal presupposition but not a separate forecast here."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1806753229180465599",
+    "request_sha256": "43d764c0ca3f4a5bd9dd43d143d33943538f3fcaa2e89cc7bc8e39f514c1c57e",
+    "label": "author forecast",
+    "rationale": "Explicitly predicts Biden as the nominee and explains why organizational inertia favors him."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1806825322173575501",
+    "request_sha256": "54a067ee8b36dd85f35071927108f57549b89c342a060f0604392d3502b15804",
+    "label": "related evidence",
+    "rationale": "The view about Biden remaining nominee is explicitly attributed to donor Reid Hoffman."
+  },
+  {
+    "claim_id": "manifold:95eERYI6hS4HzDSMpUab",
+    "tweet_id": "1712477818427428977",
+    "request_sha256": "90a79c5c432cc3c525ce56f9f8a1a983ae97d6e6b03f3d52fe1acf8ac6629062",
+    "label": "author forecast",
+    "rationale": "Explicitly predicts that Jordan and Scalise will both fail to become Speaker."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1806712928986378387",
+    "request_sha256": "8d93d3ea504ab29f78b2271a251687a2667a95f9db82a3e421b732ef181f15f3",
+    "label": "author forecast",
+    "rationale": "Personally puts Biden above even odds to receive the nomination."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1808539571346681874",
+    "request_sha256": "c2664f2e245accbfbd5ae75d05d409efcd43351ca79f03070fe4aad7e2b6f682",
+    "label": "author forecast",
+    "rationale": "Explicitly predicts Biden's nomination and explains why replacing him is too difficult."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2105308290616029581",
+    "request_sha256": "d0019e2096c4525ff6da1f9150409384c5ef1c81aeef1cd405711c0513100e8d",
+    "label": "author forecast",
+    "rationale": "Explicitly expects Democrats to take back the House in the upcoming midterms."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2084338068606136568",
+    "request_sha256": "344cc21bf7a0586971d63bc94c74efbb1cd73ecccb8f97b3ba4fe42b9be6172a",
+    "label": "related evidence",
+    "rationale": "Pairs a Texas gubernatorial margin in points with a Senate margin of three. A Texas Senate race margin is a plausible reading. It does not clearly identify national chamber control or a seat margin."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1835858203667829173",
+    "request_sha256": "0ae0932755823cd6c191216900b3d0e0eb933403977c79bee603ef014fb5bf8e",
+    "label": "author forecast",
+    "rationale": "Personally expects Trump to lose the 2024 presidential election."
   }
 ]

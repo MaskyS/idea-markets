@@ -1,5 +1,6 @@
 """Archive subject-match denominators for the scored sample."""
 
+from datetime import datetime, timedelta
 from html import escape
 from urllib.parse import urlencode
 
@@ -35,15 +36,37 @@ def render_search_coverage(claims):
     </details>"""
 
 
+def prior_only_counts(group):
+    counts = [0, 0, 0]
+    for claim in group:
+        headline = claim["headline"]
+        if headline["contributing_ids"]:
+            continue
+        cutoff = datetime.fromisoformat(headline["t"]) - timedelta(hours=1)
+        if not any(datetime.fromisoformat(post["created_at"]) <= cutoff for post in claim["tweets"]):
+            counts[0] += 1
+        elif not headline.get("broader_contributing_ids"):
+            counts[1] += 1
+        else:
+            counts[2] += 1
+    return counts
+
+
 def render_cohort_quality(claims):
     """Compare reviewed headline contributors in the two prospectively defined sets."""
     if not any(c.get("study_cohort") == "expansion" for c in claims):
         return ""
     rows = []
+    prior_rows = []
     for key, label in (("reference", "Original questions"), ("expansion", "New questions")):
         group = [c for c in claims if c.get("study_cohort") == key]
         if not group:
             continue
+        no_posts, neither_view, broad_only = prior_only_counts(group)
+        prior_rows.append(
+            f"<tr><th scope='row'>{label}</th><td>{no_posts}</td>"
+            f"<td>{neither_view}</td><td>{broad_only}</td></tr>"
+        )
         labels = []
         count = 0
         for claim in group:
@@ -68,4 +91,12 @@ def render_cohort_quality(claims):
       author's forecast of the contract outcome. Labels come from an independent AI review.</p>
       <table class="tufte"><thead><tr><th>Question set</th><th>Questions</th>
       <th>With a direct contributor</th><th>Contributing posts</th><th>Author forecasts</th></tr></thead>
-      <tbody>{"".join(rows)}</tbody></table></details>"""
+      <tbody>{"".join(rows)}</tbody></table></details>
+      <details class="search-coverage" id="prior-only-reasons">
+      <summary>Why did some archive estimates stay at 50%?</summary>
+      <p>At the default headline, a question with zero contributing forecasts takes the 50% prior.
+      Each such question appears in one column. The broader view can use observations and news.
+      A forecast that rounds to 50% despite having contributors is counted in the table above.</p>
+      <table class="tufte"><thead><tr><th>Question set</th><th>No posts scored by cutoff</th>
+      <th>Posts scored, none used in either view</th><th>Only broader evidence contributed</th></tr></thead>
+      <tbody>{"".join(prior_rows)}</tbody></table></details>"""
