@@ -81,6 +81,13 @@ def replay(manifest_path, output, *, per_domain=None, max_total=None, verify_wit
         expanded = [b for batch in zip_longest(*by_domain) for b in batch if b is not None][
             : max_total - len(references)
         ]
+        retained = {b.canonical_id for b in expanded}
+        audit_path = output / "expanded-anchor-audit.json"
+        selection = json.loads(audit_path.read_text())
+        for row in selection:
+            if row["status"] == "selected" and row["id"] not in retained:
+                row["status"] = "eligible; outside round-robin total cap"
+        atomic_write(audit_path, json.dumps(selection, indent=2).encode())
     audit = []
     if match_file := manifest.get("counterpart_file"):
         rows = json.loads((Path(manifest_path).parent / match_file).read_text())
