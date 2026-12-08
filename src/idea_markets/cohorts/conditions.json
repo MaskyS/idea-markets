@@ -1,0 +1,184 @@
+{
+  "kalshi:KXGEMINI3-26": {
+    "native_yes_condition": "Google publicly releases Gemini 3.0 before January 1, 2026. A paid tier qualifies; a closed beta does not.",
+    "url": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXGEMINI3-26",
+    "rules_sha256": "fd6a4d8f0481289906818bd79efac963aa46dcda8546bb8cd9c1f2629215f359"
+  },
+  "manifold:PWtNmDh02vzpdLcrEOne": {
+    "native_yes_condition": "OpenAI makes its Sora video model available to the public in 2024, on a free or paid basis. Invite-only access is insufficient.",
+    "url": "https://api.manifold.markets/v0/market/PWtNmDh02vzpdLcrEOne",
+    "rules_sha256": "87a9ce654952f07ba8d39ff545c672f2d89d20eb2c69b080be16923c05bdf83b",
+    "note": "Only the original public-access criterion was used. Undated AI-generated creator clarifications were excluded."
+  },
+  "manifold:y3zpTJtHyntUiLVpYcOv": {
+    "native_yes_condition": "The EU Artificial Intelligence Act enters into force by the end of 2024, Brussels time. The contract distinguishes entry into force from approval or publication.",
+    "url": "https://api.manifold.markets/v0/market/y3zpTJtHyntUiLVpYcOv",
+    "rules_sha256": "069b6966fe7e9f222f41e239f547a109e82f2abd66af37df29ae5ccf3f66b4f8"
+  },
+  "manifold:kiunt04jes": {
+    "native_yes_condition": "Someone publicly announces a result of at least 80% on SWE-Bench Verified by January 1, 2025.",
+    "url": "https://api.manifold.markets/v0/market/kiunt04jes",
+    "rules_sha256": "649b9f6aeac923b6fcac7c36a4a8020165e25ee0c8ea9274f2b1148d30e51683",
+    "note": "The venue documents a change from SWE-Bench to SWE-Bench Verified. The original effective time of the revised wording cannot be pinned from this record; pre-revision interpretation is uncertain.",
+    "accuracy_eligible": false
+  },
+  "manifold:JqmSQBKrTJJ7LkGhIugl": {
+    "native_yes_condition": "Seven days after the first open-source Llama 3 model with 400B or more parameters appears on the LMSYS leaderboard, it ranks above GPT-4-Turbo-2024-04-09. That Llama model must be released in 2024.",
+    "url": "https://api.manifold.markets/v0/market/JqmSQBKrTJJ7LkGhIugl",
+    "rules_sha256": "ffb5f38fc07c40d5241b276e08d0d67844d48e630b8da8cb27b423dca76828f3"
+  },
+  "polymarket:513529": {
+    "native_yes_condition": "During the seventh Starship launch, the orbital tower chopsticks catch and support the Super Heavy booster without it falling or causing catastrophic damage. The launch must occur by June 30, 2025, 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/513529",
+    "rules_sha256": "8a8196ae9c6367a110b17ee1f3081bb6ab7ba1c109fe2494d79d1b5900519df3"
+  },
+  "manifold:M7LMKpPtpRDhLmwVinD7": {
+    "native_yes_condition": "Apple sells at least 500,000 Vision Pro units worldwide in calendar 2024.",
+    "url": "https://api.manifold.markets/v0/market/M7LMKpPtpRDhLmwVinD7",
+    "rules_sha256": "628c7af51b774a83fb66ca2979f250ecef194b8addd795087dc0dba857b3f2d9"
+  },
+  "manifold:ls8qqQsN2l": {
+    "native_yes_condition": "Bluesky reaches 50 million users by September 2025 using the bsky.jazco.dev account statistics.",
+    "url": "https://api.manifold.markets/v0/market/ls8qqQsN2l",
+    "rules_sha256": "d491581d848e4e1653c625662f9756abca1106d610e5b78cd8bfaee309fa6e15",
+    "note": "The venue title says “by September 2025” without an explicit calendar day; no day was imputed."
+  },
+  "manifold:5PEOQNELLQ": {
+    "native_yes_condition": "Nintendo reveals its next-generation Switch system by January 31, 2025 at 11:59 PM PST. Official imagery or a render of the new system and an official name must appear in a major announcement.",
+    "url": "https://api.manifold.markets/v0/market/5PEOQNELLQ",
+    "rules_sha256": "b597133887eb642237b6811a8711d40153c3f93c7a1defcb4753d335d4af63c0"
+  },
+  "manifold:grSY9MQGJwbcmUXe8S0q": {
+    "native_yes_condition": "By December 31, 2023, Cruise or Waymo allows the public in San Francisco to order its ride-hailing service. Public access in any part of the city qualifies.",
+    "url": "https://api.manifold.markets/v0/market/grSY9MQGJwbcmUXe8S0q",
+    "rules_sha256": "867e1e77b0787e4f8498364ccedc510a79c543a135bff0f0c4894d70a2bc4148"
+  },
+  "polymarket:253750": {
+    "native_yes_condition": "The US SEC approves any spot Ethereum ETF by May 31, 2024 at 11:59:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/253750",
+    "rules_sha256": "af17829d5ce4de850e69960e0468c2e9497b2888df6e9fa76c53b94e9f3faccd"
+  },
+  "polymarket:563368": {
+    "native_yes_condition": "A wallet identified by Arkham Intel Explorer as belonging to Satoshi Nakamoto shows an outflow or swap by December 31, 2025, 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/563368",
+    "rules_sha256": "61ce2115d74fbb7e972f557a5c192c732105dacf785d258d29cc5c1331522bdb"
+  },
+  "polymarket:253912": {
+    "native_yes_condition": "USDC's daily market capitalization exceeds USDT's on at least one day from January 1 through December 31, 2024, according to CoinGecko historical data.",
+    "url": "https://gamma-api.polymarket.com/markets/253912",
+    "rules_sha256": "900c1a2df79bd67f8bea409e231de9025c827349509d1769cc5c876a4d68fcbc"
+  },
+  "manifold:dRdXZtj8UXiXxkoF2rXE": {
+    "native_yes_condition": "Sam Bankman-Fried is convicted of a felony before 2026. A guilty plea or a verdict in absentia qualifies. An overseas conviction must be equivalent to a US felony.",
+    "url": "https://api.manifold.markets/v0/market/dRdXZtj8UXiXxkoF2rXE",
+    "rules_sha256": "2c08880fd33e557873ef9e5e6e083e7ebda0f5fe77991f2babf263347b18643b"
+  },
+  "polymarket:502571": {
+    "native_yes_condition": "Conclusive evidence establishes Donald Trump's involvement in deploying a new token by November 4, 2024, 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/502571",
+    "rules_sha256": "1f586c145bcdb86f8920cf3814c3c04bd036ffdc594b37c7e687e0df178ab435"
+  },
+  "polymarket:505142": {
+    "native_yes_condition": "A confirmed clade I mpox case in US territory is reported between August 10 and August 31, 2024, by 11:59 PM ET on August 31.",
+    "url": "https://gamma-api.polymarket.com/markets/505142",
+    "rules_sha256": "1e6a908329d1a978837ed6e8c68f3de1e60d4038700d1f1becdc7351b718121c"
+  },
+  "manifold:RCAEDNsfXnFaez4lTu2K": {
+    "native_yes_condition": "The World Health Organization declares a Public Health Emergency of International Concern for H5N1 influenza before 2024.",
+    "url": "https://api.manifold.markets/v0/market/RCAEDNsfXnFaez4lTu2K",
+    "rules_sha256": "9f548ffccdba34ff1e8347f02c94b39bab4c11123ddbc3b47b714817dc2e13fe",
+    "note": "The creator records multiple early changes to the question. The current PHEIC wording and horizon are explicit; original early-market wording differed."
+  },
+  "manifold:gu3nVaGQnMvoXNimPlff": {
+    "native_yes_condition": "The Chandrayaan-3 lander lands on the Moon and can send telemetry after landing.",
+    "url": "https://api.manifold.markets/v0/market/gu3nVaGQnMvoXNimPlff",
+    "rules_sha256": "0ec4ef1dde7b0b1d6d5c228330bec9edd0210dad6172eaf7640d2ddbe991cf6e"
+  },
+  "polymarket:1277587": {
+    "native_yes_condition": "The CDC's 2026 US measles total reaches at least 1,000 cases by February 28, 2026, at 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/1277587",
+    "rules_sha256": "1d333892041c541e4b30936c4d6b586b0a985dee9471fb2c58ebf3267f6cf4c8"
+  },
+  "manifold:LfRsm10GqnSzXQVeAon3": {
+    "native_yes_condition": "Artemis II returns to Earth with its entire crew alive. Cancellation before launch is void.",
+    "url": "https://api.manifold.markets/v0/market/LfRsm10GqnSzXQVeAon3",
+    "rules_sha256": "ba7790c8bd66cd8829ee6bcc8d3d76f7f0f1a7c401456fe9e8a17296aadbf8a0",
+    "note": "Later creator clarifications were excluded; the original survival condition is explicit."
+  },
+  "kalshi:RECSSNBER-24": {
+    "native_yes_condition": "The US Bureau of Economic Analysis records two consecutive quarters of negative GDP growth in 2023 or 2024, evaluated by the advance estimate for 2024 Q4.",
+    "url": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/RECSSNBER-24",
+    "rules_sha256": "bfff06000c605e90320d90fe3e360e4b5a020021fa47033faef380499b914ac9"
+  },
+  "polymarket:500886": {
+    "native_yes_condition": "US seasonally adjusted CPI-U rises by more than 0.3% from March to April 2024, according to the Bureau of Labor Statistics.",
+    "url": "https://gamma-api.polymarket.com/markets/500886",
+    "rules_sha256": "ded45f322dc273f38f8d0bec660bf57e05d08bf741afa515bca1753ee8c56396"
+  },
+  "polymarket:500580": {
+    "native_yes_condition": "Port activities officially resume in Baltimore at some point during April 2024, Eastern time. An announcement of a future reopening is insufficient.",
+    "url": "https://gamma-api.polymarket.com/markets/500580",
+    "rules_sha256": "5d73e1bdd9b04b6f7a946374cc133f56b9f049ef5f2cfd1133ac14223281dc5c"
+  },
+  "manifold:1zZAY0ULZNnlsz8518qF": {
+    "native_yes_condition": "The Bank of Japan's interest rate becomes negative again before the end of 2025.",
+    "url": "https://api.manifold.markets/v0/market/1zZAY0ULZNnlsz8518qF",
+    "rules_sha256": "b0b81a42bd11d46739ef7b4b63d9d1b74426006a3e7264501e6d8d03a88204e2"
+  },
+  "polymarket:516935": {
+    "native_yes_condition": "The COMEX Gold Continuous Contract closes at $3,200 or more per troy ounce at its final 2025 market close.",
+    "url": "https://gamma-api.polymarket.com/markets/516935",
+    "rules_sha256": "575d091d131ceaaf436225c1c29c497db45c960279a058768de0dfb1ed7c8b25"
+  },
+  "kalshi:KXMAYORNYCPARTY-25-D": {
+    "native_yes_condition": "A Democratic Party representative is sworn in as mayor pursuant to the November 4, 2025 New York City mayoral election.",
+    "url": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/KXMAYORNYCPARTY-25-D",
+    "rules_sha256": "98b23f1956607cbdca0f3ddd15759946d9fb3086d95d0c01992322de3554464d"
+  },
+  "manifold:1uOFS8AhZxCHKdmZrwD9": {
+    "native_yes_condition": "Before November 5, 2024, a court in the United States convicts Donald Trump of a felony. The creator follows Metaculus question 20786.",
+    "url": "https://api.manifold.markets/v0/market/1uOFS8AhZxCHKdmZrwD9",
+    "rules_sha256": "8a4f0bd634d61187e5f7d9353721b9fc8f8d2d8fc1f23c056e3c165b95fe72c9"
+  },
+  "polymarket:253697": {
+    "native_yes_condition": "Joe Biden wins the 2024 Democratic Party nomination for US president. A subsequent replacement before election day does not change the nomination decision.",
+    "url": "https://gamma-api.polymarket.com/markets/253697",
+    "rules_sha256": "a86b58fb6417679d89f959ab248e8b91043994e21c1232f660bc8c1ad954c6de"
+  },
+  "manifold:bDyubLiH6DmGI4va9Bwg": {
+    "native_yes_condition": "Every participating Supreme Court justice signs the majority opinion in the Trump immunity case. Recused or otherwise nonparticipating justices are excluded.",
+    "url": "https://api.manifold.markets/v0/market/bDyubLiH6DmGI4va9Bwg",
+    "rules_sha256": "542d78480036b78284e6ab643b8c707642dac02c67cee122e1aae0ec4ac38d0d"
+  },
+  "manifold:95eERYI6hS4HzDSMpUab": {
+    "native_yes_condition": "Jim Jordan is elected the next Speaker of the US House of Representatives.",
+    "url": "https://api.manifold.markets/v0/market/95eERYI6hS4HzDSMpUab",
+    "rules_sha256": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+    "note": "The native record contains only the question. It supplies no additional rules."
+  },
+  "manifold:QKFpHGWpxEpnIo87Nr94": {
+    "native_yes_condition": "Sweden joins NATO before January 1, 2024.",
+    "url": "https://api.manifold.markets/v0/market/QKFpHGWpxEpnIo87Nr94",
+    "rules_sha256": "fdd47d95e320f5086e4b6881cc491993e0889cb89973e1fb100afc5cb4c414da"
+  },
+  "manifold:sVkaxYqTmQOG70ZewGW4": {
+    "native_yes_condition": "Lai Ching-te is elected president of Taiwan in the January 13, 2024 election.",
+    "url": "https://api.manifold.markets/v0/market/sVkaxYqTmQOG70ZewGW4",
+    "rules_sha256": "015558f74b5e1f5ff528eb80f7c6122a1fe9e0dd437ce09b8914cb2523faa769"
+  },
+  "polymarket:516767": {
+    "native_yes_condition": "Pierre Poilievre becomes the next non-caretaker Canadian prime minister following the election for the 45th Parliament, by December 31, 2025, 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/516767",
+    "rules_sha256": "5d55ddafa62b42f27bebbbcc35019970f65fe857829a223fb52382e7959eb9a2"
+  },
+  "polymarket:588775": {
+    "native_yes_condition": "US and Venezuelan military forces have a qualifying direct military engagement, or a qualifying US military strike on Venezuelan territory occurs, between August 21 and December 31, 2025, 11:59 PM ET.",
+    "url": "https://gamma-api.polymarket.com/markets/588775",
+    "rules_sha256": "5fdef2643648e7f12d338a396c9edc4cc34959f90dc97df4dfec144813466e36"
+  },
+  "kalshi:KXNEXTROMANIAPM-45JAN01-SGRI": {
+    "native_yes_condition": "Sorin Grindeanu is the first new person to hold the office of Prime Minister of Romania after market issuance.",
+    "url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXNEXTROMANIAPM-45JAN01-SGRI",
+    "rules_sha256": "e3550faa6c1e292d6d473b401fd89cfec4acdc3908537c56aab33f4c5611388a"
+  }
+}

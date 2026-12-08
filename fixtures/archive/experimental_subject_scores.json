@@ -1,0 +1,174 @@
+{
+  "kalshi:KXGEMINI3-26": {
+    "baseline_scored": 127,
+    "experimental_scored": 88,
+    "baseline_named": 8,
+    "experimental_named": 88,
+    "baseline_headline_ids": [],
+    "headline_ids": [
+      "1964132803345600582"
+    ],
+    "added_direct": [
+      {
+        "tweet_id": "1964132803345600582",
+        "label": "genuine",
+        "side": "yes",
+        "rationale": "On September 6 the author places Gemini 3 roughly six weeks away, within the January 1 deadline. The reply names the model and gives its own timing. Public launch is implied; the release channel is not explicit and the parent was unavailable.",
+        "scored_text_sha256": "3e84f1574046b142a9a33eab11166b2d5ed87695634ede16ae4680b99028eb6d",
+        "stance_request_sha256": "73c267042393643540678058aef0025ec02cd44dec969d411d5bb92b566e4a46",
+        "confirmation_request_sha256": "47ee8aec11054ac7c91d11016c707d5d725e0e4392812d9fa4b9e043ffb26839"
+      }
+    ],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.514,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "5e517aa78339f5caf2a00ac073ce82c211d0e9608d9e149f23467b59e8e04ae0",
+    "checkpoint_deltas": [
+      {
+        "label": "75% life",
+        "t": "2025-10-10T10:45:00+00:00",
+        "gained": [
+          "1964132803345600582"
+        ],
+        "lost": []
+      },
+      {
+        "label": "90% life",
+        "t": "2025-10-31T21:42:00+00:00",
+        "gained": [
+          "1964132803345600582"
+        ],
+        "lost": []
+      },
+      {
+        "label": "T-7d",
+        "t": "2025-11-08T05:00:00+00:00",
+        "gained": [
+          "1964132803345600582"
+        ],
+        "lost": []
+      }
+    ]
+  },
+  "manifold:5PEOQNELLQ": {
+    "baseline_scored": 2,
+    "experimental_scored": 0,
+    "baseline_named": 0,
+    "experimental_named": 0,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "0a5b8a274e60d79e1590dd10664ccfee77e6249c98ca0301be5db9e07c7b4181",
+    "checkpoint_deltas": []
+  },
+  "manifold:JqmSQBKrTJJ7LkGhIugl": {
+    "baseline_scored": 442,
+    "experimental_scored": 254,
+    "baseline_named": 16,
+    "experimental_named": 254,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "348e73e44b1ce12d33df1a692ac9231789bc518fed6e2a8356318b74c16129cf",
+    "checkpoint_deltas": []
+  },
+  "manifold:LfRsm10GqnSzXQVeAon3": {
+    "baseline_scored": 19,
+    "experimental_scored": 24,
+    "baseline_named": 2,
+    "experimental_named": 24,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "10d55c4c6aafa1c54be03cf26bfb0784e358962ca1276623644c001a0fdae020",
+    "checkpoint_deltas": []
+  },
+  "manifold:M7LMKpPtpRDhLmwVinD7": {
+    "baseline_scored": 85,
+    "experimental_scored": 197,
+    "baseline_named": 50,
+    "experimental_named": 197,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "02c18001ad6d2c58f68b22bcb9edd26043b99719e9d420137eef31c527800f22",
+    "checkpoint_deltas": []
+  },
+  "manifold:PWtNmDh02vzpdLcrEOne": {
+    "baseline_scored": 125,
+    "experimental_scored": 165,
+    "baseline_named": 13,
+    "experimental_named": 165,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "863801468652f8a780b2e8ecda37a9d66793cb51de5d413267d2cca60da95ac2",
+    "checkpoint_deltas": []
+  },
+  "manifold:RCAEDNsfXnFaez4lTu2K": {
+    "baseline_scored": 6,
+    "experimental_scored": 14,
+    "baseline_named": 0,
+    "experimental_named": 14,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "5d672239a9f05a3521418d357c8b9a5d295dfa3b9f2ed6f662e3e8afb585c5fb",
+    "checkpoint_deltas": []
+  },
+  "manifold:gu3nVaGQnMvoXNimPlff": {
+    "baseline_scored": 0,
+    "experimental_scored": 0,
+    "baseline_named": 0,
+    "experimental_named": 0,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkpoint_deltas": []
+  },
+  "polymarket:513529": {
+    "baseline_scored": 0,
+    "experimental_scored": 53,
+    "baseline_named": 0,
+    "experimental_named": 53,
+    "baseline_headline_ids": [],
+    "headline_ids": [],
+    "added_direct": [],
+    "lost_direct": [],
+    "baseline_p_archive": 0.5,
+    "experimental_p_archive": 0.5,
+    "archive_snapshot": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+    "baseline_ids_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checkpoint_deltas": []
+  }
+}

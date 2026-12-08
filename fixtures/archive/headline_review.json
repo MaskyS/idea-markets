@@ -383,5 +383,110 @@
     "label": "author forecast",
     "rationale": "The author expects TikTok to keep operating through a sale to an owner outside Chinese Communist Party control. That is a personal prediction against an effective US ban, including by year-end.",
     "request_sha256": "7c31e617e38b1c37cc7ceebb2327e66e0fca7da980caf8234ee111693fe1d77e"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2110099605710839906",
+    "request_sha256": "554be9687eed0a34401935de4a0501b2d9972d028db2fa5f7b41219ad0378468",
+    "label": "author forecast",
+    "rationale": "The author projects Democrats winning the House and separately predicts the Senate seat split."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2114858159848485059",
+    "request_sha256": "efa5bfc1a19e0a222c7147fd709556bf96a12b3377f8315f94e4e9adc3feef6a",
+    "label": "author forecast",
+    "rationale": "Endorses the prediction and personally says Democrats will probably win both chambers."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1786091724928081998",
+    "request_sha256": "2fb8a2587929f71bb2b025cff39d05ae0d79a4636dd09e09c99aece1b71e7b39",
+    "label": "author forecast",
+    "rationale": "In May the author explicitly expected Biden to win the 2024 election, implying Trump would lose."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2113013508543848464",
+    "request_sha256": "d5e8831d61845c9fab81eb8051389d1dc1d9fe2cc1cb1b7935e7fe21460fde60",
+    "label": "author forecast",
+    "rationale": "In October the author calls the Senate for Democrats without attributing the call to someone else."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2077984656151216182",
+    "request_sha256": "936052e32a81cb0e2c1722d3132bd0ca7d0d9b3dbccd3ca20a8ab17c3fa0de4d",
+    "label": "related evidence",
+    "rationale": "Describes an eight-step political plan ending in a Democratic midterm rout. It is unclear whether the author believes all the required steps will happen or that this is a specific House forecast."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2114858159848485059",
+    "request_sha256": "80598900799c05250b8e33a91ffb187f9c3ffcf69f884a4b44ad8ac101279d05",
+    "label": "author forecast",
+    "rationale": "The author endorses the prediction and expects Democrats to win the Senate as well as the House."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2021054382603894968",
+    "request_sha256": "474ac11fb62a2eb1d7dfb18d764d7aff664fe6599429486f87cb1c10e8a6e717",
+    "label": "related evidence",
+    "rationale": "A satirical imagined sequence assumes a Democratic Senate victory to make a filibuster joke. The author's own expectation of the election result is unclear."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1806793906719256919",
+    "request_sha256": "3e9667e2f39561750c1f29f7ea5aeac643dfd16af86275bb8b8d5ee84c7442e4",
+    "label": "author forecast",
+    "rationale": "The author personally predicts Trump will lose, with some expressed uncertainty."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2084998622916075989",
+    "request_sha256": "8c7d7644210eaaf3dfc17b11a0f2028fa1bc812e4e8e996c852d5d53b9e79c05",
+    "label": "author forecast",
+    "rationale": "States that Republicans will retain the House on election night."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1764623330663956960",
+    "request_sha256": "beea8b23bc0c3b41c2983c82d95e763a54345d793f84f8ce60a3dfa474d052ad",
+    "label": "other or insufficient",
+    "rationale": "A reply sketches Trump running third-party and thereby electing Biden. With the parent missing it is unclear whether the author predicts that candidacy or is exploring a hypothetical."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2080432274017755228",
+    "request_sha256": "5f346e89837905bc07e784a140a6fe9820952af5c4fd31bed7daa6df5bb21441",
+    "label": "related evidence",
+    "rationale": "The author describes the limitations of an ideologically narrower party even in a blue wave. A ceiling of 52 seats still permits a Democratic majority."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1806887087087444395",
+    "request_sha256": "d67827edf9de73a8b80355a1cd103b29825995afdb03b19fed7057be437f4b88",
+    "label": "author forecast",
+    "rationale": "The author says Trump will win this time. The meaning of the attributed cause is unclear but the winner prediction is explicit."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2003221622145319352",
+    "request_sha256": "1b290df05f6c7040040d3e4fbfe91f6fc6b41cfb5f9a04da3152c2ec66bdaa15",
+    "label": "author forecast",
+    "rationale": "The first of the author's own predictions is that Democrats will win both chambers."
+  },
+  {
+    "claim_id": "polymarket:253750",
+    "tweet_id": "1778421830421790981",
+    "request_sha256": "cb67413555ac0640ee066e39ac6a48e3fceaa5111027614d9a9eb9075f9dfaaa",
+    "label": "related evidence",
+    "rationale": "The author personally expects ETH price appreciation. ETF denial is attributed to a perceived consensus; the author does not supply an independent approval or denial forecast by May 31."
+  },
+  {
+    "claim_id": "manifold:ls8qqQsN2l",
+    "tweet_id": "1926969681857900970",
+    "request_sha256": "7dca20a2c9c01bbac7e14d0f72cc848d83dbe6855d3d4e5b9977ec3be8a6eff8",
+    "label": "related evidence",
+    "rationale": "The author expects Bluesky to take up an unspecified lost role. Neither the reply nor its available parent identifies 50 million users or the September deadline."
   }
 ]

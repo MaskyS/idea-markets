@@ -51,6 +51,11 @@ def build(tweets, profiles, eligible):
     data = json.loads((ROOT / "site/snapshot.json").read_text())
     rows = [tw for claim in data["claims"] for tw in claim["tweets"]]
     ids = {tw["tweet_id"] for tw in rows}
+    subject_experiments = json.loads((ROOT / "fixtures/archive/experimental_subject_scores.json").read_text())
+    ids.update(
+        post["tweet_id"] for experiment in subject_experiments.values()
+        for post in experiment["added_direct"]
+    )
     for claim in data["claims"]:
         for phase in ("before", "after"):
             audit = claim.get("search_audit", {}).get(phase, {})
@@ -91,8 +96,33 @@ def build(tweets, profiles, eligible):
         (r["claim_id"], r["tweet_id"], r["request_sha256"]): r
         for r in json.loads((ROOT / "fixtures/archive/headline_review.json").read_text())
     }
+    probes = json.loads((ROOT / "fixtures/archive/subject_probes.json").read_text())
     withheld = 0
     for claim in data["claims"]:
+        probe = probes.get(claim["id"])
+        retrieval = claim.get("retrieval", {})
+        bins = retrieval.get("bins", [])
+        selection_hash = text_hash("\n".join(sorted(t["tweet_id"] for t in claim["tweets"])))
+        experiment = subject_experiments.get(claim["id"])
+        if (
+            experiment and experiment["archive_snapshot"] == retrieval.get("archive_snapshot")
+            and experiment["baseline_ids_sha256"] == selection_hash
+        ):
+            claim["subject_experiment"] = {
+                "scored": experiment["experimental_scored"],
+                "headline": len(experiment["headline_ids"]),
+                "added": [
+                    post for post in experiment["added_direct"]
+                    if (record := posts.get(post["tweet_id"])) and record[0] in eligible
+                    and post["scored_text_sha256"] == text_hash(record[1])
+                ],
+            }
+        if (
+            probe and bins and probe["archive_snapshot"] == retrieval.get("archive_snapshot")
+            and (probe["start"], probe["end"]) == (bins[0]["start"], bins[-1]["end"])
+            and probe["selected_ids_sha256"] == selection_hash
+        ):
+            claim["audited_subject"] = probe
         visible = []
         for tw in claim["tweets"]:
             post = posts.get(tw["tweet_id"])

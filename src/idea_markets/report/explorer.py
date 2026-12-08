@@ -19,6 +19,9 @@ from statistics import fmean, median
 from typing import Any
 
 from idea_markets import ARCHIVE_SNAPSHOT_MAX_UTC, PINNED_JEV_MODEL, PINNED_JEV_RELEASE_UTC
+from idea_markets.cohorts.metadata import CONDITIONS, apply_cohort_metadata
+from idea_markets.cohorts.replay import replay
+from idea_markets.cohorts.selection import atomic_write
 from idea_markets.contracts import (
     CheckpointSpec,
     ClaimRule,
@@ -39,7 +42,7 @@ from idea_markets.matching.cross_venue import (
 from idea_markets.pipeline import _InMemoryFileCorpus, _listing_to_claim_rule
 from idea_markets.report.breakdown import BREAKDOWN_CSS, BREAKDOWN_HTML, BREAKDOWN_JS
 from idea_markets.report.coverage_audit import audit_search_windows
-from idea_markets.report.search_coverage import render_search_coverage
+from idea_markets.report.search_coverage import render_cohort_quality, render_search_coverage
 from idea_markets.retrieval.clickhouse import ClickHouse
 from idea_markets.retrieval.hybrid import copy_clusters, retrieve
 from idea_markets.retrieval.query import build_query
@@ -101,7 +104,9 @@ def _window_points(points: list[PricePoint], t0: datetime, t1: datetime) -> list
     return ([before[-1]] if before else []) + inside
 
 
-def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budget):
+def _retrieve_evidence(
+    rule, checkpoint, checkpoint_times, store, semantic, budget, *, adaptive_budget=False
+):
     """Partition the listing lifetime before searching, closing a bin at each scored checkpoint."""
     if budget < 1:
         raise ValueError("The scoring budget must be positive")
@@ -171,8 +176,26 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
             burst_slots = min(burst_balance, max(0, len(ranked) - quota))
         burst_balance -= burst_slots
         quota += burst_slots
-        picked = ranked[:quota]
-        unused = quota - len(picked)
+        fixed_count = min(quota, len(ranked))
+        # Overflow cannot debit a future bin, change a search limit or replace a
+        # fixed-budget row. All decisions use the already-hydrated primary ranks.
+        unused = quota - fixed_count
+        picked = ranked[:fixed_count]
+        adaptive = {}
+        if adaptive_budget:
+            remaining = len(ranked) - fixed_count
+            limit = 2 * (budget * weights[i] // total_weight)
+            count = min((remaining + 1) // 2, limit)
+            extra = ranked[fixed_count : fixed_count + count]
+            picked.extend(extra)
+            adaptive = {
+                "fixed_scored": fixed_count,
+                "ranked_candidates": len(ranked),
+                "overflow_candidates": remaining,
+                "adaptive_limit": limit,
+                "adaptive_added": count,
+                "adaptive_ids": [row.tweet_id for row in extra],
+            }
         counts.append(
             {
                 **diag["bins"][0],
@@ -182,6 +205,7 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
                 "score_budget": reserved + burst_slots,
                 "available_slots": quota,
                 "scored": len(picked),
+                **adaptive,
             }
         )
         chosen.extend(picked)
@@ -203,6 +227,15 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
         "query": query.describe(),
         "mode": "hybrid" if semantic else "lexical",
         "score_budget": budget,
+        **(
+            {
+                "budget_mode": "adaptive",
+                "fixed_scored": sum(b.get("fixed_scored", 0) for b in counts),
+                "adaptive_added": sum(b.get("adaptive_added", 0) for b in counts),
+            }
+            if adaptive_budget
+            else {}
+        ),
         "bins": counts,
         "archive_snapshot": getattr(store, "snapshot_id", None),
         "channels_scored": dict(Counter(row.channel for row in candidates)),
@@ -304,9 +337,12 @@ def _scoring_tokens(judgment):
 def build_live_explorer(
     output_dir: Path,
     *,
-    per_domain: int = 5,
-    max_total: int = 35,
+    per_domain: int | None = None,
+    max_total: int | None = None,
+    cohort_manifest: Path | None = None,
     max_tweets_per_claim: int = DEFAULT_SCORE_BUDGET,
+    adaptive_budget: bool = False,
+    save_selections: bool = False,
     use_semantic: bool = True,
     verify_with_jev: bool = True,
 ) -> dict[str, Any]:
@@ -320,13 +356,13 @@ def build_live_explorer(
     scorer = JevScorer(output_dir / "jev_cache", offline=False, workers=16, confirm_forecasts=True)
 
     try:
-        bundles = discover_stratified_cross_venue_claims(
-            client,
-            output_dir / "jev_cache",
-            per_domain=per_domain,
-            verify_with_jev=verify_with_jev,
-            max_total=max_total,
-        )
+        if cohort_manifest is not None:
+            bundles = replay(cohort_manifest, output_dir, per_domain=per_domain, max_total=max_total, verify_with_jev=verify_with_jev)
+        else:
+            bundles = discover_stratified_cross_venue_claims(
+                client, output_dir / "jev_cache", per_domain=per_domain or 5,
+                verify_with_jev=verify_with_jev, max_total=max_total or 35,
+            )
         claims_data: list[dict[str, Any]] = []
         controls_out: list[dict[str, Any]] = []
         polarity_conflicts: list[dict[str, Any]] = []
@@ -342,10 +378,26 @@ def build_live_explorer(
                 sem=sem,
                 scorer=scorer,
                 max_tweets=max_tweets_per_claim,
+                adaptive_budget=adaptive_budget,
             )
             if built is None:
                 continue
             claim, judgments, cands, ret_rule, final_cp = built
+            if save_selections:
+                retrieval = claim["retrieval"]
+                selection = {
+                    "id": claim["id"],
+                    "title": claim["title"],
+                    "domain": claim["domain"],
+                    "before": retrieval.get("fixed_scored", len(cands)),
+                    "after": len(cands),
+                    "retrieval": retrieval,
+                    "rule": ret_rule.model_dump(mode="json"),
+                    "checkpoint": final_cp.model_dump(mode="json"),
+                    "rows": [row.model_dump(mode="json") for row in cands],
+                }
+                path = output_dir / "selections" / claim.get("study_cohort", "discovery")
+                atomic_write(path / (claim["id"] + ".json"), json.dumps(selection).encode())
             claims_data.append(claim)
             total_tweets_scored += len(judgments)
             total_echo_tweets += sum(1 for j in judgments if j.echo_tier != EchoTier.NONE)
@@ -402,6 +454,7 @@ def _build_claim(
     sem: SemanticSearch | None,
     scorer: JevScorer,
     max_tweets: int,
+    adaptive_budget: bool = False,
 ) -> tuple[dict[str, Any], list[Any], list[Any], ClaimRule, CheckpointSpec] | None:
     anchor = bundle.anchor
     listing = anchor.listing
@@ -458,7 +511,8 @@ def _build_claim(
         is_clean_post_cutoff=final_t >= CLEAN_CUTOFF_DT,
     )
     cands, retrieval = _retrieve_evidence(
-        rule, final_cp, [t for _, t, _ in raw_cps], ch, sem, max_tweets
+        rule, final_cp, [t for _, t, _ in raw_cps], ch, sem, max_tweets,
+        adaptive_budget=adaptive_budget,
     )
     judgments = scorer.score(rule, final_cp, cands) if cands else []
     cand_by_id = {c.tweet_id: c for c in cands}
@@ -609,6 +663,8 @@ def _build_claim(
         "tweets": tweets_view,
         "tweet_bins": sorted({t["time_bin"] for t in tweets_view if t["time_bin"]}),
     }
+    if cohort := bundle.study_cohort or ("expansion" if claim["id"] in CONDITIONS else None):
+        apply_cohort_metadata(claim, cohort)
     return claim, judgments, cands, rule, final_cp
 
 
@@ -725,6 +781,7 @@ def _summarize(
     total_jev_tokens: int,
 ) -> dict[str, Any]:
     heads = [c["headline"] for c in claims]
+    accuracy_heads = [c["headline"] for c in claims if c.get("accuracy_eligible", True)]
     grade_counts: dict[str, int] = {g: 0 for g in GRADE_LABELS}
     for c in claims:
         for v in c["venues"]:
@@ -771,9 +828,10 @@ def _summarize(
         "echo_rate": round(total_echo_tweets / total_tweets_scored, 3) if total_tweets_scored else 0.0,
         "total_jev_tokens": total_jev_tokens,
         "est_jev_cost_usd": round(total_jev_tokens * 0.042 / 1_000_000, 4),
-        "mean_brier_market": _mean_or_none([h["brier_market"] for h in heads]),
-        "mean_brier_tw": _mean_or_none([h["brier_tw"] for h in heads]),
-        "mean_brier_diff": _mean_or_none([h["brier_diff"] for h in heads]),
+        "n_accuracy_eligible": len(accuracy_heads),
+        "mean_brier_market": _mean_or_none([h["brier_market"] for h in accuracy_heads]),
+        "mean_brier_tw": _mean_or_none([h["brier_tw"] for h in accuracy_heads]),
+        "mean_brier_diff": _mean_or_none([h["brier_diff"] for h in accuracy_heads]),
     }
 
 
@@ -782,6 +840,8 @@ def render_explorer_html(payload: dict[str, Any]) -> str:
     safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
     template = (_HTML_TEMPLATE.replace("__BREAKDOWN_CSS__", BREAKDOWN_CSS)
                 .replace("__BREAKDOWN_HTML__", BREAKDOWN_HTML)
+                .replace("__CLAIM_COUNT__", str(len(payload.get("claims", []))))
+                .replace("__COHORT_QUALITY__", render_cohort_quality(payload.get("claims", [])))
                 .replace("__SEARCH_COVERAGE__", render_search_coverage(payload.get("claims", [])))
                 .replace("__BREAKDOWN_JS__", BREAKDOWN_JS))
     return template.replace("__EXPLORER_DATA__", safe_json)
@@ -794,13 +854,13 @@ _HTML_TEMPLATE = r"""<!doctype html>
 <link rel="icon" href="data:," />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Is Twitter Earlier or More Accurate Than Prediction Markets?</title>
-<meta name="description" content="Compare forecasts from Community Archive posts with prices for 35 resolved contracts on Kalshi, Polymarket and Manifold." />
+<meta name="description" content="Compare forecasts from Community Archive posts with prices for __CLAIM_COUNT__ resolved contracts on Kalshi, Polymarket and Manifold." />
 <link rel="canonical" href="https://maskys.github.io/idea-markets/" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:url" content="https://maskys.github.io/idea-markets/" />
 <meta property="og:title" content="Is Twitter Earlier or More Accurate Than Prediction Markets?" />
-<meta property="og:description" content="Compare forecasts from Community Archive posts with prices for 35 resolved contracts on Kalshi, Polymarket and Manifold." />
+<meta property="og:description" content="Compare forecasts from Community Archive posts with prices for __CLAIM_COUNT__ resolved contracts on Kalshi, Polymarket and Manifold." />
 <meta property="og:image" content="https://maskys.github.io/idea-markets/social-preview.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -808,7 +868,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
 <meta property="og:image:alt" content="Harris to win the U.S. popular vote, October 31, 2024. Matched markets put the chance at 69%. The Community Archive estimate from two posts was 45%." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Is Twitter Earlier or More Accurate Than Prediction Markets?" />
-<meta name="twitter:description" content="Compare forecasts from Community Archive posts with prices for 35 resolved contracts on Kalshi, Polymarket and Manifold." />
+<meta name="twitter:description" content="Compare forecasts from Community Archive posts with prices for __CLAIM_COUNT__ resolved contracts on Kalshi, Polymarket and Manifold." />
 <meta name="twitter:image" content="https://maskys.github.io/idea-markets/social-preview.png" />
 <meta name="twitter:image:alt" content="Harris to win the U.S. popular vote, October 31, 2024. Matched markets put the chance at 69%. The Community Archive estimate from two posts was 45%." />
 <style>
@@ -1561,6 +1621,13 @@ __BREAKDOWN_CSS__
       <button id="browse-questions" type="button" aria-controls="claim-list" aria-expanded="false">Browse questions</button>
       <div class="rail-controls">
         <input type="search" id="search-input" class="rail-search" data-testid="search-claims" placeholder="Search questions, venues, or domains…" />
+        <label id="cohort-field" hidden>Question set
+          <select id="cohort-filter" aria-label="Question set">
+            <option value="all">All questions</option>
+            <option value="reference">Original questions</option>
+            <option value="expansion">New questions</option>
+          </select>
+        </label>
         <div class="filter-block">
           <div class="filter-strip" id="dom-segs" role="group" aria-label="Domain filter"></div>
           <div class="filter-strip seg-divider" id="plat-segs" role="group" aria-label="Venue coverage filter"></div>
@@ -1581,6 +1648,7 @@ __BREAKDOWN_CSS__
   <section class="appendix">
     <div id="findings">
       __BREAKDOWN_HTML__
+      __COHORT_QUALITY__
       __SEARCH_COVERAGE__
 
       <h2 id="controls" class="sub-h">Validity &amp; Leakage Checks</h2>
@@ -1604,6 +1672,7 @@ __BREAKDOWN_CSS__
     <span>Community Archive × Prediction Markets · Pinned stance scorer: <code>jev-1.14.0</code> (released 2026-10-14)</span>
     <nav aria-label="Technical artifacts">
       <a href="https://github.com/MaskyS/idea-markets/blob/main/site/multivenue_audit.md">Cross-Venue Match Audit</a>
+      <a href="https://github.com/MaskyS/idea-markets/blob/main/ADAPTIVE_BUDGET.md">Question selection and adaptive-budget experiment</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/RETRIEVAL_AUDIT.md">Retrieval audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/STANCE_AUDIT.md">Stance audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/TIKTOK_AUDIT.md">TikTok ban audit</a>
@@ -1649,6 +1718,7 @@ const PARAMS = {
 let filterPlat = "all"; // all | multi | polymarket | kalshi | manifold
 let filterDom = "all";  // all | <7 domain keys>
 let searchQ = "";
+let filterCohort = "all";
 let scrubTs = null;
 let hoveredTweetId = null;
 let tweetFilter = "available";
@@ -1859,8 +1929,8 @@ function evalClaimHeadline(claim) {
   const hMs = Date.parse(claim.headline.t);
   const pMkt = claim.headline.p_market;
   const sig = aggregateJS(claim.tweets, hMs, PARAMS);
-  const bMkt = Math.pow(pMkt - claim.y, 2);
-  const bTw = Math.pow(sig.p - claim.y, 2);
+  const bMkt = claim.accuracy_eligible === false ? null : Math.pow(pMkt - claim.y, 2);
+  const bTw = claim.accuracy_eligible === false ? null : Math.pow(sig.p - claim.y, 2);
   return {
     pMkt,
     venueP: claim.headline.venue_p || {},
@@ -1871,7 +1941,7 @@ function evalClaimHeadline(claim) {
     echoShare: sig.echoShare,
     bMkt,
     bTw,
-    bDiff: bMkt - bTw,
+    bDiff: bMkt === null ? null : bMkt - bTw,
   };
 }
 
@@ -1890,13 +1960,17 @@ function matchesPlat(c, plat) {
   return c.platforms.includes(plat);
 }
 
+function matchesCohort(c) {
+  return filterCohort === "all" || c.study_cohort === filterCohort;
+}
+
 function matchesDom(c, dom) {
   if (dom === "all") return true;
   return c.domain === dom;
 }
 
 function visibleClaims() {
-  return CLAIMS.filter(c => matchesPlat(c, filterPlat) && matchesDom(c, filterDom) && matchesSearch(c, searchQ));
+  return CLAIMS.filter(c => matchesCohort(c) && matchesPlat(c, filterPlat) && matchesDom(c, filterDom) && matchesSearch(c, searchQ));
 }
 
 function renderRailLegend() {
@@ -1907,7 +1981,7 @@ function renderRailLegend() {
 }
 
 function renderFilterBars() {
-  const baseForDom = CLAIMS.filter(c => matchesPlat(c, filterPlat) && matchesSearch(c, searchQ));
+  const baseForDom = CLAIMS.filter(c => matchesCohort(c) && matchesPlat(c, filterPlat) && matchesSearch(c, searchQ));
   const domEl = document.getElementById("dom-segs");
   const domButtons = [
     { key: "all", label: "All", count: baseForDom.length },
@@ -1932,7 +2006,7 @@ function renderFilterBars() {
     });
   });
 
-  const baseForPlat = CLAIMS.filter(c => matchesDom(c, filterDom) && matchesSearch(c, searchQ));
+  const baseForPlat = CLAIMS.filter(c => matchesCohort(c) && matchesDom(c, filterDom) && matchesSearch(c, searchQ));
   const platEl = document.getElementById("plat-segs");
   const platButtons = [
     { key: "all", label: "All", count: baseForPlat.length, glyph: "" },
@@ -1959,11 +2033,13 @@ function renderFilterBars() {
 
 function renderTangleBar() {
   const evals = CLAIMS.map(c => ({ c, e: evalClaimHeadline(c) }));
-  const avgMkt = evals.reduce((a, x) => a + x.e.bMkt, 0) / Math.max(1, evals.length);
-  const avgTw = evals.reduce((a, x) => a + x.e.bTw, 0) / Math.max(1, evals.length);
+  const eligible = evals.filter(x => x.c.accuracy_eligible !== false);
+  const avgMkt = eligible.reduce((a, x) => a + x.e.bMkt, 0) / Math.max(1, eligible.length);
+  const avgTw = eligible.reduce((a, x) => a + x.e.bTw, 0) / Math.max(1, eligible.length);
   const covered = evals.filter(x => x.e.nUsed > 0);
   const moved = covered.filter(x => Math.abs(x.e.pTw - 0.5) >= 0.05).length;
-  const limited = covered.length ? ` On the ${covered.length} with contributing posts, the market and archive errors were ${(covered.reduce((n,x) => n+x.e.bMkt,0)/covered.length).toFixed(3)} and ${(covered.reduce((n,x) => n+x.e.bTw,0)/covered.length).toFixed(3)}.` : "";
+  const eligibleCovered = eligible.filter(x => x.e.nUsed > 0);
+  const limited = eligibleCovered.length ? ` On the ${eligibleCovered.length} eligible questions with contributing posts, the market and archive errors were ${(eligibleCovered.reduce((n,x) => n+x.e.bMkt,0)/eligibleCovered.length).toFixed(3)} and ${(eligibleCovered.reduce((n,x) => n+x.e.bTw,0)/eligibleCovered.length).toFixed(3)}.` : "";
   const overview = document.getElementById("tangle-summary");
   const wasOpen = overview.querySelector("details")?.open;
   const cells = evals.map((x,i) => `<span class="${i < covered.length ? "counted" : ""}"></span>`).join("");
@@ -1971,7 +2047,7 @@ function renderTangleBar() {
     <div><strong>Forecast coverage at the headline</strong><div class="coverage-track" aria-hidden="true">${cells}</div>
     <div class="coverage-labels"><span>${covered.length} with posts</span><span>${CLAIMS.length - covered.length} prior only</span></div></div>
     <div class="coverage-description">${moved} of ${CLAIMS.length} estimates moved at least five points from 50%.
-      <details ${wasOpen ? "open" : ""}><summary>Compare forecast errors</summary><p>Including the fallback, average Brier error was ${avgMkt.toFixed(3)} for markets and ${avgTw.toFixed(3)} for the archive.${limited}</p></details>
+      <details ${wasOpen ? "open" : ""}><summary>Compare forecast errors</summary><p>Across ${eligible.length} eligible questions including the fallback, average Brier error was ${avgMkt.toFixed(3)} for markets and ${avgTw.toFixed(3)} for the archive.${limited}</p></details>
     </div></div>`;
 
   for (const [id, value, label] of [
@@ -2092,7 +2168,7 @@ function renderClaimList() {
       <button class="claim-row ${c.id === selectedId ? 'selected' : ''}" data-claim-id="${esc(c.id)}">
         <div class="claim-row-top">
           <span class="claim-q">${esc(cleanTitle(c.title))}</span>
-          <span class="claim-delta ${dCls}" title="Market error ${e.bMkt.toFixed(3)} vs Twitter error ${e.bTw.toFixed(3)}">${dStr}</span>
+          <span class="claim-delta ${dCls}" title="Market error ${fmt(e.bMkt, 3)} vs Twitter error ${fmt(e.bTw, 3)}">${dStr}</span>
         </div>
         <div class="claim-meta-line">
           <span class="venue-chain">${venueChainHTML(c.venues, true)}</span>
@@ -2228,14 +2304,14 @@ function renderInspector() {
   const availableAt = tw => Date.parse(tw.created_at) <= cutoffMs;
   const aboveModelFloor = tw => tw.rel >= PARAMS.minRel && availableAt(tw);
   const passesModel = tw => aboveModelFloor(tw) && !evidenceReason(tw, PARAMS);
-  const bTwAt = Math.pow(sigAt.p - c.y, 2);
+  const bTwAt = c.accuracy_eligible === false ? null : Math.pow(sigAt.p - c.y, 2);
   const daysLeft = ((tMax - scrubTs) / 86400000).toFixed(1);
   const curDate = new Date(scrubTs).toISOString().slice(0, 10);
 
   // Per-venue live probabilities and Brier scores at scrubbed t
   const liveVenues = c.venues.map(v => {
     const pAt = named ? named.venue_p[v.platform] : asOfVenueJS(chartPrices(c, v), scrubTs);
-    const bAt = pAt != null ? Math.pow(pAt - v.y, 2) : null;
+    const bAt = c.accuracy_eligible !== false && pAt != null ? Math.pow(pAt - v.y, 2) : null;
     const bDeltaVsTw = bAt != null ? (bAt - bTwAt) : null;
     return { v, pAt, bAt, bDeltaVsTw };
   });
@@ -2387,8 +2463,10 @@ function renderInspector() {
   const activePosts = available.filter(tw => sigAt.usedIds.has(tw.tweet_id));
   const activeCount = activePosts.length;
   const reviewed = activePosts.filter(tw => tw.headline_review);
+  const adaptiveIds = new Set((c.retrieval?.bins || []).flatMap(bin => bin.adaptive_ids || []));
   const rowsByFilter = {
     available,
+    adaptive: available.filter(tw => adaptiveIds.has(tw.tweet_id)),
     active: activePosts,
     topic: available.filter(aboveModelFloor),
     model: available.filter(passesModel),
@@ -2469,6 +2547,7 @@ function renderInspector() {
     ["available", "All scored by cutoff"], ["active", "Contributing"],
     ["topic", "Meet model relevance floor"], ["yes", "Contributing YES"], ["no", "Contributing NO"],
   ];
+  if (rowsByFilter.adaptive.length || effFilter === "adaptive") filterTabs.push(["adaptive", "Added by adaptive search"]);
   if (rowsByFilter.missing.length || effFilter === "missing") filterTabs.push(["missing", "Excluded for context"]);
   if (rowsByFilter.echo.length || effFilter === "echo") filterTabs.push(["echo", "Possible market echoes"]);
   if (c.tweets.length > availableCount || effFilter === "snapshot") filterTabs.push(["snapshot", "Full search window"]);
@@ -2552,7 +2631,10 @@ function renderInspector() {
       <span style="color:${c.is_clean_post_cutoff ? 'var(--twitter)' : 'var(--echo)'}">${c.is_clean_post_cutoff ? 'Clean post-cutoff (≥ Oct 14, 2026)' : 'Pre-cutoff (before Oct 14, 2026)'}</span>
     </div>
     ${c.settlement_ts ? `<p class="prose-verdict">Study price endpoint <strong>${esc(c.t_star.slice(0, 10))}</strong>.${c.traded_after_price_endpoint ? " Kalshi recorded further trades." : ""} Trading closed ${esc(c.resolution_ts.slice(0, 16).replace("T", " "))} UTC. The exchange settled ${esc(c.settlement_ts.slice(0, 16).replace("T", " "))} UTC.</p>` : ""}
+    ${c.contract_history_note ? `<p class="prose-verdict">${esc(c.contract_history_note)} ${c.accuracy_eligible === false ? "This question is excluded from forecast-error comparisons." : ""}</p>` : ""}
     <p class="prose-verdict">${verdictHtml}</p>
+
+    ${reviewed.length ? `<p class="prose-verdict">Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
 
     <div class="timeline-stage">
       <div class="scrub-readout">
@@ -2626,12 +2708,14 @@ function renderInspector() {
       <div class="seg-group" id="tw-segs" aria-label="Filter scored posts">${filterButtons}</div>
     </div>
     ${c.retrieval?.model_name_counts ? `<p class="retrieval-info">From listing open on ${esc(c.retrieval.bins[0].start.slice(0,10))} through the last search cutoff, ${c.retrieval.model_name_counts.window_authors} archived accounts named the model in ${c.retrieval.model_name_counts.in_window} original posts. Another ${c.retrieval.model_name_counts.before_open.toLocaleString()} mentions predate the listing.</p>` : ""}
+    ${c.audited_subject ? `<p class="retrieval-info" data-subject-audit><strong>Search coverage check.</strong> In the full search window, ${c.audited_subject.named_authors} archived accounts wrote ${c.audited_subject.named_total} original posts matching “${esc(c.audited_subject.entity)}”. The scoring sample included ${c.audited_subject.named_selected} of those posts. A name match alone does not establish a forecast.</p>` : ""}
+    ${c.subject_experiment ? `<details class="retrieval-info" data-subject-experiment><summary>What changed when search required the subject name?</summary><p>A separate search scored ${c.subject_experiment.scored} posts and classified ${c.subject_experiment.headline} as direct headline contributors. The chart uses the registered search.</p>${c.subject_experiment.added.map(post => `<p><a href="https://x.com/i/status/${encodeURIComponent(post.tweet_id)}">Additional post</a> · Independent review: ${esc(post.label)}. ${esc(post.rationale)}</p>`).join("")}<a href="https://github.com/MaskyS/idea-markets/blob/main/SEARCH_EXPANSION.md">Compare the experimental searches</a></details>` : ""}
     ${c.search_audit?.page ? `<p class="retrieval-info"><a href="${esc(c.search_audit.page)}">Inspect matching archive posts</a> · ${c.search_audit.matches.toLocaleString()} lexical matches by the evidence cutoff, ${c.search_audit.scored.toLocaleString()} of them scored. ${c.search_audit.later.toLocaleString()} more matched between the cutoff and market close.</p>` : ""}
     ${c.retrieval?.subject_coverage && !c.retrieval.model_name_counts ? `<p class="retrieval-info">Across the full search window, ${c.retrieval.subject_coverage.mentions.toLocaleString()} original posts from ${c.retrieval.subject_coverage.authors.toLocaleString()} accounts matched the subject terms. ${c.retrieval.subject_coverage.scored_mentions} of those posts reached the scorer. A subject match can be incidental. <a href="#search-coverage" data-coverage-link>Compare questions</a></p>` : ""}
     <p class="retrieval-info">The evidence cutoff is ${cutoffUTC}, one hour before the selected time. ${effFilter === "snapshot" ? "The full search window includes posts after that cutoff. " : ""}Contributing posts come first. Other posts are ordered by search terms in their own text (including time expressions for launch questions), then by available context and model relevance.</p>
-    ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap. ${c.retrieval.query.priority_pattern ? "A second lexical search prioritizes question-specific wording. When both sets have matches, its results take one of every four positions in the lexical ranking." : ""}</p><p>“Direct forecasts” is a model classification. The first pass screens for a forecast. An independent request checks the side, ownership and exact basis. A borderline side or voice score can qualify when a further request agrees at 70% confidence or higher. The broader view includes first-pass forecasts and primary evidence. The minimum model relevance score is 50%. </p><p>${c.retrieval.query.named_model_mentions ? "The lexical search included the model name alone and ranked launch terms first. The lexical match count includes all matching names. Model name aliases" : c.retrieval.query.subject_mentions ? "The search includes subject mentions with event terms ranked first. Subject aliases" : "Required lexical groups"}: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
-    ${reviewed.length ? `<p>Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
+    ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap. ${c.retrieval.query.priority_pattern ? "A second lexical search prioritizes question-specific wording. When both sets have matches, its results take one of every four positions in the lexical ranking." : ""}</p><p>“Direct forecasts” is a model classification. The first pass screens for a forecast. An independent request checks the side, ownership and exact basis. A borderline side or voice score can qualify when a further request agrees at 70% confidence or higher. The broader view includes first-pass forecasts and primary evidence. The minimum model relevance score is 50%. </p><p>${c.retrieval.query.named_model_mentions ? "The lexical search included the model name alone and ranked launch terms first. The lexical match count includes all matching names. Model name aliases" : c.retrieval.query.subject_mentions ? "The search includes subject mentions with event terms ranked first. Subject aliases" : "Required lexical groups"}: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Fixed scoring budget: ${c.retrieval.score_budget}. ${c.retrieval.budget_mode === "adaptive" ? `Adaptive sampling retained all ${c.retrieval.fixed_scored} fixed-sample posts and added ${c.retrieval.adaptive_added} from the same ranked windows. ` : ""}Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
     ${effFilter === "missing" ? `<p>These posts pass the selected model checks. The default excludes missing quotes and replies that need an unavailable parent. Compare complete context and all missing context in the scoring assumptions.</p>` : ""}
+    ${effFilter === "adaptive" ? `<p class="retrieval-info">${activePosts.filter(tw => adaptiveIds.has(tw.tweet_id)).length} of these ${rowsByFilter.adaptive.length} additional posts contribute to this estimate at the selected cutoff.</p>` : ""}
     <div class="tweet-stream" id="tweet-stream" data-claim="${esc(c.id)}" data-filter="${effFilter}">${streamHtml}</div>
   `;
 
@@ -2751,7 +2835,7 @@ function renderAppendix() {
   document.getElementById("caveats-list").innerHTML = `
     <li><strong>Not “all of Twitter”:</strong> Community Archive holds <strong>${cs.accounts.toLocaleString()}</strong> opted-in accounts (${cs.total_tweets.toLocaleString()} tweets through 2026-11-22), concentrated in TPOT, AI, tech, and rationalist networks.</li>
     <li><strong>Pre-event cross-venue matching:</strong> Counterpart markets across Polymarket, Kalshi, and Manifold are verified using the selected venue records and a pinned <code>${esc(S.jev_model)}</code> matching check. Inverted legs are flipped to canonical YES (<code>1 − p</code>); shifted-window benchmarks render dotted and are excluded from exact-match consensus.</li>
-    <li><strong>Search and sampling.</strong> Each named checkpoint closes a search window. The final 14 days before a checkpoint receive double the guaranteed allocation of an older window. Unused slots carry forward, and busy windows can draw from a shared reserve. Ranked lexical and semantic hits share a budget of up to 192 posts per claim. Open the retrieval details under a claim to see its counts.</li>
+    <li><strong>Search and sampling.</strong> Each named checkpoint closes a search window. The final 14 days before a checkpoint receive double the guaranteed allocation of an older window. Unused slots carry forward, and busy windows can draw from a shared reserve. Ranked lexical and semantic hits share the fixed budget shown in each claim’s retrieval details.${CLAIMS.some(c => c.retrieval?.budget_mode === "adaptive") ? " In adaptive mode, a busy window also contributes half its remaining ranked posts, rounded up and capped at twice its proportional fixed allocation." : ""} Open the retrieval details under a claim to see its counts.</li>
     <li><strong>Reply context.</strong> The default admits a reply with an unavailable parent only when a second model check finds that the post itself identifies the subject and stance. This default excludes missing quotes. The scoring assumptions also offer full context only and an experimental view that admits all missing context. In the archive, ${cs.reply_share_pct}% of non-RT tweets start with <code>@</code>, and only ${cs.reply_parent_present_pct}% keep an in-corpus parent pointer.</li>
     <li><strong>Recency.</strong> The original study used a 14-day half-life. This Explorer uses 30 days, the longest interval in the original sensitivity grid. A two-month-old forecast retains 25% of its weight, compared with about 5% at 14 days and 50% at 60 days. Adjust the half-life above to test how quickly forecasts fade.${recencyFinding}</li>
     <li><strong>Model release and historical weights.</strong> Pinned <code>${esc(S.jev_model)}</code> shipped <code>2026-10-14</code> (${cs.clean_window_tweets.toLocaleString()} local tweets after that date). Snapshot likes, retweets, and 2026 follower counts are banned; every author gets at most one vote, and ${cs.market_aware_accounts_2026_pct}% of active 2026 accounts named a prediction market.</li>
@@ -2772,6 +2856,15 @@ document.getElementById("browse-questions").addEventListener("click", e => {
   e.currentTarget.setAttribute("aria-expanded", String(open));
 });
 window.matchMedia("(max-width: 600px)").addEventListener("change", renderInspector);
+document.getElementById("cohort-field").hidden = !CLAIMS.some(c => c.study_cohort === "expansion");
+document.getElementById("cohort-filter").addEventListener("change", e => {
+  filterCohort = e.target.value;
+  renderFilterBars();
+  renderClaimList();
+  renderInspector();
+  renderAccuracyBreakdown(visibleClaims());
+});
+
 document.getElementById("search-input").addEventListener("input", (e) => {
   searchQ = e.target.value.trim().toLowerCase();
   renderFilterBars();

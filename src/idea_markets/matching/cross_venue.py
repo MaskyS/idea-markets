@@ -328,6 +328,7 @@ class CanonicalClaimBundle:
     anchor: VenueLeg
     counterparts: list[VenueLeg] = field(default_factory=list)
     family_key: str = ""
+    study_cohort: str | None = None
 
     @property
     def all_legs(self) -> list[VenueLeg]:
@@ -531,6 +532,17 @@ _REVIEWED_SHIFTED_PAIRS: dict[frozenset[str], tuple[int, str]] = {
 }
 
 
+def _terminal_years(title: str) -> set[str]:
+    """Express an exclusive January 1 boundary by its final eligible calendar year."""
+    normalized = re.sub(
+        r"\bbefore\s+(?:jan(?:uary)?\.?\s+1(?:st)?,?\s+)?(20\d{2})(?=\s*(?:[?!.),]|$))",
+        lambda m: str(int(m[1]) - 1),
+        title,
+        flags=re.IGNORECASE,
+    )
+    return set(re.findall(r"\b20\d{2}\b", normalized))
+
+
 def _threshold_direction(title: str) -> int:
     """Return the direction of an unambiguous one-sided numeric strike in the title."""
     higher = re.search(
@@ -624,13 +636,14 @@ def _reviewed_shift(a: MarketListing, b: MarketListing) -> tuple[int, str] | Non
 class JevEquivalenceVerifier:
     """Pre-event cross-venue equivalence verifier backed by pinned jev-1.14.0 with disk cache."""
 
-    def __init__(self, cache_dir: Path, *, offline: bool = False, workers: int = 12) -> None:
+    def __init__(self, cache_dir: Path, *, offline: bool = False, workers: int = 12, recorded_responses: dict | None = None) -> None:
         self.cache_dir = Path(cache_dir) / ("offline_equiv" if offline else "systemone_equiv")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.offline = offline
+        self.recorded_responses = recorded_responses
         self.workers = workers
         self._http: httpx.Client | None = None
-        if not offline:
+        if not offline and recorded_responses is None:
             self._http = httpx.Client(
                 timeout=30.0,
                 headers={"Authorization": f"Bearer {jev_api_key()}"},
@@ -675,8 +688,8 @@ class JevEquivalenceVerifier:
             dl_gap_days = abs((a.scheduled_close_ts - b.scheduled_close_ts).total_seconds()) / 86400.0
 
         # Check explicit year mismatch in titles (e.g. 2024 vs 2025)
-        yrs_a = set(re.findall(r"\b202[3-9]\b", a.title))
-        yrs_b = set(re.findall(r"\b202[3-9]\b", b.title))
+        yrs_a = _terminal_years(a.title)
+        yrs_b = _terminal_years(b.title)
         year_conflict = bool(yrs_a and yrs_b and not (yrs_a & yrs_b))
         threshold_conflict = _has_threshold_conflict(a.title, b.title, rel)
 
@@ -798,7 +811,11 @@ class JevEquivalenceVerifier:
             }
         )
         cache_path = self.cache_dir / f"{digest}.json"
-        if cache_path.is_file():
+        if self.recorded_responses is not None:
+            raw = self.recorded_responses.get(digest)
+            if not raw or raw.get("model") != PINNED_JEV_MODEL:
+                raise ValueError("No verified matching response for these contract inputs")
+        elif cache_path.is_file():
             raw = json.loads(cache_path.read_text(encoding="utf-8"))
         else:
             assert self._http is not None

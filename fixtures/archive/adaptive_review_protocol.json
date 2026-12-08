@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "reviewer": "One AI reader. This is an audit of a frozen public archive, not independent human agreement.",
+  "seed": "idea-markets-adaptive-depth-review-20261208-v1",
+  "population": "All (claim, post) pairs in the final adaptive selection missing from that claim's prior selection. Distinct questions about the same post are separate cases.",
+  "stratification": "Use the study domain and the frozen baseline claim's number of pre-cutoff lexical matches. Volume bands are under 192, 192–767 and 768 or more.",
+  "sample": "Take 60 added pairs or all if fewer. Give one slot to each nonempty domain/volume stratum, then allocate remaining slots proportionally to remaining stratum population via largest remainder. Break allocation ties by stratum name. Rank pairs by SHA-256 of seed|added|claim_id|tweet_id.",
+  "comparison": "For each sampled added pair, select one distinct previously scored pair for the same claim, ordered by SHA-256 of seed|baseline|claim_id|tweet_id. If that claim has fewer baseline pairs, retain all and report any missing control. A matched comparison describes the claims in the added sample, not the whole baseline.",
+  "ballot": "Mix both arms by SHA-256 of seed|blind|claim_id|tweet_id. Show anonymous row ID, YES condition, post time, author text, and available prior parent/quote text. Hide outcome, market price, arm, scorer fields and contributor status. Separately read every newly contributing direct pair at any checkpoint. Retain text hashes, request hashes when available, and ballot order hashes.",
+  "rubric": "Record topic connection separately from a personal YES/NO forecast on this exact contract, including a logically implied outcome within the deadline. Distinguish related reporting, preferences, questions and different targets. Withhold a directional label where missing context or ambiguous timing prevents assigning a side. A forecast need not be correct to count.",
+  "reporting": "Report unweighted counts, stratum-adjusted descriptive proportions in the added population, matched controls, direct contributors at the headline and any checkpoint, gross additions/removals and net changes. Keep errors discovered in the contributor census separate from estimates in the sampled retrieval population."
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "anchor": "manifold:PWtNmDh02vzpdLcrEOne",
+    "id": "kalshi:SORA-24-DEC31",
+    "max_grade": "B_shifted",
+    "scope": "OpenAI publicly releases its Sora text-to-video model before January 1, 2025. A renamed model qualifies.",
+    "reason": "Both require public release by the same New Year boundary. The venues differ in their wording about renamed or similar models.",
+    "url": "https://api.elections.kalshi.com/trade-api/v2/historical/markets/SORA-24-DEC31",
+    "request_sha256": "496ca71c8326d32b2f98f8af4af5e2521bdec7873d686112a169e870700770d6",
+    "candidate_rules_sha256": "3363947da2978819d3f16c93429deac529c5538a140a1925aff749e901df433d"
+  },
+  {
+    "anchor": "kalshi:RECSSNBER-24",
+    "id": "manifold:7Pf1wriceBfA9BwBy9uz",
+    "max_grade": "B_shifted",
+    "scope": "Two consecutive quarters of negative US real GDP growth start in 2024, using BEA third estimates. Q4 2024 followed by Q1 2025 qualifies.",
+    "reason": "Different GDP releases and windows: Kalshi includes 2023, while Manifold permits the second quarter in 2025.",
+    "url": "https://api.manifold.markets/v0/market/7Pf1wriceBfA9BwBy9uz",
+    "request_sha256": "f49d979043d542860c93a9e059f18dda8817c7e42d3286144032e7554f6dc374",
+    "candidate_rules_sha256": "120124b558e0e81b2f152d06538f74d7b30b7759434b017a86257039240f583c"
+  },
+  {
+    "anchor": "kalshi:RECSSNBER-24",
+    "id": "polymarket:500741",
+    "max_grade": "B_shifted",
+    "scope": "BEA reports two consecutive quarters of negative US GDP growth wholly within 2024. Figures revised before the 2024 Q4 advance estimate qualify.",
+    "reason": "Polymarket requires both quarters in 2024. Kalshi also allows 2023 quarters.",
+    "url": "https://gamma-api.polymarket.com/markets/500741",
+    "request_sha256": "004b6335c57b564a93c84db378f0336131e874e204498ad399f6b45605c82b94",
+    "candidate_rules_sha256": "43fe07ccbbb601664b6cc1aada70e03abcdea97e73cc6e02629bfaf8fe3d9e7d"
+  },
+  {
+    "anchor": "polymarket:253697",
+    "id": "manifold:CtXGJjpdV1ko1H6Rfu2v",
+    "max_grade": "B_shifted",
+    "scope": "Biden is officially nominated for president by the US Democratic Party in 2024. Withdrawing after his nomination can resolve this contract NO.",
+    "reason": "Later replacement does not change the Polymarket result but withdrawal may resolve the Manifold contract NO.",
+    "url": "https://api.manifold.markets/v0/market/CtXGJjpdV1ko1H6Rfu2v",
+    "request_sha256": "9210950817ed734560675e0816cf7cbc47f21c1dff69b8563648b2172bfa79a5",
+    "candidate_rules_sha256": "f84779e1bae2fb20745d82fb47a17c09f1ad5f2b86ccbe7e68b0bc8d24172ab7"
+  },
+  {
+    "anchor": "kalshi:KXMAYORNYCPARTY-25-D",
+    "id": "polymarket:538927",
+    "max_grade": "B_shifted",
+    "scope": "The Democratic candidate wins the November 4, 2025 New York City mayoral election.",
+    "reason": "Winning the election differs from being sworn in as mayor.",
+    "url": "https://gamma-api.polymarket.com/markets/538927",
+    "request_sha256": "f164bdd2678fb148b7d3ab488e3bcbf0d8e06d2f7964cbbe802748b8e0f57734",
+    "candidate_rules_sha256": "e837ba3aeecb34e5fa7dc9677a85cf210d73589f8661b35e277bad670b8aea69"
+  },
+  {
+    "anchor": "manifold:1uOFS8AhZxCHKdmZrwD9",
+    "id": "polymarket:500391",
+    "max_grade": "B_shifted",
+    "scope": "Any US court convicts Donald Trump of a felony between March 22, 2024, 10 AM ET and November 4, 2024, 11:59 PM ET. Appeals are disregarded.",
+    "reason": "The same felony-conviction event and November deadline are measured. Polymarket explicitly excludes convictions predating March 22.",
+    "url": "https://gamma-api.polymarket.com/markets/500391",
+    "request_sha256": "bbb5d573418d003059e3452d578b9977efc15ea0c5d6aac413a04a619a453231",
+    "candidate_rules_sha256": "c866ac639a04e4075ab07a4e29b7a334116a46a5fbcfdf3d43e9cd542513fdfa"
+  },
+  {
+    "anchor": "manifold:bDyubLiH6DmGI4va9Bwg",
+    "id": "polymarket:501208",
+    "max_grade": "B_shifted",
+    "scope": "By November 4, 2024 the US Supreme Court gives a unanimous verdict in Trump v. United States, No. 23-939. Remand or declining to rule settles NO.",
+    "reason": "Every participating justice signing the majority differs from a unanimous verdict, and Polymarket excludes remands and imposes a deadline.",
+    "url": "https://gamma-api.polymarket.com/markets/501208",
+    "request_sha256": "303f87524ca6674c4ae75b09c88bb932cb6684b3b93606b79250f2d0daa80df1",
+    "candidate_rules_sha256": "46c67f540cf0f26ae949f9aa55f27b7995ddeca5eb4edc894a4b0b7f6ccc34bb"
+  },
+  {
+    "anchor": "manifold:QKFpHGWpxEpnIo87Nr94",
+    "id": "polymarket:254433",
+    "max_grade": "B_shifted",
+    "scope": "Sweden joins NATO as a full member by March 31, 2024.",
+    "reason": "Same accession event; three months between contractual deadlines.",
+    "url": "https://gamma-api.polymarket.com/markets/254433",
+    "request_sha256": "58cdd6d9dd99e6207f45be869809a35e7156736c58caa304b2bce9a2b8687816",
+    "candidate_rules_sha256": "475442d74d7ab7b4ef1b90303a673533a397fc8065b59fc94a72398a6851ac29"
+  },
+  {
+    "anchor": "manifold:sVkaxYqTmQOG70ZewGW4",
+    "id": "polymarket:252836",
+    "max_grade": "A_exact",
+    "scope": "Lai Ching-te wins the January 13, 2024 Taiwan presidential election. An unknown result through October 31, 2024 settles 50-50.",
+    "reason": "Same candidate and singular scheduled election; Polymarket separately specifies a neutral payout if results stay unknown.",
+    "url": "https://gamma-api.polymarket.com/markets/252836",
+    "request_sha256": "fbb1498b2ec519bf9b25b868696603a6c119344072a679c52f2fd1085b40499b",
+    "candidate_rules_sha256": "f470274e56b19059ba64a21f5fb3d2a164a96a2fda5d83201d236f5f6fe84083"
+  },
+  {
+    "anchor": "polymarket:588775",
+    "id": "manifold:d2sZ8AIILQ",
+    "max_grade": "B_shifted",
+    "scope": "During 2025, a US or Venezuelan military action causes a combined ten deaths, or a confirmed airstrike occurs on Venezuelan soil.",
+    "reason": "Different contract windows, force and harm thresholds.",
+    "url": "https://api.manifold.markets/v0/market/d2sZ8AIILQ",
+    "request_sha256": "8bb1ba94c4e71e92435ae07c5ef0d827dd191253b0b0dcb23a8c9327e18d0d14",
+    "candidate_rules_sha256": "ddfd09a0cd86218bce66d3b9555e35158a23a2b9efdf3e0c46e902579948ce06"
+  }
+]

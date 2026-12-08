@@ -121,3 +121,34 @@ def test_generic_reserve_follows_observed_burst_and_protects_later_posts(tmp_pat
     assert sum(b["score_budget"] for b in diagnostic["bins"]) == 24
     assert {snowflake(t) for t in dates[-2:]} <= {p.tweet_id for p in posts}
     assert len(posts) <= 24
+
+    expanded, meta = _retrieve_evidence(
+        rule, cp, times, FileCorpus(path), None, 24, adaptive_budget=True
+    )
+    fixed_ids = {r.tweet_id for r in posts}
+    expanded_ids = {r.tweet_id for r in expanded}
+    extras = {tweet_id for b in meta["bins"] for tweet_id in b.get("adaptive_ids", [])}
+    assert expanded_ids == fixed_ids | extras and fixed_ids.isdisjoint(extras)
+    assert meta["fixed_scored"] == len(posts)
+    assert meta["adaptive_added"] == len(extras) > 0
+    for regular, adaptive in zip(diagnostic["bins"], meta["bins"], strict=True):
+        assert adaptive["fixed_scored"] == regular["scored"]
+        assert adaptive["ranked_candidates"] == regular["selected"]
+        assert adaptive["overflow_candidates"] == regular["selected"] - regular["scored"]
+        assert adaptive["adaptive_added"] == min(
+            (adaptive["overflow_candidates"] + 1) // 2, adaptive["adaptive_limit"]
+        )
+    assert any(b["adaptive_added"] == 0 for b in meta["bins"])
+
+    # Future posts cannot change overflow, fixed carry or copy clusters in the prefix.
+    cutoff = opened + 60 * DAY - timedelta(hours=1)
+    original = path.read_text().splitlines()
+    path.write_text(
+        "\n".join(line for line in original if json.loads(line)["created_at"] <= cutoff.isoformat())
+    )
+    truncated, _ = _retrieve_evidence(
+        rule, cp, times, FileCorpus(path), None, 24, adaptive_budget=True
+    )
+    assert [(r.tweet_id, r.copy_cluster_id) for r in truncated] == [
+        (r.tweet_id, r.copy_cluster_id) for r in expanded if r.created_at <= cutoff
+    ]

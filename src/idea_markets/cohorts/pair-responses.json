@@ -1,0 +1,242 @@
+{
+  "004b6335c57b564a93c84db378f0336131e874e204498ad399f6b45605c82b94": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.91,
+        "probabilities": {
+          "different": 0.04,
+          "exact_same_event": 0.03,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.93
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.33,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 718,
+      "output_tokens": 81
+    }
+  },
+  "303f87524ca6674c4ae75b09c88bb932cb6684b3b93606b79250f2d0daa80df1": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.51,
+        "probabilities": {
+          "different": 0.01,
+          "exact_same_event": 0.36,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.63
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.91,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 708,
+      "output_tokens": 81
+    }
+  },
+  "496ca71c8326d32b2f98f8af4af5e2521bdec7873d686112a169e870700770d6": {
+    "answers": {
+      "relation": {
+        "choice": "exact_same_event",
+        "confidence": 0.37,
+        "probabilities": {
+          "different": 0.0,
+          "exact_same_event": 0.53,
+          "inverted_polarity": 0.01,
+          "shifted_window_or_threshold": 0.46
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.91,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 706,
+      "output_tokens": 78
+    }
+  },
+  "58cdd6d9dd99e6207f45be869809a35e7156736c58caa304b2bce9a2b8687816": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.84,
+        "probabilities": {
+          "different": 0.01,
+          "exact_same_event": 0.11,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.88
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.63,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 669,
+      "output_tokens": 81
+    }
+  },
+  "8bb1ba94c4e71e92435ae07c5ef0d827dd191253b0b0dcb23a8c9327e18d0d14": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.99,
+        "probabilities": {
+          "different": 0.01,
+          "exact_same_event": 0.0,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.99
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.42,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 729,
+      "output_tokens": 81
+    }
+  },
+  "9210950817ed734560675e0816cf7cbc47f21c1dff69b8563648b2172bfa79a5": {
+    "answers": {
+      "relation": {
+        "choice": "exact_same_event",
+        "confidence": 0.72,
+        "probabilities": {
+          "different": 0.0,
+          "exact_same_event": 0.79,
+          "inverted_polarity": 0.04,
+          "shifted_window_or_threshold": 0.17
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.81,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 703,
+      "output_tokens": 78
+    }
+  },
+  "bbb5d573418d003059e3452d578b9977efc15ea0c5d6aac413a04a619a453231": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.4,
+        "probabilities": {
+          "different": 0.0,
+          "exact_same_event": 0.45,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.55
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.89,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 740,
+      "output_tokens": 81
+    }
+  },
+  "f164bdd2678fb148b7d3ab488e3bcbf0d8e06d2f7964cbbe802748b8e0f57734": {
+    "answers": {
+      "relation": {
+        "choice": "exact_same_event",
+        "confidence": 0.57,
+        "probabilities": {
+          "different": 0.03,
+          "exact_same_event": 0.68,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.29
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.9,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 699,
+      "output_tokens": 78
+    }
+  },
+  "f49d979043d542860c93a9e059f18dda8817c7e42d3286144032e7554f6dc374": {
+    "answers": {
+      "relation": {
+        "choice": "shifted_window_or_threshold",
+        "confidence": 0.89,
+        "probabilities": {
+          "different": 0.04,
+          "exact_same_event": 0.04,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.92
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.37,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 729,
+      "output_tokens": 81
+    }
+  },
+  "fbb1498b2ec519bf9b25b868696603a6c119344072a679c52f2fd1085b40499b": {
+    "answers": {
+      "relation": {
+        "choice": "exact_same_event",
+        "confidence": 0.91,
+        "probabilities": {
+          "different": 0.0,
+          "exact_same_event": 0.93,
+          "inverted_polarity": 0.0,
+          "shifted_window_or_threshold": 0.07
+        },
+        "type": "choice"
+      },
+      "same_event_prob": {
+        "noul": 0.97,
+        "type": "noul"
+      }
+    },
+    "model": "jev-1.14.0",
+    "usage": {
+      "input_tokens": 703,
+      "output_tokens": 78
+    }
+  }
+}

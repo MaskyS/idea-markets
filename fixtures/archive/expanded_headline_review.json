@@ -1,0 +1,79 @@
+{
+  "cohort": "Separately selected, resolved expansion across seven domains. Complete census of the union of fixed and adaptive direct headline contributors.",
+  "single_reader": "Identity and scoring outputs were held out during the reading. This is one AI review. An expected direction on the actual contract and date, including a logically implied one, counts; sharing a subject or reporting what someone else believes does not.",
+  "source_reference_sha256": "3b9d8d4581c89c1651d413cca05381edccc54f1ec5dbceb914d4cff555852dc0",
+  "ballot_sha256": "f513e64ba11fdf5efabe01431656935f01be8bdab4c48b1d0414f4ef9ee446ad",
+  "wave": {
+    "fixed": {
+      "contributing_claims": 2,
+      "pairs": 2,
+      "author_forecasts": 0,
+      "related_or_insufficient": 2,
+      "opposite_direction": 0
+    },
+    "adaptive": {
+      "contributing_claims": 2,
+      "pairs": 2,
+      "author_forecasts": 0,
+      "related_or_insufficient": 2,
+      "opposite_direction": 0
+    }
+  },
+  "membership_changes": {
+    "headline": {
+      "before": 2,
+      "after": 2,
+      "gross_added": 0,
+      "gross_lost": 0,
+      "net": 0
+    },
+    "any_checkpoint": {
+      "before": 2,
+      "after": 2,
+      "gross_added": 0,
+      "gross_lost": 0,
+      "net": 0
+    },
+    "checkpoint_memberships": {
+      "before": 6,
+      "after": 6,
+      "gross_added": 0,
+      "gross_lost": 0,
+      "net": 0
+    }
+  },
+  "labels": [
+    {
+      "ref": "5fb5a28f105c",
+      "claim_id": "polymarket:253750",
+      "tweet_id": "1778421830421790981",
+      "group": "held-out expansion",
+      "text_sha256": "bc71c29f6186014759f55a3dd86bddb97861627a05b84811e19e564e704d8825",
+      "ballot_sha256": "c2b4da3f1fc223081b10d4769aeee53616c37bf6cda76f5d1a4a877d3456a968",
+      "label": "related evidence",
+      "rationale": "The author personally expects ETH price appreciation. ETF denial is attributed to a perceived consensus; the author does not supply an independent approval or denial forecast by May 31.",
+      "request_sha256": "cb67413555ac0640ee066e39ac6a48e3fceaa5111027614d9a9eb9075f9dfaaa",
+      "independent_side": null,
+      "model_side": "no",
+      "direction_agrees": null,
+      "fixed_headline": true,
+      "adaptive_headline": true
+    },
+    {
+      "ref": "b02a478ed11c",
+      "claim_id": "manifold:ls8qqQsN2l",
+      "tweet_id": "1926969681857900970",
+      "group": "held-out expansion",
+      "text_sha256": "569eab9aff645e0568342984f4ccb2ceb54b955808f047760127a51df0e97f9b",
+      "ballot_sha256": "a59bc384c325bbe00c3c275ee101767a1725beec36978413a48e22fe38aeaf79",
+      "label": "related evidence",
+      "rationale": "The author expects Bluesky to take up an unspecified lost role. Neither the reply nor its available parent identifies 50 million users or the September deadline.",
+      "request_sha256": "7dca20a2c9c01bbac7e14d0f72cc848d83dbe6855d3d4e5b9977ec3be8a6eff8",
+      "independent_side": null,
+      "model_side": "yes",
+      "direction_agrees": null,
+      "fixed_headline": true,
+      "adaptive_headline": true
+    }
+  ]
+}

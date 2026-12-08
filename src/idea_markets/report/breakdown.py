@@ -165,7 +165,7 @@ function accuracyRow(row, limit, ticks) {
 function renderAccuracyBreakdown(claims) {
   const root = document.getElementById("accuracy-breakdown");
   if (!root) return;
-  const items = claims.map(claim => ({claim, score: evalClaimHeadline(claim)}));
+  const items = claims.filter(c => c.accuracy_eligible !== false).map(claim => ({claim, score: evalClaimHeadline(claim)}));
   const groups = Object.fromEntries(["domain", "platform", "sample"].map(view =>
     [view, accuracyGroups(items, view).map(accuracySummary)]));
   const rows = groups[accuracyView];
@@ -178,10 +178,11 @@ function renderAccuracyBreakdown(claims) {
   const axis = ticks.map(t => `<text x="${accuracyAxisPosition(t, limit)}" y="16"
       text-anchor="${accuracyTickAnchor(t, limit)}">${t.toFixed(2)}</text>`).join("");
   const countText = `${claims.length} selected ${claims.length === 1 ? "question" : "questions"}.`;
+  const excludedText = items.length < claims.length ? ` ${claims.length - items.length} excluded because historical contract wording could not be verified.` : "";
   const scopeText = accuracyView === "platform"
     ? "Each venue uses its own price on matching contracts with an available headline quote. A question can appear on multiple venues."
     : "Markets use each question’s headline price. Questions without contributing posts use the 50% archive prior.";
-  root.querySelector("#accuracy-scope").textContent = countText + " " + scopeText;
+  root.querySelector("#accuracy-scope").textContent = countText + excludedText + " " + scopeText;
   root.querySelector("#accuracy-plot").innerHTML = groupsWithData.length
     ? `<div class="accuracy-row accuracy-axis" aria-hidden="true"><small>Mean Brier error</small>
          <svg class="accuracy-svg">${axis}</svg></div>${rows.map(row => accuracyRow(row, limit, ticks)).join("")}`

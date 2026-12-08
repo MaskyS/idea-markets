@@ -7,6 +7,8 @@ editorial updates and settlement commentary from venue descriptions are excluded
 summarize the conditions most relevant to coding posts, not the entire legal contract.
 """
 
+from idea_markets.cohorts.metadata import CONDITIONS
+
 REVIEWED_YES_CONDITIONS = {
     "kalshi:TIKTOKBAN-24DEC31": (
         "The US federal TikTok ban must take effect under the December 2024 deadline. A prohibition on "
@@ -151,3 +153,10 @@ REVIEWED_YES_CONDITIONS = {
         "Assembly election. Ties use valid votes received, then alphabetical order."
     ),
 }
+
+
+# Expansion summaries were transcribed and reviewed against native contract records.
+# The adjacent provenance includes source URLs, rules hashes and known wording changes.
+REVIEWED_YES_CONDITIONS.update({
+    key: record["native_yes_condition"] for key, record in CONDITIONS.items()
+})

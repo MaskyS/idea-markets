@@ -1,16 +1,16 @@
-# Idea Markets
+# Is Twitter Earlier or More Accurate Than Prediction Markets?
 
 [Open the prediction market Explorer](https://maskys.github.io/idea-markets/)
 
-Explore 35 resolved questions across seven domains. Compare Polymarket, Kalshi, and Manifold price histories with forecasts derived from public Community Archive posts. Select a claim and scrub its timeline to see which prices and posts contribute at each checkpoint.
+Explore 70 resolved questions across seven domains. Compare Polymarket, Kalshi, and Manifold price histories with forecasts derived from public Community Archive posts. Select a claim and scrub its timeline to see which prices and posts contribute at each checkpoint.
 
-Twenty-two of the 35 claims have multiple venues and eight have an exact or polarity-reversed counterpart. The primary view pools posts that predict the contract outcome in the author's own voice. The broader view also includes observations. Both use a 30-day half-life, a per-author cap, and a 50% prior with weight five. A prior-only segment shows where no posts contributed.
+Twenty-eight questions have multiple venues and nine have an exact or polarity-reversed counterpart. The primary view pools posts that predict the contract outcome in the author's own voice. The broader view also includes observations. Both use a 30-day half-life, a per-author cap, and a 50% prior with weight five. A prior-only segment shows where no posts contributed.
 
-The published run scored **2,376 claim–post pairs**. Eleven questions had direct contributors at their headline and 21 had broader evidence. Independent AI review identified **28 author forecasts among 30 direct contributors**. The preceding fixed-candidate experiment improved from 17/30 to 29/31. Changing how the search budget is distributed then recovered two additional forecasts, including a missed TikTok call, while displacing three previously counted forecasts. [Forecast-quality audit](FORECAST_QUALITY.md) · [TikTok and the cross-claim retrieval comparison](TIKTOK_AUDIT.md)
+The study keeps its original 35 questions and adds 35 selected using venue records before searching the archive. The adaptive search scored **5,540 claim–post pairs**. On the original questions, it recovered three previously missed election calls. Independent review found 41 genuine author forecasts among 47 headline contributors, up from 28 among 30 under the fixed budget. On the new 35, the model accepted two posts. The reviewer found that neither predicted the contracted outcome. [Adaptive-budget experiment](ADAPTIVE_BUDGET.md) · [How to add more questions](COHORT_EXPANSION.md) · [Search review on the 35 new questions](SEARCH_EXPANSION.md)
 
-Each question links to a searchable sample from its production lexical query, including posts that never reached the scorer and a separately labeled window after the study cutoff. On TikTok, the early window had 206 lexical matches, 159 of which reached scoring, with two additional selections from other retrieval routes. The observed headline was November 4 even though trading continued through December. [Inspect TikTok search matches](https://maskys.github.io/idea-markets/search-012d0b6879b24583.html)
+Each question links to a searchable sample from its production lexical query, including posts that never reached the scorer and a separately labeled window after the study cutoff. On TikTok, the early window had 206 lexical matches. The search browser shows which reached scoring, what contributed, and what only appeared later. The observed headline was November 4 even though trading continued through December. [Inspect TikTok search matches](https://maskys.github.io/idea-markets/search-012d0b6879b24583.html)
 
-Each claim shows the contract wording, retrieval queries, window counts, score budget, and individual exclusion reasons. Select a named checkpoint to see the scored comparison. Between checkpoints the slider replays posts from the selected sample. The dates of the checkpoints depend on the observed price history. Nine headlines occur after the stance model release. These are exploratory comparisons on resolved markets.
+Each claim shows the contract wording, retrieval queries, window counts, score budget, and individual exclusion reasons. Select a named checkpoint to see the scored comparison. Between checkpoints the slider replays posts from the selected sample. The dates of the checkpoints depend on the observed price history. These are exploratory comparisons on resolved markets.
 
 - [Retrieval audit and matched-budget experiments](RETRIEVAL_AUDIT.md)
 - [Stance audit and model errors](STANCE_AUDIT.md)
@@ -37,10 +37,10 @@ python3 -m http.server 8000 --directory _site
 
 This build downloads the Archive’s current public Parquet release (about 2.4 GB in December 2026), verifies its checksums, and joins evidence IDs to public posts. The site credits each available author and links to the original post. The scored snapshot in Git contains analysis fields and content hashes. GitHub Pages builds on pushes to main and can be rebuilt manually from the Publish Explorer workflow.
 
-A new live research run also requires a compatible local Community Archive ClickHouse projection and a TypeSafe key. Set `CLICKHOUSE_URL`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `TYPESAFE_API_KEY` in the environment. The live Explorer searches each claim from listing open to the final checkpoint embargo, queries the semantic service for IDs, intersects them with the local export, and retains at most 192 posts per claim for the first scoring pass. HTTP, semantic-neighbor, and model caches in the output directory allow reruns to reuse previous calls. To regenerate the score-only snapshot after reviewing a run:
+A new live research run also requires a compatible local Community Archive ClickHouse projection and a TypeSafe key. Set `CLICKHOUSE_URL`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `TYPESAFE_API_KEY` in the environment. The live Explorer searches each claim from listing open to the final checkpoint embargo, queries the semantic service for IDs, intersects them with the local export, and retains at most 192 posts per claim for the first scoring pass by default. The manifest-driven run defaults to adaptive search, which retains the entire fixed sample and adds posts from the same ranked windows. Each window adds half its remaining candidates, rounded up, with a cap of twice its proportional share of the fixed budget, rounded down before doubling. HTTP, semantic-neighbor, and model caches in the output directory allow reruns to reuse previous calls. To regenerate the score-only snapshot after reviewing a run:
 
 ```sh
-uv run --locked idea-markets build-explorer --out outputs
+uv run --locked idea-markets build-explorer --out outputs --cohort-manifest src/idea_markets/cohorts/reference.json
 uv run --locked python scripts/freeze_snapshot.py outputs/explorer_data.json site/snapshot.json
 ```
 

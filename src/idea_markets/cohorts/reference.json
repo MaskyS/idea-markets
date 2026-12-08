@@ -1,0 +1,925 @@
+{
+  "schema": 1,
+  "name": "seven-domain-expansion-v1",
+  "frozen_at_utc": "2026-12-08T18:38:15.540278+00:00",
+  "selection_method": "Purposive, venue-first expansion. Before archive retrieval, review the bounded venue pools for objective, interpretable questions covering distinct real-world event families. Within each of seven domains use the ordered family/anchor list; take the first five with a decisive binary settlement, in-snapshot resolution, at least four observations, early uncertain trading and more than seven days from observed opening to T*. Use the next documented reserve on a data or timing refusal. No counterpart, archive coverage, prediction, polarity, settlement side, or comparative accuracy is required or used to rank. This descriptive tranche is not a probability sample.",
+  "discovery_sources": [
+    "Polymarket Gamma closed event feeds ranked by volume (up to 40 events per each of eight topic tags), and the existing flagship/clean-period feeds.",
+    "Kalshi flagship settled series plus bounded recent non-sports event feed from the existing seven-domain discovery.",
+    "Manifold resolved binary most-popular search, up to twelve results per topic."
+  ],
+  "topic_queries": {
+    "ai_ml": [
+      "AlphaFold",
+      "AI Safety Institute",
+      "Sora",
+      "Claude 3",
+      "AI Act",
+      "SWE-bench",
+      "Olympiad AI",
+      "Llama 3",
+      "DeepSeek",
+      "AGI",
+      "AI copyright"
+    ],
+    "tech_startups": [
+      "Starship",
+      "Vision Pro",
+      "X IPO",
+      "Bluesky",
+      "Boeing",
+      "Twitter CEO",
+      "EU antitrust",
+      "Nintendo Switch 2",
+      "Waymo",
+      "SpaceX Polaris"
+    ],
+    "crypto": [
+      "spot ETH ETF",
+      "Solana ETF",
+      "Bitcoin ETF",
+      "SBF",
+      "Binance",
+      "FTX repayment",
+      "USDC",
+      "Dogecoin",
+      "Bitcoin halving",
+      "Ripple SEC"
+    ],
+    "science_health": [
+      "H5N1",
+      "Artemis",
+      "malaria vaccine",
+      "Ozempic",
+      "moon landing",
+      "Starliner",
+      "ITER",
+      "neuralink",
+      "Nobel Prize physics",
+      "measles"
+    ],
+    "macro_finance": [
+      "Bank of Japan",
+      "inflation",
+      "unemployment",
+      "US GDP",
+      "debt ceiling",
+      "S&P 500",
+      "US Treasury yields",
+      "tariffs",
+      "European Central Bank",
+      "mortgage rate"
+    ],
+    "us_politics": [
+      "Trump conviction",
+      "RFK Jr",
+      "Biden drop out",
+      "Speaker of the House",
+      "Georgia indictment",
+      "abortion referendum",
+      "Whitmer",
+      "Supreme Court immunity",
+      "border bill",
+      "Pennsylvania senator"
+    ],
+    "geopolitics": [
+      "NATO Sweden",
+      "Turkey election",
+      "South Korea president",
+      "Argentina election",
+      "French election",
+      "Taiwan election",
+      "Syria Assad",
+      "Wagner",
+      "UK election",
+      "Venezuela election"
+    ]
+  },
+  "domains": [
+    "ai_ml",
+    "tech_startups",
+    "crypto",
+    "science_health",
+    "macro_finance",
+    "us_politics",
+    "geopolitics"
+  ],
+  "default_per_domain": 5,
+  "reference": [
+    {
+      "id": "kalshi:TIKTOKBAN-24DEC31",
+      "domain": "tech_startups",
+      "family": "fam:tiktok-ban",
+      "legs": [
+        {
+          "id": "kalshi:TIKTOKBAN-24DEC31",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:Irh37zY3ikQdFYTBrefR",
+          "grade": "A_exact",
+          "polarity": 1
+        },
+        {
+          "id": "polymarket:501153",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:253727",
+      "domain": "us_politics",
+      "family": "fam:us-popvote-2024",
+      "legs": [
+        {
+          "id": "polymarket:253727",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:POPVOTE-24-R",
+          "grade": "B_shifted",
+          "polarity": -1
+        },
+        {
+          "id": "manifold:1vm0yc679d",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:680392",
+      "domain": "us_politics",
+      "family": "fam:gov-shutdown-any",
+      "legs": [
+        {
+          "id": "polymarket:680392",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXGOVSHUT-26JAN31",
+          "grade": "B_shifted",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:yZsEz8UdZS",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:562802",
+      "domain": "us_politics",
+      "family": "fam:us-house-2026",
+      "legs": [
+        {
+          "id": "polymarket:562802",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:CONTROLH-2026-D",
+          "grade": "B_shifted",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:Uqd6zILz25",
+          "grade": "A_invertible",
+          "polarity": -1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:504420",
+      "domain": "science_health",
+      "family": "fam:hottest-month",
+      "legs": [
+        {
+          "id": "polymarket:504420",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:HMONTH-24AUG",
+          "grade": "B_shifted",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:HTn2fqoLpg2jXlHNE1Z5",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:562793",
+      "domain": "us_politics",
+      "family": "fam:us-senate-2026",
+      "legs": [
+        {
+          "id": "polymarket:562793",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:CONTROLS-2026-D",
+          "grade": "B_shifted",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:IRPN9glOnZ",
+          "grade": "B_shifted",
+          "polarity": -1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:537692",
+      "domain": "ai_ml",
+      "family": "fam:gpt-5",
+      "legs": [
+        {
+          "id": "polymarket:537692",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:EZ2SSh8S2N",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2589812",
+      "domain": "macro_finance",
+      "family": "fam:fed-rate-decision",
+      "legs": [
+        {
+          "id": "polymarket:2589812",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXFEDDECISION-26OCT-H0",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:500610",
+      "domain": "macro_finance",
+      "family": "fam:macro_finance:bank-failure-april",
+      "legs": [
+        {
+          "id": "polymarket:500610",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:QxcfdvB7PwBFYgb9nqKe",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:253591",
+      "domain": "us_politics",
+      "family": "fam:us-pres-2024",
+      "legs": [
+        {
+          "id": "polymarket:253591",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:P9kIYDOqTmiFTJXmwzUr",
+          "grade": "A_exact",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2534929",
+      "domain": "ai_ml",
+      "family": "fam:ai_ml:claude-fable-restored-customers",
+      "legs": [
+        {
+          "id": "polymarket:2534929",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXFABLERESTORE-27-26JUL01",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:548296",
+      "domain": "tech_startups",
+      "family": "fam:tesla-robotaxi",
+      "legs": [
+        {
+          "id": "polymarket:548296",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:ZQZ62dAClL",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:556033",
+      "domain": "crypto",
+      "family": "fam:crypto:lighter-cap-fdv-one",
+      "legs": [
+        {
+          "id": "polymarket:556033",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXFDVLIGHTER-25DEC31-2",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:254432",
+      "domain": "crypto",
+      "family": "fam:eth-price",
+      "legs": [
+        {
+          "id": "polymarket:254432",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:Wn83OIRDODBYU9vSlSEy",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:516863",
+      "domain": "crypto",
+      "family": "fam:btc-price-2025",
+      "legs": [
+        {
+          "id": "polymarket:516863",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXBTCMAXY-25-DEC31-199999.99",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "manifold:hKB9iD8knG4R2RuSyyCu",
+      "domain": "crypto",
+      "family": "fam:btc-price-2024",
+      "legs": [
+        {
+          "id": "manifold:hKB9iD8knG4R2RuSyyCu",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "polymarket:255229",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:516938",
+      "domain": "science_health",
+      "family": "fam:hottest-year-2025",
+      "legs": [
+        {
+          "id": "polymarket:516938",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:2F1o5Mp0my4kWQ02aA4N",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:501363",
+      "domain": "science_health",
+      "family": "fam:atlantic-storms-any",
+      "legs": [
+        {
+          "id": "polymarket:501363",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:TROPSTORM-24DEC01-T15",
+          "grade": "B_shifted",
+          "polarity": -1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:254007",
+      "domain": "macro_finance",
+      "family": "fam:macro_finance:argentina-dollarize-2024",
+      "legs": [
+        {
+          "id": "polymarket:254007",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:a1jxbLPljn6z9iTA0r8X",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2270330",
+      "domain": "geopolitics",
+      "family": "fam:us-iran-ceasefire",
+      "legs": [
+        {
+          "id": "polymarket:2270330",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:pLOp6I9sCg",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1198423",
+      "domain": "geopolitics",
+      "family": "fam:us-iran-strike",
+      "legs": [
+        {
+          "id": "polymarket:1198423",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "manifold:sgs5SsInIP",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:601826",
+      "domain": "geopolitics",
+      "family": "fam:brazil-pres-2026",
+      "legs": [
+        {
+          "id": "polymarket:601826",
+          "grade": "anchor",
+          "polarity": 1
+        },
+        {
+          "id": "kalshi:KXBRPRES-26-FBOL",
+          "grade": "B_shifted",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:897817",
+      "domain": "ai_ml",
+      "family": "fam:ai_ml:openai-release-frontier-model",
+      "legs": [
+        {
+          "id": "polymarket:897817",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2412744",
+      "domain": "ai_ml",
+      "family": "fam:anthropic-ipo-cap",
+      "legs": [
+        {
+          "id": "polymarket:2412744",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXOAIANTH-40-OAI",
+      "domain": "ai_ml",
+      "family": "fam:anthropic-openai-ipo",
+      "legs": [
+        {
+          "id": "kalshi:KXOAIANTH-40-OAI",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:566331",
+      "domain": "tech_startups",
+      "family": "fam:tech_startups:polymarket-live-2025",
+      "legs": [
+        {
+          "id": "polymarket:566331",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:565930",
+      "domain": "tech_startups",
+      "family": "fam:tesla-fsd",
+      "legs": [
+        {
+          "id": "polymarket:565930",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:631291",
+      "domain": "tech_startups",
+      "family": "fam:largest-company",
+      "legs": [
+        {
+          "id": "polymarket:631291",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:5170735",
+      "domain": "crypto",
+      "family": "fam:btc-price-any",
+      "legs": [
+        {
+          "id": "polymarket:5170735",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+      "domain": "science_health",
+      "family": "fam:lk99",
+      "legs": [
+        {
+          "id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:506006",
+      "domain": "science_health",
+      "family": "fam:hottest-year-2024",
+      "legs": [
+        {
+          "id": "polymarket:506006",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:572469",
+      "domain": "macro_finance",
+      "family": "fam:fed-chair",
+      "legs": [
+        {
+          "id": "polymarket:572469",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1467766",
+      "domain": "macro_finance",
+      "family": "fam:crude-oil",
+      "legs": [
+        {
+          "id": "polymarket:1467766",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2100981",
+      "domain": "geopolitics",
+      "family": "fam:israel-elec-2026",
+      "legs": [
+        {
+          "id": "polymarket:2100981",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:4824602",
+      "domain": "geopolitics",
+      "family": "fam:geopolitics:student-list-students-win",
+      "legs": [
+        {
+          "id": "polymarket:4824602",
+          "grade": "anchor",
+          "polarity": 1
+        }
+      ]
+    }
+  ],
+  "nominations": [
+    {
+      "id": "kalshi:KXGEMINI3-26",
+      "domain": "ai_ml",
+      "family": "google-gemini-3-release"
+    },
+    {
+      "id": "manifold:PWtNmDh02vzpdLcrEOne",
+      "domain": "ai_ml",
+      "family": "sora-public-release"
+    },
+    {
+      "id": "manifold:y3zpTJtHyntUiLVpYcOv",
+      "domain": "ai_ml",
+      "family": "eu-ai-act-entry"
+    },
+    {
+      "id": "manifold:kiunt04jes",
+      "domain": "ai_ml",
+      "family": "coding-benchmark"
+    },
+    {
+      "id": "manifold:JqmSQBKrTJJ7LkGhIugl",
+      "domain": "ai_ml",
+      "family": "open-model-ranking"
+    },
+    {
+      "id": "polymarket:1363116",
+      "domain": "ai_ml",
+      "family": "claude-5-release"
+    },
+    {
+      "id": "manifold:Elun80zN8p",
+      "domain": "ai_ml",
+      "family": "grok-deepseek-benchmark"
+    },
+    {
+      "id": "polymarket:513529",
+      "domain": "tech_startups",
+      "family": "starship-booster-catch"
+    },
+    {
+      "id": "manifold:M7LMKpPtpRDhLmwVinD7",
+      "domain": "tech_startups",
+      "family": "vision-pro-unit-sales"
+    },
+    {
+      "id": "manifold:ls8qqQsN2l",
+      "domain": "tech_startups",
+      "family": "bluesky-user-adoption"
+    },
+    {
+      "id": "manifold:5PEOQNELLQ",
+      "domain": "tech_startups",
+      "family": "switch-2-announcement"
+    },
+    {
+      "id": "manifold:grSY9MQGJwbcmUXe8S0q",
+      "domain": "tech_startups",
+      "family": "san-francisco-robotaxi-access"
+    },
+    {
+      "id": "manifold:lwTN4mEB9rHSs9OiJLTJ",
+      "domain": "tech_startups",
+      "family": "boeing-starliner-crew"
+    },
+    {
+      "id": "manifold:2JiPjdlN5xTKPkYYO5te",
+      "domain": "tech_startups",
+      "family": "bluesky-beta-exit"
+    },
+    {
+      "id": "polymarket:253750",
+      "domain": "crypto",
+      "family": "spot-ether-etf"
+    },
+    {
+      "id": "polymarket:563368",
+      "domain": "crypto",
+      "family": "satoshi-coins-transfer"
+    },
+    {
+      "id": "polymarket:253912",
+      "domain": "crypto",
+      "family": "stablecoin-cap-ranking"
+    },
+    {
+      "id": "manifold:dRdXZtj8UXiXxkoF2rXE",
+      "domain": "crypto",
+      "family": "sbf-criminal-trial"
+    },
+    {
+      "id": "polymarket:502571",
+      "domain": "crypto",
+      "family": "trump-token-launch"
+    },
+    {
+      "id": "polymarket:649847",
+      "domain": "crypto",
+      "family": "monad-token-valuation"
+    },
+    {
+      "id": "polymarket:2169995",
+      "domain": "crypto",
+      "family": "corporate-bitcoin-sale"
+    },
+    {
+      "id": "polymarket:505142",
+      "domain": "science_health",
+      "family": "us-mpox-detection"
+    },
+    {
+      "id": "manifold:RCAEDNsfXnFaez4lTu2K",
+      "domain": "science_health",
+      "family": "h5n1-public-health-declaration"
+    },
+    {
+      "id": "manifold:gu3nVaGQnMvoXNimPlff",
+      "domain": "science_health",
+      "family": "indian-lunar-landing"
+    },
+    {
+      "id": "polymarket:1277587",
+      "domain": "science_health",
+      "family": "us-measles-incidence"
+    },
+    {
+      "id": "manifold:LfRsm10GqnSzXQVeAon3",
+      "domain": "science_health",
+      "family": "artemis-crew-return"
+    },
+    {
+      "id": "kalshi:KXALIENS-27-JUL26",
+      "domain": "science_health",
+      "family": "us-alien-confirmation"
+    },
+    {
+      "id": "manifold:eWITNQOMqOI34hIY0ubS",
+      "domain": "science_health",
+      "family": "commercial-lunar-landing"
+    },
+    {
+      "id": "kalshi:RECSSNBER-24",
+      "domain": "macro_finance",
+      "family": "us-recession-start"
+    },
+    {
+      "id": "polymarket:500886",
+      "domain": "macro_finance",
+      "family": "us-monthly-inflation"
+    },
+    {
+      "id": "polymarket:500580",
+      "domain": "macro_finance",
+      "family": "port-of-baltimore-reopening"
+    },
+    {
+      "id": "manifold:1zZAY0ULZNnlsz8518qF",
+      "domain": "macro_finance",
+      "family": "japanese-negative-interest-rate"
+    },
+    {
+      "id": "polymarket:516935",
+      "domain": "macro_finance",
+      "family": "gold-year-end-close"
+    },
+    {
+      "id": "manifold:cq5RQP9Un8",
+      "domain": "macro_finance",
+      "family": "us-debt-ceiling"
+    },
+    {
+      "id": "polymarket:581247",
+      "domain": "macro_finance",
+      "family": "fed-governor-departure"
+    },
+    {
+      "id": "kalshi:KXMAYORNYCPARTY-25-D",
+      "domain": "us_politics",
+      "family": "nyc-mayoral-election"
+    },
+    {
+      "id": "manifold:1uOFS8AhZxCHKdmZrwD9",
+      "domain": "us_politics",
+      "family": "criminal-conviction-before-election"
+    },
+    {
+      "id": "polymarket:253697",
+      "domain": "us_politics",
+      "family": "democratic-presidential-nomination"
+    },
+    {
+      "id": "manifold:bDyubLiH6DmGI4va9Bwg",
+      "domain": "us_politics",
+      "family": "supreme-court-immunity-vote"
+    },
+    {
+      "id": "manifold:95eERYI6hS4HzDSMpUab",
+      "domain": "us_politics",
+      "family": "house-speaker-election"
+    },
+    {
+      "id": "polymarket:503227",
+      "domain": "us_politics",
+      "family": "democratic-vp-nomination"
+    },
+    {
+      "id": "kalshi:KXCABOUT-26MAY22-PHEG",
+      "domain": "us_politics",
+      "family": "next-cabinet-departure"
+    },
+    {
+      "id": "manifold:QKFpHGWpxEpnIo87Nr94",
+      "domain": "geopolitics",
+      "family": "swedish-nato-accession"
+    },
+    {
+      "id": "manifold:sVkaxYqTmQOG70ZewGW4",
+      "domain": "geopolitics",
+      "family": "taiwan-presidential-election"
+    },
+    {
+      "id": "polymarket:516767",
+      "domain": "geopolitics",
+      "family": "canadian-prime-minister"
+    },
+    {
+      "id": "polymarket:588775",
+      "domain": "geopolitics",
+      "family": "venezuela-us-engagement"
+    },
+    {
+      "id": "kalshi:KXNEXTROMANIAPM-45JAN01-SGRI",
+      "domain": "geopolitics",
+      "family": "romanian-prime-minister"
+    },
+    {
+      "id": "polymarket:534189",
+      "domain": "geopolitics",
+      "family": "korean-presidential-election"
+    },
+    {
+      "id": "polymarket:551963",
+      "domain": "geopolitics",
+      "family": "chinese-leadership"
+    }
+  ],
+  "reference_artifact": {
+    "filename": "reference-curves.json.gz",
+    "sha256": "0f48df233046fd99fbd28e5c5d3ba60c177b28ad1f31bfc7f66c37e087d6c136",
+    "description": "Exact venue-only reference records and curves from the original 35-question replay. Contains no archive posts or model judgments."
+  },
+  "counterpart_file": "reviewed-pairs.json",
+  "pair_responses_file": "pair-responses.json",
+  "audit_file": "selection-audit.json"
+}

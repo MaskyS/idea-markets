@@ -9,6 +9,8 @@ from typing import Annotated
 import typer
 
 from idea_markets import ARCHIVE_SNAPSHOT_MAX_UTC, PINNED_JEV_MODEL, SCHEMA_VERSION
+from idea_markets.cohorts.replay import replay
+from idea_markets.cohorts.selection import REFERENCE
 from idea_markets.pipeline import run_live_mini_pilot, run_offline_e2e
 from idea_markets.report.explorer import DEFAULT_SCORE_BUDGET, build_live_explorer
 
@@ -64,12 +66,32 @@ def run_live_pilot(
     typer.echo(json.dumps(summary, indent=2, default=str))
 
 
+@app.command("build-cohort")
+def build_cohort(
+    manifest: Annotated[Path, typer.Option("--manifest", exists=True)] = REFERENCE,
+    out: Annotated[Path, typer.Option("--out")] = Path("outputs"),
+    per_domain: Annotated[int | None, typer.Option("--per-domain", min=1)] = None,
+    max_total: Annotated[int | None, typer.Option("--max-total", min=1)] = None,
+) -> None:
+    """Verify the venue-only cohort and write checkpoint-ready expansion bundles."""
+    bundles = replay(manifest, out, per_domain=per_domain, max_total=max_total)
+    typer.echo(json.dumps({"total": len(bundles),
+                           "expansion": sum(b.study_cohort == "expansion" for b in bundles)}))
+
+
 @app.command("build-explorer")
 def build_explorer(
     out: Annotated[Path, typer.Option("--out", help="Output directory")] = Path("outputs"),
-    per_domain: Annotated[int, typer.Option("--per-domain", min=1, max=15)] = 5,
-    max_total: Annotated[int, typer.Option("--max-total", min=7, max=70)] = 35,
-    max_tweets: Annotated[int, typer.Option("--max-tweets", min=1, max=1000, help="Maximum posts sent to Jev per claim.")] = DEFAULT_SCORE_BUDGET,
+    per_domain: Annotated[int | None, typer.Option("--per-domain", min=1)] = None,
+    cohort_manifest: Annotated[Path | None, typer.Option("--cohort-manifest", exists=True)] = None,
+    max_total: Annotated[int | None, typer.Option("--max-total", min=1)] = None,
+    max_tweets: Annotated[int, typer.Option("--max-tweets", min=1, max=1000, help="Fixed scoring budget per claim. Adaptive mode can add posts above this value.")] = DEFAULT_SCORE_BUDGET,
+    adaptive_budget: Annotated[
+        bool | None, typer.Option("--adaptive-budget/--fixed-budget", help="Adaptive by default for a pinned cohort; fixed for legacy discovery.")
+    ] = None,
+    save_selections: Annotated[
+        bool, typer.Option("--save-selections", help="Save the local candidates and search inputs for replay audits.")
+    ] = False,
     semantic: Annotated[bool, typer.Option("--semantic/--no-semantic")] = True,
     verify_jev: Annotated[bool, typer.Option("--verify-jev/--no-verify-jev")] = True,
 ) -> None:
@@ -77,8 +99,11 @@ def build_explorer(
     result = build_live_explorer(
         out,
         per_domain=per_domain,
+        cohort_manifest=cohort_manifest,
         max_total=max_total,
         max_tweets_per_claim=max_tweets,
+        adaptive_budget=cohort_manifest is not None if adaptive_budget is None else adaptive_budget,
+        save_selections=save_selections,
         use_semantic=semantic,
         verify_with_jev=verify_jev,
     )
