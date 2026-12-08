@@ -12,6 +12,7 @@ Each claim shows the contract wording, retrieval queries, window counts, score b
 
 - [Retrieval audit and matched-budget experiments](RETRIEVAL_AUDIT.md)
 - [Stance audit and model errors](STANCE_AUDIT.md)
+- [How X conversations become markets or recorded forecasts](SOCIAL_ORIGINS.md)
 - [Study specification](STUDY_SPEC.md)
 - [Market matching audit](site/multivenue_audit.md)
 - [Source and data audit](AUDIT_AND_BRIEF.md)

@@ -1468,6 +1468,7 @@ __BREAKDOWN_CSS__
       <a href="https://github.com/MaskyS/idea-markets/blob/main/site/multivenue_audit.md">Cross-Venue Match Audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/RETRIEVAL_AUDIT.md">Retrieval audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/STANCE_AUDIT.md">Stance audit</a>
+      <a href="https://github.com/MaskyS/idea-markets/blob/main/SOCIAL_ORIGINS.md">X and market origins</a>
     </nav>
   </footer>
 </div>
