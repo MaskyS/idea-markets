@@ -1,0 +1,716 @@
+[
+  {
+    "id": "1913076510472176092",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1913328856058233302",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1913632349038035155",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1915767736078065879",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1916342620919394408",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1916636609333575718",
+    "classification": "own_likely_yes_missing_context",
+    "reason": "April 27 expectation of only weeks to public model; 13 weeks remained.",
+    "missing_parent": true
+  },
+  {
+    "id": "1916942863793066415",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1918091270427402692",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1918166842566426810",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1918423031124508721",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1919459637306286312",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1919489478386974778",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1919586155445559341",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1919820745753981387",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1919862423546106277",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1920044981516972356",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1920151687496409206",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1921199960667619508",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1921764235157119045",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1922301163078078518",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1923711200837128488",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1923898652965089782",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1924288330126221656",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1924503349434736891",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1925245554063548433",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1925555474197610877",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1925650494422167850",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1926021273601118487",
+    "classification": "own_other_horizon",
+    "reason": "By end 2026 would still be consistent with either July 2025 result.",
+    "missing_parent": true
+  },
+  {
+    "id": "1927118584674721919",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1927216401321705768",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1927358354688492024",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1927413589050024091",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1927438024125948327",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1927615001390690566",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1927905151005679811",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1928074331239620813",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1928578332473372854",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1929762428058747068",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1930204597718548793",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1930520378952307031",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1930783819365269696",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1931409416881905981",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1931615334060220459",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1932581323807379842",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1932675866477408571",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1932879735702593577",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1933199774326431916",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1933237374382756113",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1933612008965820920",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1934009123474997509",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934586729580662865",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934631603587948901",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1934718340343476287",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934732587936698692",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934749704484471166",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934753627354145110",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934755389708382318",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934777804375093325",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1934799059782406366",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1935051176057184294",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1935066850309673428",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1935486927932739640",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1935489591986835655",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1935490936018001996",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1935510242286346277",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1936240035571155324",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1936263925395603589",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1936446657408667758",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1936489224728965219",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1936594324185121141",
+    "classification": "timing_joke",
+    "reason": "Game-like ordering after WW3, no date or credible milestone.",
+    "missing_parent": false
+  },
+  {
+    "id": "1937664868456312871",
+    "classification": "own_yes",
+    "reason": "Explicit 137\u2013857 hours from June 25 gives June 30\u2013July 30.",
+    "missing_parent": false
+  },
+  {
+    "id": "1937723493283463663",
+    "classification": "future_reaction",
+    "reason": "About to be shattered describes worldviews, no usable contract date.",
+    "missing_parent": false
+  },
+  {
+    "id": "1938138389099713020",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1938139308516675931",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1938353134746947740",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1938499728385446273",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1938740482693112012",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1938749558982615058",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1938765113139560539",
+    "classification": "timing_metaphor",
+    "reason": "Feels wait stretches out. No explicit release deadline.",
+    "missing_parent": false
+  },
+  {
+    "id": "1938773065288073719",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1938858924188324169",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1939462703615234243",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1939499633551811001",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1940013957890417006",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1940373683660542285",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1940762695248318756",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1941144174377529667",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1941498988890599502",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1942340004287746270",
+    "classification": "own_relative_no_contract_side",
+    "reason": "Predicts immediately after Grok 4 announcement; no announcement date in text, no parent.",
+    "missing_parent": true
+  },
+  {
+    "id": "1942598767619784818",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1943260599556936011",
+    "classification": "capability_question",
+    "reason": "A three-month window and model capability; either July result fits.",
+    "missing_parent": false
+  },
+  {
+    "id": "1943480206183825843",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1944128184985018383",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1944391023485931620",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1944399909815222659",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1944407610674892945",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1945509490171810041",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1945576951944528035",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1945649322885890197",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1945761051083190653",
+    "classification": "timing_question",
+    "reason": "Asks about end of summer but does not endorse timing.",
+    "missing_parent": false
+  },
+  {
+    "id": "1945999212401000754",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1946145865841758464",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1946220113780486505",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1946483431078281600",
+    "classification": "timing_question",
+    "reason": "Excitement question presupposes soon, not a July cutoff.",
+    "missing_parent": false
+  },
+  {
+    "id": "1946513839454838969",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1946606736510423401",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1946646939778634114",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1946781872811618627",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1946975754593374248",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1947311715210670441",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1947338125308497945",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1947338928081543437",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1947505460455870725",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1947647650787996100",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1947669376007577836",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1947742844006838750",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1948158945929146428",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  },
+  {
+    "id": "1948176663109652705",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": false
+  },
+  {
+    "id": "1948420951387062286",
+    "classification": "no_supported_july_position",
+    "reason": "",
+    "missing_parent": true
+  }
+]

@@ -79,6 +79,19 @@ def test_release_timing_without_release_verb():
     )
 
 
+def test_versioned_release_search_ranks_timing_but_accepts_unfamiliar_wording():
+    q = plan("Will GPT-5 be released by July 31?")
+    assert q.named_model_mentions and q.required_count == 1
+    for named in ("GPT5", "ChatGPT-5", "GPT‑5", "ChatGPT 5"):
+        assert q.semantic_anchor(f"{named} is only 137 hours away")
+    assert not q.semantic_anchor("I got a GPT-4.5 subscription")
+    assert not q.semantic_anchor("release of mygpt5")
+    assert re.search(q.patterns[1], "137 hours until GPT-5 drops")
+    assert not plan("Will OpenAI release a new model?").named_model_mentions
+    q = plan("Will GPT-4.5 launch in July?")
+    assert q.semantic_anchor("I tried GPT-4.5") and not q.semantic_anchor("I tried GPT-4")
+
+
 def test_venue_wording_and_semantic_anchor():
     q = "Will 2025 be the hottest year on record?"
     raw = plan(q)

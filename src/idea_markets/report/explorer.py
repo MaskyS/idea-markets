@@ -127,7 +127,11 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
     )
     for i in remainder_order[: budget - sum(quotas)]:
         quotas[i] += 1
-    for (start, end, recent), quota in zip(windows, quotas, strict=True):
+    unused = 0
+    for (start, end, recent), reserved in zip(windows, quotas, strict=True):
+        # For versioned model releases, unused past slots can score later mentions.
+        # No quota or observation from a future window can alter an earlier sample.
+        quota = reserved + unused
         # Fix each allocation before looking at results. Later bins cannot displace early hits.
         if quota == 0:
             counts.append({"start": start.isoformat(), "end": end.isoformat(), "skipped": True})
@@ -150,11 +154,13 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
             key=lambda r: (-r.rrf_score, r.created_at, r.tweet_id),
         )
         picked = ranked[:quota]
+        unused = quota - len(picked) if query.named_model_mentions else 0
         counts.append(
             {
                 **diag["bins"][0],
                 "recent_checkpoint_bin": recent,
-                "score_budget": quota,
+                "score_budget": reserved,
+                **({"available_slots": quota} if query.named_model_mentions else {}),
                 "scored": len(picked),
             }
         )
@@ -163,7 +169,12 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
     clusters = copy_clusters(candidates)
     for row in candidates:
         row.copy_cluster_id = clusters[row.tweet_id]
+    coverage = {}
+    if query.named_model_mentions and stops and hasattr(store, "named_model_coverage"):
+        coverage["model_name_counts"] = store.named_model_coverage(query, rule.open_ts, stops[-1])
+        store.assert_snapshot()
     return candidates, {
+        **coverage,
         "query": query.describe(),
         "mode": "hybrid" if semantic else "lexical",
         "score_budget": budget,
@@ -1248,6 +1259,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
     color: var(--ink-3);
     font-family: var(--sans);
   }
+  .tw-tags .included-tag { color: var(--twitter); }
   .tw-tags .echo-tag { color: var(--echo); font-weight: 600; }
   .tw-tags .excl-tag { color: var(--ink-3); font-style: italic; }
   .page-footer {
@@ -1369,8 +1381,8 @@ __BREAKDOWN_CSS__
             <input type="range" id="sl-hl" data-testid="slider-hl" min="1" max="45" step="1" />
             <output id="val-hl" for="sl-hl"></output>
           </label>
-          <label class="ctrl-group" title="Drop tweets below this on-topic relevance score">
-            <span class="ctrl-label">Topic relevance floor</span>
+          <label class="ctrl-group" title="Minimum relevance score assigned by the model for a post to contribute">
+            <span class="ctrl-label">Model relevance floor</span>
             <input type="range" id="sl-rel" data-testid="slider-rel" min="0.5" max="1" step="0.05" />
             <output id="val-rel" for="sl-rel"></output>
           </label>
@@ -1474,7 +1486,7 @@ let filterDom = "all";  // all | <7 domain keys>
 let searchQ = "";
 let scrubTs = null;
 let hoveredTweetId = null;
-let tweetFilter = "active";
+let tweetFilter = "available";
 let isScrubbing = false;
 let activeTimelineGeom = null;
 
@@ -1884,6 +1896,8 @@ function renderClaimList() {
   }
   if (!arr.some(c => c.id === selectedId)) {
     selectedId = arr[0].id;
+    tweetFilter = "available";
+    hoveredTweetId = null;
     scrubTs = null;
   }
   list.innerHTML = arr.map(c => {
@@ -1916,7 +1930,7 @@ function renderClaimList() {
       history.replaceState(null, "", url);
       scrubTs = null;
       hoveredTweetId = null;
-      tweetFilter = "active";
+      tweetFilter = "available";
       renderClaimList();
       renderInspector();
     });
@@ -2007,7 +2021,8 @@ function venuePathSVG(curve, tMin, tMax, xOf, yProb) {
 
 function renderInspector() {
   const el = document.getElementById("claim-detail");
-  const prevStreamScroll = el.querySelector("#tweet-stream")?.scrollTop || 0;
+  const prevStream = el.querySelector("#tweet-stream");
+  const previousScroll = prevStream?.scrollTop || 0;
   const c = visibleClaims().find(x => x.id === selectedId);
   if (!c) { el.innerHTML = "<p>No claim matches these filters.</p>"; return; }
 
@@ -2020,9 +2035,11 @@ function renderInspector() {
   const pConsAt = named ? named.p_market : consensusMarketAt(c, scrubTs);
   const sigAt = aggregateJS(c.tweets, scrubTs, PARAMS);
   const reasonAt = tw => tweetExclusionReason(tw, scrubTs) || (sigAt.usedIds.has(tw.tweet_id) ? null : "duplicate evidence");
-  const availableAt = tw => Date.parse(tw.created_at) <= scrubTs - 3600000;
-  const onTopic = tw => tw.rel >= PARAMS.minRel && availableAt(tw);
-  const passesModel = tw => onTopic(tw) && !evidenceReason(tw, PARAMS);
+  const cutoffMs = scrubTs - 3600000;
+  const cutoffUTC = new Date(cutoffMs).toISOString().replace("T", " ").slice(0, 16) + " UTC";
+  const availableAt = tw => Date.parse(tw.created_at) <= cutoffMs;
+  const aboveModelFloor = tw => tw.rel >= PARAMS.minRel && availableAt(tw);
+  const passesModel = tw => aboveModelFloor(tw) && !evidenceReason(tw, PARAMS);
   const bTwAt = Math.pow(sigAt.p - c.y, 2);
   const daysLeft = ((tMax - scrubTs) / 86400000).toFixed(1);
   const curDate = new Date(scrubTs).toISOString().slice(0, 10);
@@ -2178,38 +2195,50 @@ function renderInspector() {
     </tr>
   `;
 
-  // Filter & rank evidence stream (highest evidence contribution first so signal tweets surface immediately!)
-  const activeCount = sigAt.nUsed;
-  const reviewed = c.tweets.filter(tw => sigAt.usedIds.has(tw.tweet_id) && tw.headline_review);
-  const missingContext = tw => tw.context_tier === 2 && !evidenceReason(tw, PARAMS)
-    && tw.rel >= PARAMS.minRel && Date.parse(tw.created_at) <= scrubTs - 3600000
-    && (PARAMS.echoMode === "all" || (PARAMS.echoMode === "echo") === Boolean(tw.is_echo));
-  const missingCount = c.tweets.filter(missingContext).length;
-  const echoCount = c.tweets.filter(tw => tw.is_echo).length;
-  const effFilter = tweetFilter;
-  const twWeightAt = (tw) => {
-    const excl = reasonAt(tw);
-    if (excl) return -1;
-    const ageDays = Math.max(0, (scrubTs - Date.parse(tw.created_at)) / 86400000);
-    const ev = tw.rel * (tw.act_weight || 0) * (1 - 0.5 * (tw.cond || 0));
-    return ev * Math.pow(2, -ageDays / PARAMS.halfLifeDays);
+  const available = c.tweets.filter(availableAt);
+  const activePosts = available.filter(tw => sigAt.usedIds.has(tw.tweet_id));
+  const activeCount = activePosts.length;
+  const reviewed = activePosts.filter(tw => tw.headline_review);
+  const rowsByFilter = {
+    available,
+    active: activePosts,
+    topic: available.filter(aboveModelFloor),
+    model: available.filter(passesModel),
+    missing: available.filter(tw => tw.context_tier === 2 && passesModel(tw)
+      && (PARAMS.echoMode === "all" || (PARAMS.echoMode === "echo") === Boolean(tw.is_echo))),
+    yes: activePosts.filter(tw => tw.direction > 0),
+    no: activePosts.filter(tw => tw.direction < 0),
+    echo: available.filter(tw => tw.is_echo),
+    snapshot: c.tweets,
   };
-  const stream = c.tweets.filter(tw => {
-    const excl = reasonAt(tw);
-    if (effFilter === "active") return !excl;
-    if (effFilter === "available") return availableAt(tw);
-    if (effFilter === "model") return passesModel(tw);
-    if (effFilter === "missing") return missingContext(tw);
-    if (effFilter === "topic") return onTopic(tw);
-    if (effFilter === "echo") return tw.is_echo;
-    if (effFilter === "yes") return !excl && tw.direction > 0;
-    if (effFilter === "no") return !excl && tw.direction < 0;
-    return true;
-  }).sort((a, b) => (twWeightAt(b) - twWeightAt(a)) || (b.rel - a.rel));
+  const effFilter = tweetFilter;
+  // Use the post's own visible words for browsing. No browsing preference changes the estimate.
+  const query = c.retrieval?.query;
+  const normalize = value => " " + value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const mainGroups = query?.concepts?.slice(0, query.named_model_mentions ? 2 : query.required_count);
+  const branches = [mainGroups, query?.alternative_required]
+    .filter(branch => branch?.length).map(branch => branch.map(group => group.map(normalize)));
+  function browsingRank(tw) {
+    const ownText = normalize(tw.text);
+    const duration = /\b(?:\d+|one|two|three|four|five|six|several|few) (?:days?|weeks?|months?)\b/.test(ownText);
+    const matches = group => group.some(term => ownText.includes(term))
+      || (duration && group.includes(" next week "));
+    const groupMatches = branches.map(branch => branch.filter(matches).length / branch.length);
+    const ageDays = Math.max(0, (scrubTs - Date.parse(tw.created_at)) / 86400000);
+    return {
+      tw, available: availableAt(tw), contributing: sigAt.usedIds.has(tw.tweet_id),
+      weight: tw.rel * (tw.act_weight || 0) * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays),
+      termMatch: Math.max(0, ...groupMatches), hasContext: tw.context_tier === 1,
+    };
+  }
+  const stream = rowsByFilter[effFilter].map(browsingRank).sort((a, b) =>
+    b.available - a.available || b.contributing - a.contributing
+    || (a.contributing && b.weight - a.weight) || b.termMatch - a.termMatch
+    || b.hasContext - a.hasContext || b.tw.rel - a.tw.rel
+    || b.tw.created_at.localeCompare(a.tw.created_at)).map(entry => entry.tw);
 
   const mktNoun = c.n_exact >= 2 ? `The ${c.n_exact} exact-match markets` : (PLAT[c.anchor_platform]?.label || c.anchor_platform);
   const marketReading = pConsAt == null ? `No venue quote was available on ${curDate}.` : `${esc(mktNoun)} priced this at <strong>${pct(pConsAt)}</strong> on ${curDate}.`;
-  const activePosts = c.tweets.filter(tw => sigAt.usedIds.has(tw.tweet_id));
   const ages = activePosts.map(tw => (scrubTs - Date.parse(tw.created_at)) / 86400000);
   const ageText = ages.length ? (ages.length === 1 ? (ages[0] < 1 ? "less than a day old" : Math.round(ages[0]) + " days old")
     : Math.round(Math.min(...ages)) + "–" + Math.round(Math.max(...ages)) + " days old") : "";
@@ -2228,18 +2257,29 @@ function renderInspector() {
     other: "Unrelated / other",
   }[a] || a.replace(/_/g, " "));
   const exclLabel = (r) => ({
-    "after t − 1h": "posted after t",
+    "after t − 1h": "posted after the selected evidence cutoff",
     "tier 2 reply": "reply without parent context",
-    "below rel floor": "below relevance floor",
+    "below rel floor": "below model relevance floor",
     "market echo": "quotes market odds",
     "non-echo": "not a market quote",
   }[r] || r);
 
-  const availableCount = c.tweets.filter(availableAt).length;
-  const stages = [["available", "Scored by this date", availableCount], ["topic", "Above relevance floor", c.tweets.filter(onTopic).length],
-    ["model", "Pass model checks", c.tweets.filter(passesModel).length], ["active", "Contribute to score", activeCount]];
+  const availableCount = available.length;
+  const stages = [["available", "Scored posts by the cutoff", availableCount],
+    ["topic", "Meet model relevance floor", rowsByFilter.topic.length],
+    ["model", "Pass model checks", rowsByFilter.model.length], ["active", "Contribute to score", activeCount]];
+  const filterTabs = [
+    ["available", "All scored by cutoff"], ["active", "Contributing"],
+    ["topic", "Meet model relevance floor"], ["yes", "Contributing YES"], ["no", "Contributing NO"],
+  ];
+  if (rowsByFilter.missing.length || effFilter === "missing") filterTabs.push(["missing", "Pass model checks, missing context"]);
+  if (rowsByFilter.echo.length || effFilter === "echo") filterTabs.push(["echo", "Market quotes"]);
+  if (c.tweets.length > availableCount || effFilter === "snapshot") filterTabs.push(["snapshot", "Full search window"]);
+  const filterButtons = filterTabs.map(([key,label]) =>
+    `<button type="button" class="seg ${effFilter === key ? 'active' : ''}" aria-pressed="${effFilter === key}" data-tf="${key}">${label} (${rowsByFilter[key].length})</button>`).join("");
   const flowRows = stages.map(([key,label,count]) => `<button type="button" class="flow-row" data-stage="${key}" aria-pressed="${effFilter === key}"><span>${label}</span><span class="flow-track"><span class="flow-fill" style="width:${100*count/Math.max(1,availableCount)}%"></span></span><span class="flow-number">${count}</span></button>`).join("");
   const streamHtml = stream.length ? stream.map(tw => {
+    const postedUTC = new Date(tw.created_at).toISOString();
     const excl = reasonAt(tw);
     const wPct = Math.abs(tw.direction) * 50;
     const left = tw.direction >= 0 ? 50 : 50 - wPct;
@@ -2248,7 +2288,7 @@ function renderInspector() {
       esc(actLabel(tw.act)),
       esc(tw.channel) + " retrieval",
       tw.context_tier === 1 ? "Context available" : "Missing context",
-      `${Math.round(tw.rel * 100)}% relevant`,
+      `Model relevance: ${Math.round(tw.rel * 100)}%`,
     ];
     if (tw.context_withheld) tagParts.push("Scored context unavailable in the current public release");
     if (tw.has_media) tagParts.push("Text-only scoring of a media post");
@@ -2257,8 +2297,9 @@ function renderInspector() {
     if (tw.confirmation) tagParts.push("Second pass: " + esc(tw.confirmation.position) + " · " + esc(tw.confirmation.voice));
     if (tw.is_echo) tagParts.push(`<span class="echo-tag">Quotes market</span>`);
     if (excl) tagParts.push(`<span class="excl-tag">Excluded: ${esc(exclLabel(excl))}</span>`);
-    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><strong>-${tw.days_before}d</strong>${tw.created_at.slice(0, 10)}</div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${tw.headline_review ? `<p class="tw-review"><strong>Independent AI review · ${esc(tw.headline_review.label)}</strong><br>${esc(tw.headline_review.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div></div><div class="tw-gauge"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction >= 0 ? 'YES' : 'NO'}</span></div></div>`;
-  }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">No posts match this filter at the selected time. “All scored” shows the full sample and why each post was excluded.</p>`;
+    else tagParts.unshift('<strong class="included-tag">Contributes to estimate</strong>');
+    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><time datetime="${postedUTC}"><strong>${postedUTC.slice(0, 10)}</strong>${postedUTC.slice(11, 16)} UTC</time></div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${tw.headline_review ? `<p class="tw-review"><strong>Independent AI review · ${esc(tw.headline_review.label)}</strong><br>${esc(tw.headline_review.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div></div><div class="tw-gauge"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction >= 0 ? 'YES' : 'NO'}</span></div></div>`;
+  }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">${availableCount ? "No posts match this filter. All scored by cutoff shows the available posts and their scoring decisions." : "No scored posts were published by the selected evidence cutoff."}</p>`;
 
   el.innerHTML = `
     <h2>${esc(cleanTitle(c.title))}</h2>
@@ -2339,25 +2380,19 @@ function renderInspector() {
       <h3>From search to score</h3>${flowRows}
     </section>
     <div class="evidence-head">
-      <h3>Tweet evidence · ${activeCount} contributing</h3>
-      <div class="seg-group" id="tw-segs">
-        <button class="seg ${effFilter === 'active' ? 'active' : ''}" data-tf="active">Active (${activeCount})</button>
-        ${missingCount ? `<button class="seg ${effFilter === 'missing' ? 'active' : ''}" data-tf="missing">Missing context (${missingCount})</button>` : ""}
-        <button class="seg ${effFilter === 'topic' ? 'active' : ''}" data-tf="topic">On topic (${c.tweets.filter(onTopic).length})</button>
-        <button class="seg ${effFilter === 'all' ? 'active' : ''}" data-tf="all">All scored (${c.tweets.length})</button>
-        <button class="seg ${effFilter === 'yes' ? 'active' : ''}" data-tf="yes">YES</button>
-        <button class="seg ${effFilter === 'no' ? 'active' : ''}" data-tf="no">NO</button>
-        ${echoCount > 0 ? `<button class="seg ${effFilter === 'echo' ? 'active' : ''}" data-tf="echo">Market quotes (${echoCount})</button>` : ''}
-      </div>
+      <h3>Scored posts · ${activeCount} contributing of ${availableCount} by cutoff</h3>
+      <div class="seg-group" id="tw-segs" aria-label="Filter scored posts">${filterButtons}</div>
     </div>
-    ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap.</p><p>“Direct forecasts” is a model classification. It requires the first pass to identify an author prediction and independently assign the same contract side with at least 70% probability on both questions. The broader view includes first-pass forecasts and primary evidence. Both use a 50% relevance floor. </p><p>Required lexical groups: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
+    ${c.retrieval?.model_name_counts ? `<p class="retrieval-info">From listing open on ${esc(c.retrieval.bins[0].start.slice(0,10))} through the last search cutoff, ${c.retrieval.model_name_counts.window_authors} archived accounts named the model in ${c.retrieval.model_name_counts.in_window} original posts. Another ${c.retrieval.model_name_counts.before_open.toLocaleString()} mentions predate the listing.</p>` : ""}
+    <p class="retrieval-info">The evidence cutoff is ${cutoffUTC}, one hour before the selected time. ${effFilter === "snapshot" ? "The full search window includes posts after that cutoff. " : ""}Contributing posts come first. Other posts are ordered by search terms in their own text (including time expressions for launch questions), then by available context and model relevance.</p>
+    ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap.</p><p>“Direct forecasts” is a model classification. The first pass screens for a forecast. A second request must agree on the contract side and assign at least 70% each to that side and to the author owning the prediction. The broader view includes first-pass forecasts and primary evidence. The minimum model relevance score is 50%. </p><p>${c.retrieval.query.named_model_mentions ? "The lexical search included the model name alone and ranked launch terms first. The lexical match count includes all matching names. Model name aliases" : "Required lexical groups"}: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
     ${reviewed.length ? `<p>Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
     ${effFilter === "missing" ? `<p>These posts passed the selected model checks but are missing a parent or quoted post. Use “Allow missing context” under scoring assumptions to see their effect on the estimate.</p>` : ""}
-    <div class="tweet-stream" id="tweet-stream">${streamHtml}</div>
+    <div class="tweet-stream" id="tweet-stream" data-claim="${esc(c.id)}" data-filter="${effFilter}">${streamHtml}</div>
   `;
 
   const streamEl = el.querySelector("#tweet-stream");
-  if (streamEl && prevStreamScroll) streamEl.scrollTop = prevStreamScroll;
+  if (prevStream?.dataset.claim === c.id && prevStream.dataset.filter === effFilter) streamEl.scrollTop = previousScroll;
 
   el.querySelectorAll("[data-checkpoint]").forEach(btn => {
     btn.addEventListener("click", () => { scrubTs = Date.parse(btn.dataset.checkpoint); renderInspector(); });
@@ -2388,7 +2423,8 @@ function renderInspector() {
   svg.querySelectorAll(".tweet-dot").forEach(dot => {
     dot.addEventListener("click", () => {
       hoveredTweetId = dot.dataset.tid;
-      tweetFilter = "all";
+      const post = c.tweets.find(tw => tw.tweet_id === hoveredTweetId);
+      tweetFilter = availableAt(post) ? "available" : "snapshot";
       renderInspector();
       const row = document.querySelector(`.tw-item[data-tid="${CSS.escape(dot.dataset.tid)}"]`);
       if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -2501,6 +2537,7 @@ window.addEventListener("keydown", (e) => {
   if (next !== idx) {
     e.preventDefault();
     selectedId = arr[next].id;
+    tweetFilter = "available";
     scrubTs = null;
     hoveredTweetId = null;
     renderClaimList();

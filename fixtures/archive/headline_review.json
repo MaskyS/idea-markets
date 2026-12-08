@@ -110,5 +110,33 @@
     "label": "author forecast",
     "rationale": "The author explicitly expects a runoff and a Bolsonaro victory in the Brazilian election, stating this as their own view.",
     "request_sha256": "d01bb44c7cbc8b75c7d2d1357540728d51c5a89f07f8ff5dc303c2cdb7f44c53"
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1916636609333575718",
+    "label": "author forecast",
+    "rationale": "On April 27 the author says GPT-5 is only weeks away. This favors YES with more than thirteen weeks before July 31. The reply parent is missing and the exact date is unspecified.",
+    "request_sha256": "a3f2cfb9838c74d81583c80098ffbe6589405b9e87a82aec49aaa3594154439c"
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1937664868456312871",
+    "label": "author forecast",
+    "rationale": "The author gives 137 to 857 hours until GPT-5 drops. From June 25 that spans June 30 to July 30, supporting YES. The confirmation model marked the contract position unclear even after receiving the calculated dates.",
+    "request_sha256": "c5bc0fbb425328204fc76a5ce0ae7c43b0db4c94c0ba73e07710c3785f6668a9"
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1942340004287746270",
+    "label": "timing forecast without a date",
+    "rationale": "The author expects GPT-5 right after the Grok 4 announcement. Neither the post nor its available context dates that announcement. The reply parent is missing.",
+    "request_sha256": "11b3e09cc3a2d082c8443f1c1dcada2468c742a9c19d69b264f7d671801ba486"
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1942772309074542743",
+    "label": "author forecast",
+    "rationale": "On July 9 the author expects GPT-5 in two months, which places release in September. That supports NO for July 31.",
+    "request_sha256": "e0da93b33e84ad98eee39b5efac9b71c6170b67a82463c558e22633999ac6031"
   }
 ]

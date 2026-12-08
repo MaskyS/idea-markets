@@ -6,10 +6,12 @@ import json
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 
 from idea_markets.retrieval.clickhouse import WINDOW, ClickHouse
+from idea_markets.retrieval.query import build_query
 
 SNAPSHOT = Path(__file__).resolve().parents[1] / "site" / "snapshot.json"
 CLIMATE = "polymarket:516938"
@@ -184,6 +186,35 @@ def check_thread_expansion(store, claims):
         )
 
 
+def audit_model_mentions(store, claim):
+    query = build_query(SimpleNamespace(canonical_question=claim["title"]))
+    bins = claim["retrieval"]["bins"]
+    start, end = (datetime.fromisoformat(v) for v in (bins[0]["start"], bins[-1]["end"]))
+    counts = store.named_model_coverage(query, start, end)
+    rows = store._rows(
+        "SELECT tweet_id FROM tweets_serving PREWHERE is_retweet=0 AND "
+        + WINDOW
+        + " WHERE match(full_text, {subject:String})",
+        start=start.isoformat(),
+        end=end.isoformat(),
+        subject=query.patterns[0],
+    )
+    named = {r["tweet_id"] for r in rows}
+    scored = {t["tweet_id"] for t in claim["tweets"]}
+    store.assert_snapshot()
+    print(
+        json.dumps(
+            {
+                **counts,
+                "scored": len(scored),
+                "name_matches_not_scored": len(named - scored),
+                "scored_without_name": len(scored - named),
+            },
+            sort_keys=True,
+        )
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", type=Path, default=SNAPSHOT)
@@ -194,11 +225,21 @@ def main():
         action="store_true",
         help="Probe replies and quotes around the refreshed sample at its headlines",
     )
+    parser.add_argument(
+        "--model-mentions",
+        action="store_true",
+        help="Compare all GPT-5 name matches with scored IDs",
+    )
     args = parser.parse_args()
     claims = {c["id"]: c for c in json.loads(args.snapshot.read_text())["claims"]}
     store = ClickHouse()
     try:
         print("Local parts digest:", store.assert_snapshot())
+        if args.model_mentions:
+            if store.snapshot_id != claims[GPT]["retrieval"]["archive_snapshot"]:
+                raise ValueError("The local archive differs from this claim's frozen snapshot")
+            audit_model_mentions(store, claims[GPT])
+            return
         if args.thread_expansion:
             check_thread_expansion(store, claims)
             return

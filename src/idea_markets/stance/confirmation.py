@@ -52,6 +52,11 @@ def state_for(native_question, stance_state):
         "reply_context": stance_state["reply_context"],
         "quote_context": stance_state["quote_context"],
         "post_date": stance_state["post_date_utc"],
+        **(
+            {"calendar_arithmetic": stance_state["calendar_arithmetic"]}
+            if "calendar_arithmetic" in stance_state
+            else {}
+        ),
         "instructions": INSTRUCTIONS,
     }
 

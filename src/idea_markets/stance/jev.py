@@ -25,6 +25,7 @@ from idea_markets.contracts import (
 from idea_markets.retrieval.hybrid import propagate_lineage
 from idea_markets.signal.aggregator import direct_candidate_exclusion
 from idea_markets.stance import confirmation
+from idea_markets.stance.calendar import forward_dates
 from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
 
 VERSION = "jev-stance-v2"
@@ -133,6 +134,8 @@ def state_for(claim, row, variant="original", entities=()):
     }
     if claim.claim_id in REVIEWED_YES_CONDITIONS:
         state["native_yes_condition"] = REVIEWED_YES_CONDITIONS[claim.claim_id]
+    if variant != "placebo" and (dates := forward_dates(row.full_text, row.created_at)):
+        state["calendar_arithmetic"] = dates
     if variant == "placebo":
         for k in ("tweet", "reply_context", "quote_context"):
             state[k] = ""

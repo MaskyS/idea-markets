@@ -126,6 +126,24 @@ class ClickHouse:
         )
         return [r["tweet_id"] for r in rows], int(rows[0]["total_matches"]) if rows else 0
 
+    def named_model_coverage(self, query, start, end):
+        """Count distinct archived authors and original mentions on either side of listing open."""
+        cutoff = "parseDateTime64BestEffort({start:String}, 6, 'UTC')"
+        rows = self._rows(
+            f"""
+            SELECT countIf(created_at < {cutoff}) AS before_open,
+                   countIf(created_at >= {cutoff}) AS in_window,
+                   uniqExactIf(account_id, created_at >= {cutoff}) AS window_authors
+            FROM tweets_serving
+            PREWHERE is_retweet=0 AND created_at <= parseDateTime64BestEffort({{end:String}}, 6, 'UTC')
+            WHERE match(full_text, {{subject:String}})
+            """,
+            start=utc(start),
+            end=utc(end),
+            subject=query.patterns[0],
+        )
+        return {k: int(v) for k, v in rows[0].items()}
+
     def export_ids(self, ids, start, end):
         if not ids:
             return set()

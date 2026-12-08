@@ -278,6 +278,7 @@ class ClaimQuery:
     required_count: int
     semantic_text: str
     alternative: tuple[tuple[str, ...], ...] = ()
+    named_model_mentions: bool = False
 
     def describe(self):
         description = {
@@ -285,6 +286,8 @@ class ClaimQuery:
             "required_count": self.required_count,
             "semantic_text": self.semantic_text,
         }
+        if self.named_model_mentions:
+            description["named_model_mentions"] = True
         if self.alternative:
             description["alternative_required"] = [list(group) for group in self.alternative]
         return description
@@ -400,6 +403,24 @@ def build_query(claim):
     # Impose both subject and event when available. Generic fallback uses two title words.
     # Distinctive named subjects help semantic recall even when a post omits the exact action.
     subject = next(iter(subjects or remaining or events), (title.lower(),))
+    # A versioned model name is distinctive enough to search on its own. Keep
+    # timing cues as ranking terms so novel expressions still reach the scorer.
+    version = re.search(r"(?i)\b(?:chat)?gpt[- ‐‑–—]?(\d+(?:\.\d+)*[a-z]?)\b", title)
+    named_model = version is not None and any("rollout" in group for group in events)
+    if version is not None and named_model:
+        number = version[1]
+        subject = tuple(
+            f"{prefix}{join}{number}"
+            for prefix in ("gpt", "chatgpt")
+            for join in ("-", " ", "", "‑", "–", "—", "‐")
+        )
+        subjects = [subject, *(g for g in subjects if g[0] != "gpt-5")]
+        events = [
+            (*g, "drop", "drops", "dropping", "ships", "weeks away", "right after")
+            if "rollout" in g
+            else g
+            for g in events
+        ]
     other = next((g for g in (*events, *subjects, *remaining) if g != subject), None)
     groups = [subject] + ([other] if other else [])
     if subject[0] == "global temperature":
@@ -424,7 +445,7 @@ def build_query(claim):
                 *(m for m in MONTHS if _matches(title, (m,))),
             )
         )
-    required_count = len(groups)
+    required_count = 1 if named_model else len(groups)
     dates = tuple(re.findall(r"\b(?:19|20)\d\d\b", title))
     dates += tuple(m for m in MONTHS if _matches(title, (m,)))
     extras = (*subjects, *events, *remaining, money, dates)
@@ -446,4 +467,5 @@ def build_query(claim):
         required_count,
         semantic,
         CLIMATE_MEASUREMENT if subject[0] == "global temperature" else (),
+        named_model,
     )
