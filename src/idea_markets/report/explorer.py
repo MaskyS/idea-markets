@@ -1596,6 +1596,7 @@ function aggregateJS(tweets, tMs, params) {
     nUsed: used,
     usedIds,
     priorShare: params.k0 / (params.k0 + A + B),
+    yesMass: A, noMass: B,
     echoShare: eligible > 0 ? echoes / eligible : 0,
   };
 }
@@ -1729,25 +1730,14 @@ function renderTangleBar() {
   const evals = CLAIMS.map(c => ({ c, e: evalClaimHeadline(c) }));
   const avgMkt = evals.reduce((a, x) => a + x.e.bMkt, 0) / Math.max(1, evals.length);
   const avgTw = evals.reduce((a, x) => a + x.e.bTw, 0) / Math.max(1, evals.length);
-  const avgDiff = avgMkt - avgTw;
-  const twWins = evals.filter(x => x.e.bDiff > 0.005).length;
-  const mktWins = evals.filter(x => x.e.bDiff < -0.005).length;
-  const movedN = evals.filter(x => Math.abs(x.e.pTw - 0.5) >= 0.05).length;
-  const multiN = CLAIMS.filter(c => c.n_venues >= 2).length;
-  const domCount = SEVEN_DOMAINS.filter(d => CLAIMS.some(c => c.domain === d.key)).length;
-
-  const leaderSentence = avgDiff < -0.005
-    ? `<strong>Prediction markets beat the archive tweets</strong>, finishing closer on <strong>${mktWins} of ${CLAIMS.length}</strong> questions (average forecast error <span class="summary-out mkt">${avgMkt.toFixed(2)}</span> vs. <span class="summary-out tw">${avgTw.toFixed(2)}</span> for tweets, where <code>0.25</code> is a 50/50 guess).`
-    : avgDiff > 0.005
-      ? `<strong>Archive tweets finished closer</strong> on <strong>${twWins} of ${CLAIMS.length}</strong> questions (average forecast error <span class="summary-out tw">${avgTw.toFixed(2)}</span> vs. <span class="summary-out mkt">${avgMkt.toFixed(2)}</span> for markets, where <code>0.25</code> is a 50/50 guess).`
-      : `Markets (<span class="summary-out mkt">${avgMkt.toFixed(2)}</span>) and archive tweets (<span class="summary-out tw">${avgTw.toFixed(2)}</span>) are roughly tied across ${CLAIMS.length} questions.`;
-
-  const sparsityNote = movedN === 0
-    ? `Under this cautious rule, tweets never gathered enough strong recent voices to move off 50/50 on any question — switch to <strong>Balanced</strong> or <strong>Take tweets at face value</strong> below to see which way people actually leaned.`
-    : `Under this setting, tweets took a clear side (at least 5 points away from 50/50) on <strong>${movedN} of ${CLAIMS.length}</strong> questions.`;
-
+  const covered = evals.filter(x => x.e.nUsed > 0);
+  const moved = covered.filter(x => Math.abs(x.e.pTw - 0.5) >= 0.05).length;
+  const limited = covered.length ? ` On the ${covered.length} with contributing posts, the market and archive errors were ${(covered.reduce((n,x) => n+x.e.bMkt,0)/covered.length).toFixed(3)} and ${(covered.reduce((n,x) => n+x.e.bTw,0)/covered.length).toFixed(3)}.` : "";
   document.getElementById("tangle-summary").innerHTML = `
-    Across <strong>${CLAIMS.length} resolved questions</strong> in ${domCount} topics (${multiN} tracked across 2–3 markets): ${leaderSentence} ${sparsityNote}
+    At the headline checkpoints, <strong>${covered.length} of ${CLAIMS.length} questions</strong> had contributing archive posts.
+    The other <strong>${CLAIMS.length - covered.length}</strong> used the 50% prior alone.
+    ${moved} archive ${moved === 1 ? "estimate" : "estimates"} moved at least five percentage points from 50%.
+    Including the fallback, average Brier error was ${avgMkt.toFixed(3)} for markets and ${avgTw.toFixed(3)} for the archive.${limited}
   `;
 
   for (const [id, value, label] of [
@@ -1862,8 +1852,8 @@ function renderClaimList() {
   }
   list.innerHTML = arr.map(c => {
     const e = evalClaimHeadline(c);
-    const dCls = e.bDiff > 0.005 ? "pos" : e.bDiff < -0.005 ? "neg" : "flat";
-    const dStr = e.nAuthors === 0 ? "—"
+    const dCls = e.nAuthors === 0 ? "flat" : e.bDiff > 0.005 ? "pos" : e.bDiff < -0.005 ? "neg" : "flat";
+    const dStr = e.nAuthors === 0 ? "Prior only"
       : e.bDiff > 0.005 ? `TW +${e.bDiff.toFixed(2)}`
       : e.bDiff < -0.005 ? `Mkt +${Math.abs(e.bDiff).toFixed(2)}`
       : "Tied";
@@ -1912,7 +1902,7 @@ function buildDynamicCurve(claim) {
   for (const tMs of [...times].sort((a,b) => a-b)) {
     const sig = aggregateJS(claim.tweets, tMs, PARAMS);
     const sigAll = aggregateJS(claim.tweets, tMs, { ...PARAMS, echoMode: "all" });
-    grid.push({ tMs, pTw: sig.p, pAll: sigAll.p, nAuthors: sig.nAuthors, nEff: sig.nEff });
+    grid.push({ tMs, pTw: sig.p, pAll: sigAll.p, nAuthors: sig.nAuthors, nEff: sig.nEff, nAll: sigAll.nUsed });
   }
   return { tMin, tMax, grid };
 }
@@ -1995,9 +1985,7 @@ function renderInspector() {
   const sigAt = aggregateJS(c.tweets, scrubTs, PARAMS);
   const reasonAt = tw => tweetExclusionReason(tw, scrubTs) || (sigAt.usedIds.has(tw.tweet_id) ? null : "duplicate evidence");
   const onTopic = tw => tw.rel >= 0.5 && Date.parse(tw.created_at) <= scrubTs - 3600000;
-  const bConsAt = Math.pow(pConsAt - c.y, 2);
   const bTwAt = Math.pow(sigAt.p - c.y, 2);
-  const bDiffAt = bConsAt - bTwAt;
   const daysLeft = ((tMax - scrubTs) / 86400000).toFixed(1);
   const curDate = new Date(scrubTs).toISOString().slice(0, 10);
 
@@ -2017,8 +2005,18 @@ function renderInspector() {
   const yStance = (d) => RUG_TOP + ((1 - d) / 2) * (RUG_BOT - RUG_TOP);
   activeTimelineGeom = { W, PL, PR, tMin, tMax, spanMs };
 
-  const twPath = grid.map((g, i) => `${i ? "L" : "M"}${xOf(g.tMs).toFixed(1)},${yProb(g.pTw).toFixed(1)}`).join(" ");
-  const allPath = grid.map((g, i) => `${i ? "L" : "M"}${xOf(g.tMs).toFixed(1)},${yProb(g.pAll).toFixed(1)}`).join(" ");
+  function archivePath(include, probability) {
+    let drawing = false;
+    return grid.map(g => {
+      if (!include(g)) { drawing = false; return ""; }
+      const command = drawing ? "L" : "M";
+      drawing = true;
+      return command + xOf(g.tMs).toFixed(1) + "," + yProb(probability(g)).toFixed(1);
+    }).join(" ");
+  }
+  const twPath = archivePath(g => g.nAuthors > 0, g => g.pTw);
+  const allPath = archivePath(g => g.nAll > 0, g => g.pAll);
+  const priorPath = archivePath(g => g.nAuthors === 0, () => 0.5);
 
   const endLabelInputs = [];
   const venueCurvesSVG = c.venues.map(v => {
@@ -2042,8 +2040,8 @@ function renderInspector() {
   const twEndP = grid[grid.length - 1].pTw;
   endLabelInputs.push({
     key: "twitter",
-    label: `Twitter ${pct0(twEndP)}`,
-    color: PLAT.twitter.color,
+    label: grid.at(-1).nAuthors ? `Archive ${pct(twEndP)}` : "Prior only · 50%",
+    color: grid.at(-1).nAuthors ? PLAT.twitter.color : "#635E55",
     yRaw: yProb(twEndP),
     xEnd: W - PR,
     italic: false,
@@ -2062,7 +2060,7 @@ function renderInspector() {
   const cursorMarkersSVG = liveVenues.map(({ v, pAt }) => {
     if (pAt == null) return "";
     return markerSVGElement(v.platform, cx, yProb(pAt), 4.4, !v.is_exact, "#F8F6F1");
-  }).join("") + markerSVGElement("twitter", cx, yt, 4.8, false, "#F8F6F1");
+  }).join("") + (sigAt.nUsed ? markerSVGElement("twitter", cx, yt, 4.8, false, "#F8F6F1") : "");
 
   const probGrid = [0, 0.25, 0.5, 0.75, 1.0].map(v => `
     <line x1="${PL}" x2="${W - PR}" y1="${yProb(v)}" y2="${yProb(v)}" stroke="${v === 0.5 ? '#C5BEB0' : '#EAE4D8'}" stroke-dasharray="${v === 0.5 ? '3 3' : ''}" />
@@ -2131,7 +2129,7 @@ function renderInspector() {
     <tr class="tw-ref-row">
       <td><span class="cv-venue-cell" style="color:var(--twitter)">${inlineGlyph("twitter", 10)}Twitter (CA)</span></td>
       <td class="cv-q-cell">Community Archive pooled stance (${sigAt.nAuthors} ${sigAt.nAuthors === 1 ? "person" : "people"})</td>
-      <td><span class="grade-tag">Tweets</span></td>
+      <td><span class="grade-tag">${sigAt.nUsed ? "Tweets" : "Prior only"}</span></td>
       <td class="num">${c.resolution_ts.slice(0, 10)} <span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span></td>
       <td class="num">${sigAt.nUsed} tweets</td>
       <td class="num" style="color:var(--twitter);font-weight:600">${pct(sigAt.p)}</td>
@@ -2167,13 +2165,17 @@ function renderInspector() {
     return true;
   }).sort((a, b) => (twWeightAt(b) - twWeightAt(a)) || (b.rel - a.rel));
 
-  const mktNoun = c.n_exact >= 2 ? `the ${c.n_exact} exact-match markets` : (PLAT[c.anchor_platform]?.label || c.anchor_platform);
-  const nearPrior = Math.abs(sigAt.p - 0.5) < 0.03;
-  const verdictHtml = pConsAt == null ? `No venue quote was available by ${curDate}. The archive score was ${pct(sigAt.p)} from ${sigAt.nUsed} contributing posts.` : sigAt.nAuthors === 0
-    ? `${daysLeft} days before the price endpoint, no scored post contributed. The chart shows the 50% prior while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong>.`
-    : nearPrior
-      ? `${daysLeft} days before the price endpoint, ${esc(mktNoun)} priced this at <strong>${pct0(pConsAt)}</strong> while ${sigAt.nAuthors} people in the archive left Twitter right near 50/50 (<strong>${pct0(sigAt.p)}</strong>). It resolved <strong>${c.outcome}</strong>.`
-      : `${daysLeft} days before the price endpoint, ${sigAt.nAuthors} people in the archive leaned <strong>${sigAt.p > 0.5 ? "YES" : "NO"} (${pct0(sigAt.p)})</strong> while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong> — against resolved <strong>${c.outcome}</strong>, ${bDiffAt > 0.005 ? `<strong style="color:var(--yes)">the archive tweets were closer</strong>` : bDiffAt < -0.005 ? `<strong style="color:var(--no)">markets were closer</strong>` : "they were virtually tied"}.`;
+  const mktNoun = c.n_exact >= 2 ? `The ${c.n_exact} exact-match markets` : (PLAT[c.anchor_platform]?.label || c.anchor_platform);
+  const marketReading = pConsAt == null ? `No venue quote was available on ${curDate}.` : `${esc(mktNoun)} priced this at <strong>${pct(pConsAt)}</strong> on ${curDate}.`;
+  const activePosts = c.tweets.filter(tw => sigAt.usedIds.has(tw.tweet_id));
+  const ages = activePosts.map(tw => (scrubTs - Date.parse(tw.created_at)) / 86400000);
+  const ageText = ages.length ? (ages.length === 1 ? (ages[0] < 1 ? "less than a day old" : Math.round(ages[0]) + " days old")
+    : Math.round(Math.min(...ages)) + "–" + Math.round(Math.max(...ages)) + " days old") : "";
+  const mass = x => x === 0 ? "0" : x < 0.01 ? x.toPrecision(2) : x.toFixed(2);
+  const priorPercent = sigAt.nUsed && sigAt.priorShare > .999 ? "over 99.9%" : pct(sigAt.priorShare);
+  const verdictHtml = sigAt.nUsed
+    ? `${marketReading} The archive estimate is <strong>${pct(sigAt.p)}</strong> from ${sigAt.nUsed} ${sigAt.nUsed === 1 ? "post" : "posts"} (${ageText}). After ${PARAMS.halfLifeDays}-day decay and author caps, YES carries ${mass(sigAt.yesMass)} units of weight and NO ${mass(sigAt.noMass)}, against a prior weight of ${PARAMS.k0}. The prior supplies ${priorPercent} of the estimate.`
+    : `${marketReading} <strong>Prior only · 50%.</strong> Zero posts contributed at this time under these settings. The dotted gray line marks periods without an archive forecast.`;
 
   const actLabel = (a) => ({
     own_forecast: "Forecast",
@@ -2221,7 +2223,7 @@ function renderInspector() {
       <span class="sep">·</span>
       <span style="color:${c.is_clean_post_cutoff ? 'var(--twitter)' : 'var(--echo)'}">${c.is_clean_post_cutoff ? 'Clean post-cutoff (≥ Oct 14, 2026)' : 'Pre-cutoff (before Oct 14, 2026)'}</span>
     </div>
-    <p class="prose-verdict">${verdictHtml} The prior supplies ${pct(sigAt.priorShare)} of the score’s weight.</p>
+    <p class="prose-verdict">${verdictHtml}</p>
 
     <div class="timeline-stage">
       <div class="scrub-readout">
@@ -2241,7 +2243,8 @@ function renderInspector() {
 
         ${venueCurvesSVG}
         <path d="${allPath}" fill="none" stroke="#9A9386" stroke-width="1.3" stroke-dasharray="4 3" />
-        <path d="${twPath}" fill="none" stroke="#0F5C54" stroke-width="2.5" />
+        <path data-curve="prior-only" d="${priorPath}" fill="none" stroke="#756E62" stroke-width="1.8" stroke-dasharray="2 4"><title>50% prior · no contributing posts</title></path>
+        <path data-curve="archive" d="${twPath}" fill="none" stroke="#0F5C54" stroke-width="2.5" />
 
         <line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${PT}" y2="${RUG_BOT}" stroke="#171715" stroke-width="1.2" stroke-dasharray="2 2" />
         ${cursorMarkersSVG}
