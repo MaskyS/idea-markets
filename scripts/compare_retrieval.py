@@ -32,9 +32,16 @@ def buckets(claim):
 
 
 def contributors(claim):
+    recorded = claim["headline"].get("contributing_ids")
+    if recorded is not None:
+        ids = set(recorded)
+        posts = [post for post in claim["tweets"] if post["tweet_id"] in ids]
+        if len(posts) != len(ids) or len(posts) != claim["headline"]["n_tweets"]:
+            raise ValueError(f"Invalid recorded headline membership for {claim['id']}")
+        return posts
     exclusion_key = (
         "direct_exclusion"
-        if claim.get("evidence_policy") == "explorer-direct-forecasts-v1"
+        if claim.get("evidence_policy", "").startswith("explorer-direct-forecasts-")
         else "evidence_exclusion"
     )
     selected, seen = [], set()
@@ -131,7 +138,9 @@ def main():
                 p.error("--broader requires a dual-policy refresh snapshot")
             for field in ("n_tweets", "n_authors", "p_tw_noecho"):
                 h[field] = h[f"broader_{field}"]
-            c["evidence_policy"] = "explorer-evidence-v2"
+            if "broader_contributing_ids" in h:
+                h["contributing_ids"] = h["broader_contributing_ids"]
+            c["evidence_policy"] = "explorer-evidence"
     if set(pilot) != set(new):
         p.error("The two snapshots must contain the same claim IDs")
     ballots, key = {}, []
@@ -150,7 +159,7 @@ def main():
                 token = sample_order(cid, row["tweet_id"])
                 key.append((token, cid, row["tweet_id"], label, stratum))
                 ballots[token] = ballot_row(token, old["title"], row)
-        if refresh.get("evidence_policy") == "explorer-direct-forecasts-v1":
+        if refresh.get("evidence_policy", "").startswith("explorer-direct-forecasts-"):
             for row in contributors(refresh):
                 token = sample_order(cid, row["tweet_id"])
                 key.append((token, cid, row["tweet_id"], "refresh", "direct_census"))

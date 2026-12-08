@@ -1,0 +1,285 @@
+{
+  "seed": "2026-12-08/forecast-borderline-secondary/holdout-v1",
+  "locked_sha256": "3bd0c056ba4dbfa48b864bc82a503a8b614dde11921fa10e18959e85e65aee74",
+  "cases": [
+    {
+      "ref": "019981579917",
+      "claim_id": "polymarket:2534929",
+      "tweet_id": "2066651836824551558",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "23ba9a172b88496af524c8dd4b20f22331f87499ca0b4c2729e1bbaf334f9e91",
+      "review": "related",
+      "rationale": "The author reports what others expect, and “not very soon” gives no July cutoff."
+    },
+    {
+      "ref": "03b59008630f",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2098149958633308259",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "ff675856ad0337a37dcaf63e3d58e78f4b33d7782760901878cfb40f17491169",
+      "review": "yes",
+      "rationale": "The author revises their prior ceiling of a tied Senate upward. The parent explains why they now expect a much better Democratic result in 2026."
+    },
+    {
+      "ref": "08162482b2fa",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "2072162256863867365",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "a486f6756e83ce2b0da0d6a468412c43f9d53f19240f0f756956a9eb3442152f",
+      "review": "related",
+      "rationale": "The count concerns a faction within the House, not total Democratic seats."
+    },
+    {
+      "ref": "095261a0a724",
+      "claim_id": "polymarket:516863",
+      "tweet_id": "1912780409190174963",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "62d6bae56c5d2018c1a9e39e6aade74105c1a2ccf346f9c450f5ccbcdd3f93cd",
+      "review": "related",
+      "rationale": "Bitcoin at $500,000 is a personal retirement trigger, without a forecast for 2025."
+    },
+    {
+      "ref": "09f19676ee8d",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "2096008176017531214",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "cddf6451271ab717a7a2c6ef33bf241ff1922fab8009fc9a5db3f0a7fb364f9d",
+      "review": "yes",
+      "rationale": "The author explicitly doubts Republicans win the House in the coming election. The parent supplies the two-party seat context."
+    },
+    {
+      "ref": "0b1485c4c178",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1764742484628775227",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "2544439276c2281467ba1528e163537fdc2410a9cfd83f71e92386df5e8796ce",
+      "review": "other",
+      "rationale": "The hypothetical benefit of replacing Trump does not predict his actual election result."
+    },
+    {
+      "ref": "0f9523094ca9",
+      "claim_id": "polymarket:537692",
+      "tweet_id": "1945615577990795551",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "5f425fb1e66d1cc41dd414cfd78c51cbd37f6fff248bd15bb8ac2b963591694f",
+      "review": "related",
+      "rationale": "The author bets that an unidentified announcement is not GPT-5. Other July releases remain possible."
+    },
+    {
+      "ref": "107e720496b2",
+      "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+      "tweet_id": "1788087472343179509",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "aa0bc9f45d446b961e6562e42a71413ca099ff43a02f0116da69a733e43884d0",
+      "review": "other",
+      "rationale": "The post infers policymakers’ motives from apparent bans without predicting a US effective date."
+    },
+    {
+      "ref": "1268fa2c4cee",
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2024636874506088864",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "1f4864bf57fc34e1779343b29fbf08a10968042331c0d64caab4e166b315a6b0",
+      "review": "related",
+      "rationale": "The author assigns a probability to a strike by March 31. That later deadline does not give a position on a February 28 strike."
+    },
+    {
+      "ref": "14b7cbe41a13",
+      "claim_id": "polymarket:1467766",
+      "tweet_id": "2037500296956416242",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "e7c3a90d77aa73d869b17910bf2159f527346a97f29400cd0482f2b8834e38bd",
+      "review": "related",
+      "rationale": "A lower oil price is presented as conditional on a Trump statement. No specific CL high or threshold is predicted."
+    },
+    {
+      "ref": "17ecad3a1fd7",
+      "claim_id": "kalshi:KXOAIANTH-40-OAI",
+      "tweet_id": "2028660626814636033",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "8a1fc4df77755924b6fd5144b7f9096c4f5884927abb1a01447e9b805cab93f6",
+      "review": "other",
+      "rationale": "A remark about technology going public supplies no IPO order. The reply parent is missing."
+    },
+    {
+      "ref": "19c8c7ce4482",
+      "claim_id": "polymarket:601826",
+      "tweet_id": "2106845771358462089",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "cdec01e89be0bfaf8570e7133cee08d4d69a36cc80d74cf4cde064394115e719",
+      "review": "yes",
+      "rationale": "The author calls the Brazilian presidential election for Bolsonaro based on early returns. The forecast does not require an official result."
+    },
+    {
+      "ref": "1c41c48703d2",
+      "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+      "tweet_id": "1836269591577673925",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "7d6b57a8f2489b52e52db8ecdd698e3aee7cf90706c46260d9d6d059c87ca2ef",
+      "review": "related",
+      "rationale": "The million-dollar price applies only if all altcoin holders capitulate. The author does not predict that condition in 2024."
+    },
+    {
+      "ref": "1cbfa0a6a9e1",
+      "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+      "tweet_id": "1820914450150658079",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "a96cff3b58d1035594e4044657613319a8029209c3cd1b81c92c08e6348e549d",
+      "review": "other",
+      "rationale": "Finding LK-99 creditworthy does not specify whether its room-temperature superconductivity will replicate before 2025."
+    },
+    {
+      "ref": "203f43c419ba",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2108686449067618758",
+      "stratum": "passed prior classifier",
+      "request_sha256": "7dddb481f8c66ca0f60db03a10b983dd5e0434f966fa95a0e5e8c11088bdcdbb",
+      "review": "yes",
+      "rationale": "The author expects a Democratic Senate win even in a scenario they regard as especially bad for Democrats. The wording implies a Democratic win under ordinary conditions."
+    },
+    {
+      "ref": "21d049df5d62",
+      "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+      "tweet_id": "1767962612652978205",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "20e04f117a30a5d24634e5b7c23c2afcc97f5eb057bb43395ebf4a92d70b177a",
+      "review": "related",
+      "rationale": "The author expects coverage when BTC rises above $100,000 but does not date the move to 2024."
+    },
+    {
+      "ref": "2710f89ed819",
+      "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+      "tweet_id": "1742621856325325173",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "223d01a6b31b2ea3a31bd118e1b1d65c010d3fbaa0fa3d75e939b287f605cbc9",
+      "review": "related",
+      "rationale": "The author describes what different replication probabilities would imply without selecting a probability or an outcome."
+    },
+    {
+      "ref": "28fec2f258ba",
+      "claim_id": "polymarket:2589812",
+      "tweet_id": "2077067602010988767",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "dd6c90b9ffe69361a4ed093be8fb1c93fca3aed58077e4048b915bc8da557fbf",
+      "review": "related",
+      "rationale": "Ruling out a hike still permits both a rate cut and a hold."
+    },
+    {
+      "ref": "2cc1a2e498c2",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1812966873274937574",
+      "stratum": "passed prior classifier",
+      "request_sha256": "93582d12bdac1ee64dfc6321e180d951eb5787f2b98fc6dcebc9172c23cd16c5",
+      "review": "yes",
+      "rationale": "The author says Trump will be president during the 2024 campaign. The missing parent is unnecessary to identify the actor and direction."
+    },
+    {
+      "ref": "32ea203ef6cd",
+      "claim_id": "polymarket:254432",
+      "tweet_id": "1760360692136259705",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "53782158612b2754a33969b500c61e330be7ed765d237d5dc72b11abd0f3dabd",
+      "review": "related",
+      "rationale": "A $3,000 ETH target is below the prior high, and the author is uncertain about the rest of 2024."
+    },
+    {
+      "ref": "332762d38f30",
+      "claim_id": "polymarket:2412744",
+      "tweet_id": "2110968135226716364",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "b7f9ae531dda23acf86d6cc81d9d4c56d084fd53372854f05398cb9c82251c27",
+      "review": "other",
+      "rationale": "Neither the short reply nor its parent identifies a first-day market-cap question or a threshold."
+    },
+    {
+      "ref": "358547811c22",
+      "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+      "tweet_id": "1767548233268826158",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "e73eb00c53e92e666238a0982dda22cdfee963132031695f0d678a55bcc250a2",
+      "review": "related",
+      "rationale": "An expectation of nationalization supplies neither the specified prohibition nor its deadline."
+    },
+    {
+      "ref": "462a2005bf57",
+      "claim_id": "polymarket:2589812",
+      "tweet_id": "2100285788567253086",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "7c80fe147afd4164d5cba5eaf87ecfb75fbf1a4b796bdad2b84573f5c1557b0a",
+      "review": "related",
+      "rationale": "This relays the FOMC median year-end forecast, with no personal call for the October meeting."
+    },
+    {
+      "ref": "6e221b2366b1",
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2026023310895571413",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "b414014769d9d2497393143ce36eb7ec40cb54cef457da16d361bd0ee9c5034d",
+      "review": "related",
+      "rationale": "The author considers political support for a possible bombing campaign during a broader period."
+    },
+    {
+      "ref": "74e504f3e3ad",
+      "claim_id": "polymarket:2270330",
+      "tweet_id": "2065486583814361442",
+      "stratum": "passed prior classifier",
+      "request_sha256": "e37b16f5cd1483bbc93f21ff695dbbd3e8153c1508e9c897990cdef28dc90589",
+      "review": "related",
+      "rationale": "The author expects delay but leaves the timing relative to June 15 unresolved. The timing of the comparison event is unstated."
+    },
+    {
+      "ref": "75d51f03ffb2",
+      "claim_id": "polymarket:548296",
+      "tweet_id": "1937246258118226112",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "cc2ac7a215c4ae4b7c23bbaab98a61d2785ec122b0a07eb9f34cb7c2c0c7e3a9",
+      "review": "related",
+      "rationale": "Tesla’s observed driving and expected eventual improvement do not establish launch or public access by June 30."
+    },
+    {
+      "ref": "8070acdf73a0",
+      "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+      "tweet_id": "1859471019767169339",
+      "stratum": "passed prior classifier",
+      "request_sha256": "c08b51d35afdbff26258f2ef939eef3fc344f9e25f2913d46ef1c8c229d09b49",
+      "review": "related",
+      "rationale": "The author expects $100,000 but gives no deadline in the available text or parent. Posting in November is insufficient to establish a 2024 deadline."
+    },
+    {
+      "ref": "d5fba1680042",
+      "claim_id": "polymarket:565930",
+      "tweet_id": "2006877933403820300",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "3426674a27532416843e809f7ea7c3790930a66a088f553c581b88cbd79c4cf0",
+      "review": "related",
+      "rationale": "The year-end forecast concerns an unsupervised Austin robotaxi service. It does not cover an earlier public release elsewhere or through vehicle sales or updates."
+    },
+    {
+      "ref": "d98b2db33011",
+      "claim_id": "polymarket:2270330",
+      "tweet_id": "2058365478012076177",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "9a3c3c5c2c26b020eb4caf78b7372312c7fc62e196d2de910b9aa8b310b676ec",
+      "review": "related",
+      "rationale": "The author doubts a reported uranium concession. That does not decide whether a permanent deal will happen by June 15."
+    },
+    {
+      "ref": "ebc18e9419c8",
+      "claim_id": "polymarket:501363",
+      "tweet_id": "1843336149995299042",
+      "stratum": "prior forecast, other gate",
+      "request_sha256": "8e61659a8a466c75f04ae8e1784cab1193f3620d3bdce8fd73437558cfe44f3a",
+      "review": "other",
+      "rationale": "The author alludes to an unidentified challenge during hurricane season. The number of storms is unspecified."
+    },
+    {
+      "ref": "f71b3488f2fe",
+      "claim_id": "polymarket:2589812",
+      "tweet_id": "2082195706597515385",
+      "stratum": "prior confirmation disagreed",
+      "request_sha256": "2e1c68ae9d9f342a5cc8dd6ee72f6102d735816b5a7af11c9b3cfbe26c91e77a",
+      "review": "related",
+      "rationale": "The post reports Kalshi odds and the author expects a delay before big decisions. Neither establishes a personal call about the October meeting specifically."
+    }
+  ]
+}

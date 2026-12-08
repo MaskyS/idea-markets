@@ -13,8 +13,9 @@ import json
 import math
 from collections import Counter
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, median
 from typing import Any
 
 from idea_markets import ARCHIVE_SNAPSHOT_MAX_UTC, PINNED_JEV_MODEL, PINNED_JEV_RELEASE_UTC
@@ -45,6 +46,7 @@ from idea_markets.retrieval.semantic import SemanticSearch
 from idea_markets.signal.aggregator import (
     DIRECT_FORECAST_POLICY,
     EXPLORER_EVIDENCE_POLICY,
+    EXPLORER_HALF_LIFE_DAYS,
     aggregate,
     direct_exclusion,
     explorer_exclusion,
@@ -108,7 +110,7 @@ def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budg
     stops = sorted({t - embargo for t in checkpoint_times if t - embargo >= start})
     windows = []
     for stop in stops:
-        # Reserve a separate bin for the signal's last half-life at each named checkpoint.
+        # Reserve the last 14 days of each checkpoint for recent-post retrieval.
         recent_start = max(start, stop - timedelta(days=14) + step)
         while start < recent_start:
             end = min(start + BIN_WIDTH - step, recent_start - step)
@@ -261,6 +263,17 @@ def _venue_quotes(
     return quotes, consensus
 
 
+def _scoring_tokens(judgment):
+    tokens = judgment.input_tokens + judgment.output_tokens
+    pending = [judgment.confirmation]
+    while pending:
+        confirmation = pending.pop()
+        if confirmation is not None:
+            tokens += confirmation.input_tokens + confirmation.output_tokens
+            pending.extend([confirmation.corroborating, confirmation.sentence_witness])
+    return tokens
+
+
 def build_live_explorer(
     output_dir: Path,
     *,
@@ -309,7 +322,7 @@ def build_live_explorer(
             claims_data.append(claim)
             total_tweets_scored += len(judgments)
             total_echo_tweets += sum(1 for j in judgments if j.echo_tier != EchoTier.NONE)
-            total_jev_tokens += sum(j.input_tokens + j.output_tokens + (j.confirmation.input_tokens + j.confirmation.output_tokens if j.confirmation else 0) for j in judgments)
+            total_jev_tokens += sum(_scoring_tokens(j) for j in judgments)
             polarity_conflicts.extend(
                 {
                     "canonical_id": claim["id"],
@@ -436,9 +449,15 @@ def _build_claim(
             is_clean_post_cutoff=t_cp >= CLEAN_CUTOFF_DT,
         )
         causal_j = [j for j in judgments if j.tweet_created_at <= t_cp]
-        sig_noecho = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.NOECHO, evidence_policy=DIRECT_FORECAST_POLICY)
+        contributing_ids, broader_contributing_ids = set(), set()
+        sig_noecho = aggregate(
+            cp_spec, causal_j, evidence_policy=DIRECT_FORECAST_POLICY, used_ids=contributing_ids,
+        )
         sig_all = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.ALL, evidence_policy=DIRECT_FORECAST_POLICY)
-        broader = aggregate(cp_spec, causal_j, variant=SignalVariant.NOECHO, evidence_policy=EXPLORER_EVIDENCE_POLICY)
+        broader = aggregate(
+            cp_spec, causal_j, evidence_policy=EXPLORER_EVIDENCE_POLICY,
+            used_ids=broader_contributing_ids,
+        )
         bs_mkt = brier(consensus, y)
         bs_tw = brier(sig_noecho.p_tw, y)
         venue_brier = {
@@ -459,6 +478,8 @@ def _build_claim(
             "p_tw_noecho": _clamp_prob(sig_noecho.p_tw),
             "p_tw_all": _clamp_prob(sig_all.p_tw),
             "broader_p_tw_noecho": _clamp_prob(broader.p_tw),
+            "contributing_ids": sorted(contributing_ids),
+            "broader_contributing_ids": sorted(broader_contributing_ids),
             "broader_n_tweets": broader.n_tweets_used,
             "broader_n_authors": broader.n_authors,
             "n_authors": sig_noecho.n_authors,
@@ -479,7 +500,10 @@ def _build_claim(
     if headline_cp is None:
         headline_cp = cp_series[-1]
 
-    # Exact S6 fields so live client-side Bret Victor scrubbing matches Python S6!
+    headline_spec = final_cp.model_copy(update={"t_utc": datetime.fromisoformat(headline_cp["t"])})
+    headline_cp["recency_sensitivity"] = _recency_sensitivity(headline_spec, judgments)
+
+    # Preserve raw gate inputs so the browser and Python can reproduce the same pool.
     tweets_view: list[dict[str, Any]] = []
     for j in sorted(judgments, key=lambda x: (x.tweet_created_at, x.tweet_id)):
         c = cand_by_id.get(j.tweet_id)
@@ -519,6 +543,7 @@ def _build_claim(
                 "echo_tier": j.echo_tier.value,
                 "is_echo": j.echo_tier != EchoTier.NONE,
                 "context_tier": j.context_tier,
+                "standalone_context": j.standalone_context,
                 "copy_cluster_id": j.copy_cluster_id,
             }
         )
@@ -602,6 +627,59 @@ def _run_controls(
     return [t_res.model_dump(mode="json"), n_res.model_dump(mode="json")]
 
 
+def _recency_sensitivity(checkpoint, judgments):
+    """Vary only decay. Report author-capped directional weight without reference to outcomes."""
+    causal = [j for j in judgments if j.tweet_created_at <= checkpoint.t_utc]
+    comparison = {}
+    for mode, policy in (("direct", DIRECT_FORECAST_POLICY), ("broad", EXPLORER_EVIDENCE_POLICY)):
+        comparison[mode] = {}
+        for days in (14, 30, 60):
+            signal = aggregate(checkpoint, causal, evidence_policy=policy, half_life_days=days)
+            mass = signal.mass_yes + signal.mass_no
+            comparison[mode][str(days)] = {
+                "directional_mass": mass,
+                "prior_share": 5 / (5 + mass),
+                "p_archive": signal.p_tw,
+            }
+    return comparison
+
+
+def _recency_summary(claims):
+    """Summarize fixed-policy headline effects over questions with contributing posts."""
+    summary = {}
+    for mode, id_key in (("direct", "contributing_ids"), ("broad", "broader_contributing_ids")):
+        ages, gaps, comparisons = [], [], []
+        for c in claims:
+            h = c["headline"]
+            ids = set(h.get(id_key, []))
+            if not ids or "recency_sensitivity" not in h:
+                continue
+            t = datetime.fromisoformat(h["t"])
+            timestamps = sorted(
+                datetime.fromisoformat(row["created_at"])
+                for row in c["tweets"] if row["tweet_id"] in ids
+            )
+            ages.extend((t - timestamp).total_seconds() / 86400 for timestamp in timestamps)
+            gaps.extend((b - a).total_seconds() / 86400 for a, b in pairwise(timestamps))
+            comparisons.append(h["recency_sensitivity"][mode])
+        summary[mode] = {
+            "covered_questions": len(comparisons),
+            "contributing_posts": len(ages),
+            "median_post_age_days": round(median(ages), 1) if ages else None,
+            "adjacent_post_intervals": len(gaps),
+            "median_days_between_posts": round(median(gaps), 1) if gaps else None,
+            "half_lives": {
+                days: {
+                    "total_directional_mass": sum(s[days]["directional_mass"] for s in comparisons),
+                    "median_prior_share": median(s[days]["prior_share"] for s in comparisons)
+                    if comparisons else None,
+                }
+                for days in ("14", "30", "60")
+            },
+        }
+    return summary
+
+
 def _mean_or_none(vals: list[float]) -> float | None:
     return round(fmean(vals), 4) if vals else None
 
@@ -625,6 +703,8 @@ def _summarize(
         "jev_release_utc": PINNED_JEV_RELEASE_UTC,
         "archive_cutoff_utc": ARCHIVE_SNAPSHOT_MAX_UTC,
         "bin_width_days": BIN_WIDTH.days,
+        "explorer_half_life_days": EXPLORER_HALF_LIFE_DAYS,
+        "recency_sensitivity": _recency_summary(claims),
         "corpus_stats": {
             "total_tweets": 25_625_509,
             "non_rt_tweets": 21_475_391,
@@ -1211,6 +1291,9 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
   /* Linked Evidence Stream */
   .appendix > div { min-width: 0; overflow-x: auto; }
+  .tw-checks { margin-top: .45rem; font-size: .78rem; color: var(--ink-2); }
+  .tw-checks summary { cursor: pointer; }
+  .tw-checks p { margin: .3rem 0; overflow-wrap: anywhere; }
   .tw-review { border-left: 2px solid var(--rule); padding-left: .6rem; color: var(--ink-2); font-size: .83rem; }
   .retrieval-info { color: var(--ink-2); font-size: .86rem; margin: .65rem 0; }
   .retrieval-info summary { cursor: pointer; }
@@ -1400,8 +1483,8 @@ __BREAKDOWN_CSS__
             <output id="val-k0" for="sl-k0"></output>
           </label>
           <label class="ctrl-group" title="How many days until an older tweet carries half its original weight">
-            <span class="ctrl-label">Tweet memory</span>
-            <input type="range" id="sl-hl" data-testid="slider-hl" min="1" max="45" step="1" />
+            <span class="ctrl-label">Post weight half-life</span>
+            <input type="range" id="sl-hl" data-testid="slider-hl" min="1" max="90" step="1" />
             <output id="val-hl" for="sl-hl"></output>
           </label>
           <label class="ctrl-group" title="Minimum relevance score assigned by the model for a post to contribute">
@@ -1410,7 +1493,13 @@ __BREAKDOWN_CSS__
             <output id="val-rel" for="sl-rel"></output>
           </label>
           <span class="ctrl-group">
-            <button class="preset-btn" id="t-tier" data-testid="toggle-tier"></button>
+            <label><span class="ctrl-label">Reply and quote context</span>
+              <select class="preset-btn" id="t-tier" data-testid="toggle-tier">
+                <option value="standalone">Self-contained replies (default)</option>
+                <option value="tier1">Full context only</option>
+                <option value="all">All missing context (sensitivity)</option>
+              </select>
+            </label>
             <button class="preset-btn" id="t-echo" data-testid="toggle-echo"></button>
           </span>
         </div>
@@ -1468,6 +1557,7 @@ __BREAKDOWN_CSS__
       <a href="https://github.com/MaskyS/idea-markets/blob/main/site/multivenue_audit.md">Cross-Venue Match Audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/RETRIEVAL_AUDIT.md">Retrieval audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/STANCE_AUDIT.md">Stance audit</a>
+      <a href="https://github.com/MaskyS/idea-markets/blob/main/FORECAST_QUALITY.md">Forecast quality audit</a>
       <a href="https://github.com/MaskyS/idea-markets/blob/main/SOCIAL_ORIGINS.md">X and market origins</a>
     </nav>
   </footer>
@@ -1496,12 +1586,12 @@ const SEVEN_DOMAINS = (S.domains && S.domains.length) ? S.domains : [
   { key: "geopolitics", label: "Geopolitics" },
 ];
 
-// Live Bret Victor explorable parameters (defaults match frozen STUDY_SPEC S6)
+// Interactive Explorer defaults. The original study used a 14-day half-life.
 const PARAMS = {
   k0: 5.0,
-  halfLifeDays: 14.0,
+  halfLifeDays: S.explorer_half_life_days ?? 30,
   echoMode: "noecho",   // noecho | all | echo
-  tierMode: "tier1",    // tier1 | all
+  tierMode: "standalone",  // standalone | tier1 | all
   minRel: 0.5,
   evidenceMode: "direct",
 };
@@ -1519,6 +1609,18 @@ const cleanTitle = (s) => String(s ?? "").replace(/\s*\((?:Bans|Starts|Hottest|Y
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pct = (x) => (x == null || Number.isNaN(x) ? "—" : (x * 100).toFixed(1) + "%");
+// Preserve small departures from the prior that an ordinary one-decimal label erases.
+function archivePct(value) {
+  const distance = Math.abs((value - .5) * 100);
+  if (distance === 0 || distance >= .05) return pct(value);
+  if (distance < .00005) return value > .5 ? ">50.0000%" : "<50.0000%";
+  return (value * 100).toFixed(Math.min(4, Math.ceil(-Math.log10(distance)))) + "%";
+}
+function priorPct(share) {
+  if (share >= .99999) return "over 99.999%";
+  if (share >= .999) return (share * 100).toFixed(3) + "%";
+  return pct(share);
+}
 const pct0 = (x) => (x == null || Number.isNaN(x) ? "—" : Math.round(x * 100) + "%");
 const fmt = (x, d=3) => (x == null || Number.isNaN(x) ? "—" : Number(x).toFixed(d));
 const signed = (x, d=3) => (x == null || Number.isNaN(x) ? "—" : (x > 0 ? "+" : "") + Number(x).toFixed(d));
@@ -1593,6 +1695,13 @@ function evidenceReason(tw, params) {
   return params.evidenceMode === "direct" ? tw.direct_exclusion : tw.evidence_exclusion;
 }
 
+function contextReason(tw, params) {
+  if (tw.context_tier === 1 || params.tierMode === "all") return null;
+  if (tw.missing_quote) return "quote unavailable";
+  if (!tw.standalone_context) return "unresolved context";
+  return params.tierMode === "tier1" ? "full context required" : null;
+}
+
 function aggregateJS(tweets, tMs, params) {
   const cutoff = tMs - 3600 * 1000;
   const seenCluster = new Set();
@@ -1603,7 +1712,7 @@ function aggregateJS(tweets, tMs, params) {
   for (const tw of tweets) {
     const twMs = Date.parse(tw.created_at);
     if (twMs > cutoff) continue;
-    if (params.tierMode === "tier1" && tw.context_tier !== 1) continue;
+    if (contextReason(tw, params)) continue;
     if (evidenceReason(tw, params) || tw.rel < params.minRel) continue;
     eligible++;
     if (tw.is_echo) echoes++;
@@ -1640,8 +1749,10 @@ function aggregateJS(tweets, tMs, params) {
   const q = (A + B) > 0 ? (params.k0 * pi + A) / (params.k0 + A + B) : pi;
   let neff = 0;
   if (caps.length) {
-    const s1 = caps.reduce((a, b) => a + b, 0);
-    const s2 = caps.reduce((a, b) => a + b * b, 0);
+    const largest = Math.max(...caps);
+    const normalized = caps.map(w => w / largest);
+    const s1 = normalized.reduce((a, b) => a + b, 0);
+    const s2 = normalized.reduce((a, b) => a + b * b, 0);
     neff = s2 > 0 ? (s1 * s1) / s2 : 0;
   }
   return {
@@ -1827,17 +1938,15 @@ function renderTangleBar() {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  const tierBtn = document.getElementById("t-tier");
-  tierBtn.textContent = PARAMS.tierMode === "tier1" ? "Require context" : "Allow missing context";
-  tierBtn.classList.toggle("active", PARAMS.tierMode !== "tier1");
+  document.getElementById("t-tier").value = PARAMS.tierMode;
 
   const echoBtn = document.getElementById("t-echo");
   echoBtn.textContent = PARAMS.echoMode === "noecho" ? "Exclude possible market echoes"
     : PARAMS.echoMode === "all" ? "Include possible market echoes" : "Possible market echoes only";
   echoBtn.classList.toggle("active", PARAMS.echoMode !== "noecho");
 
-  const isFrozen = PARAMS.k0 === 5.0 && PARAMS.halfLifeDays === 14 && PARAMS.tierMode === "tier1" && PARAMS.echoMode === "noecho" && PARAMS.minRel === 0.5;
-  const isMod = PARAMS.k0 === 1.0 && PARAMS.halfLifeDays === 30 && PARAMS.tierMode === "all";
+  const isFrozen = PARAMS.k0 === 5.0 && PARAMS.halfLifeDays === (S.explorer_half_life_days ?? 30) && PARAMS.tierMode === "standalone" && PARAMS.echoMode === "noecho" && PARAMS.minRel === 0.5;
+  const isMod = PARAMS.k0 === 1.0 && PARAMS.halfLifeDays === 30 && PARAMS.tierMode === "standalone";
   const isRaw = PARAMS.k0 === 0.2 && PARAMS.halfLifeDays === 45 && PARAMS.tierMode === "all";
   document.getElementById("pre-frozen").classList.toggle("active", isFrozen);
   document.getElementById("pre-moderate").classList.toggle("active", isMod);
@@ -1851,8 +1960,8 @@ document.querySelectorAll("[data-policy]").forEach(btn => {
   btn.addEventListener("click", () => { PARAMS.evidenceMode = btn.dataset.policy; updateAll(); });
 });
 document.getElementById("sl-rel").addEventListener("input", (e) => { PARAMS.minRel = parseFloat(e.target.value); updateAll(); });
-document.getElementById("t-tier").addEventListener("click", () => {
-  PARAMS.tierMode = PARAMS.tierMode === "tier1" ? "all" : "tier1";
+document.getElementById("t-tier").addEventListener("change", e => {
+  PARAMS.tierMode = e.target.value;
   updateAll();
 });
 document.getElementById("t-echo").addEventListener("click", () => {
@@ -1861,11 +1970,11 @@ document.getElementById("t-echo").addEventListener("click", () => {
   updateAll();
 });
 document.getElementById("pre-frozen").addEventListener("click", () => {
-  PARAMS.k0 = 5.0; PARAMS.halfLifeDays = 14; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "tier1"; PARAMS.minRel = 0.5;
+  PARAMS.k0 = 5.0; PARAMS.halfLifeDays = S.explorer_half_life_days ?? 30; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "standalone"; PARAMS.minRel = 0.5;
   updateAll();
 });
 document.getElementById("pre-moderate").addEventListener("click", () => {
-  PARAMS.k0 = 1.0; PARAMS.halfLifeDays = 30; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "all"; PARAMS.minRel = 0.5;
+  PARAMS.k0 = 1.0; PARAMS.halfLifeDays = 30; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "standalone"; PARAMS.minRel = 0.5;
   updateAll();
 });
 document.getElementById("pre-raw").addEventListener("click", () => {
@@ -1939,7 +2048,7 @@ function renderClaimList() {
           <span class="venue-chain">${venueChainHTML(c.venues, true)}</span>
           <span><span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span>${c.is_clean_post_cutoff ? ' · <span class="clean-flag">clean ≥Oct 14</span>' : ''}</span>
         </div>
-        <div class="claim-odds">Market ${pct(e.pMkt)} · ${e.nUsed ? "Archive " + pct(e.pTw) : "Prior 50%"}</div>
+        <div class="claim-odds">Market ${pct(e.pMkt)} · ${e.nUsed ? "Archive " + esc(archivePct(e.pTw)) : "Prior 50%"}</div>
         ${slopeStripSVG(c, e)}
       </button>
     `;
@@ -1984,13 +2093,17 @@ function buildDynamicCurve(claim) {
 function tweetExclusionReason(tw, cursorMs) {
   const twMs = Date.parse(tw.created_at);
   if (twMs > cursorMs - 3600 * 1000) return "after t − 1h";
-  if (PARAMS.tierMode === "tier1" && tw.context_tier !== 1) return "tier 2 reply";
+  const context = contextReason(tw, PARAMS);
+  if (context) return context;
   if (evidenceReason(tw, PARAMS)) return evidenceReason(tw, PARAMS);
   if (tw.rel < PARAMS.minRel) return "below rel floor";
   if (PARAMS.echoMode === "noecho" && tw.is_echo) return "market echo";
   if (PARAMS.echoMode === "echo" && !tw.is_echo) return "non-echo";
   const actW = tw.act_weight != null ? tw.act_weight : 0;
   if (actW <= 0) return tw.act.replace(/_/g, " ");
+  const ageDays = (cursorMs - twMs) / 86400000;
+  const weight = tw.rel * actW * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays);
+  if (weight === 0) return "negligible weight";
   return null;
 }
 
@@ -2121,7 +2234,7 @@ function renderInspector() {
   const twEndP = grid[grid.length - 1].pTw;
   endLabelInputs.push({
     key: "twitter",
-    label: grid.at(-1).nAuthors ? `Archive ${pct(twEndP)}` : "Prior only · 50%",
+    label: grid.at(-1).nAuthors ? `Archive ${archivePct(twEndP)}` : "Prior only · 50%",
     color: grid.at(-1).nAuthors ? PLAT.twitter.color : "#635E55",
     yRaw: yProb(twEndP),
     xEnd: W - PR,
@@ -2214,7 +2327,7 @@ function renderInspector() {
       <td><span class="grade-tag">${sigAt.nUsed ? "Tweets" : "Prior only"}</span></td>
       <td class="num">${c.resolution_ts.slice(0, 10)} <span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span></td>
       <td class="num">${sigAt.nUsed} tweets</td>
-      <td class="num" style="color:var(--twitter);font-weight:600">${pct(sigAt.p)}</td>
+      <td class="num" style="color:var(--twitter);font-weight:600">${esc(archivePct(sigAt.p))}</td>
       <td class="num">${fmt(bTwAt, 3)}</td>
       <td class="num">—</td>
     </tr>
@@ -2229,7 +2342,7 @@ function renderInspector() {
     active: activePosts,
     topic: available.filter(aboveModelFloor),
     model: available.filter(passesModel),
-    missing: available.filter(tw => tw.context_tier === 2 && passesModel(tw)
+    missing: available.filter(tw => contextReason(tw, PARAMS) && passesModel(tw)
       && (PARAMS.echoMode === "all" || (PARAMS.echoMode === "echo") === Boolean(tw.is_echo))),
     yes: activePosts.filter(tw => tw.direction > 0),
     no: activePosts.filter(tw => tw.direction < 0),
@@ -2268,9 +2381,9 @@ function renderInspector() {
   const ageText = ages.length ? (ages.length === 1 ? (ages[0] < 1 ? "less than a day old" : Math.round(ages[0]) + " days old")
     : Math.round(Math.min(...ages)) + "–" + Math.round(Math.max(...ages)) + " days old") : "";
   const mass = x => x === 0 ? "0" : x < 0.01 ? x.toPrecision(2) : x.toFixed(2);
-  const priorPercent = sigAt.nUsed && sigAt.priorShare > .999 ? "over 99.9%" : pct(sigAt.priorShare);
+  const priorPercent = priorPct(sigAt.priorShare);
   const verdictHtml = sigAt.nUsed
-    ? `${marketReading} The archive estimate is <strong>${pct(sigAt.p)}</strong> from ${sigAt.nUsed} ${sigAt.nUsed === 1 ? "post" : "posts"} (${ageText}). After ${PARAMS.halfLifeDays}-day decay and author caps, YES carries ${mass(sigAt.yesMass)} units of weight and NO ${mass(sigAt.noMass)}, against a prior weight of ${PARAMS.k0}. The prior supplies ${priorPercent} of the estimate.`
+    ? `${marketReading} The archive estimate is <strong>${esc(archivePct(sigAt.p))}</strong> from ${sigAt.nUsed} ${sigAt.nUsed === 1 ? "post" : "posts"} (${ageText}). After ${PARAMS.halfLifeDays}-day decay and author caps, YES carries ${mass(sigAt.yesMass)} units of weight and NO ${mass(sigAt.noMass)}, against a prior weight of ${PARAMS.k0}. The prior supplies ${priorPercent} of the estimate.`
     : `${marketReading} <strong>Prior only · 50%.</strong> Zero posts contributed at this time under these settings. The dotted gray line marks periods without an archive forecast.`;
 
   const actLabel = (a) => ({
@@ -2283,10 +2396,19 @@ function renderInspector() {
   }[a] || a.replace(/_/g, " "));
   const exclLabel = (r) => ({
     "after t − 1h": "posted after the selected evidence cutoff",
-    "tier 2 reply": "reply without parent context",
+    "unresolved context": "missing context needed to interpret this post",
+    "quote unavailable": "quoted post unavailable",
+    "full context required": "excluded by the full-context-only setting",
     "below rel floor": "below model relevance floor",
     "market echo": "flagged as a possible market echo",
     "non-echo": "outside the possible-echo subset",
+    "contract basis different_outcome": "predicts a different measure, event, or deadline",
+    "contract basis scenario": "describes a conditional or hypothetical scenario",
+    "contract basis attribution": "attributes the forecast to another source",
+    "contract basis unidentified": "the text does not identify the contract or side",
+    "contract basis nonforecast": "the confirmation did not find a forecast",
+    "duplicate evidence": "an earlier post in the same copy cluster already contributed",
+    "negligible weight": "recency reduced this post’s weight to zero",
   }[r] || r);
 
   const availableCount = available.length;
@@ -2297,7 +2419,7 @@ function renderInspector() {
     ["available", "All scored by cutoff"], ["active", "Contributing"],
     ["topic", "Meet model relevance floor"], ["yes", "Contributing YES"], ["no", "Contributing NO"],
   ];
-  if (rowsByFilter.missing.length || effFilter === "missing") filterTabs.push(["missing", "Pass model checks, missing context"]);
+  if (rowsByFilter.missing.length || effFilter === "missing") filterTabs.push(["missing", "Excluded for context"]);
   if (rowsByFilter.echo.length || effFilter === "echo") filterTabs.push(["echo", "Possible market echoes"]);
   if (c.tweets.length > availableCount || effFilter === "snapshot") filterTabs.push(["snapshot", "Full search window"]);
   const filterButtons = filterTabs.map(([key,label]) =>
@@ -2310,20 +2432,64 @@ function renderInspector() {
     const left = tw.direction >= 0 ? 50 : 50 - wPct;
     const col = tw.direction >= 0 ? "var(--yes)" : "var(--no)";
     const tagParts = [
-      esc(actLabel(tw.act)),
+      "First pass · " + esc(actLabel(tw.act)),
       esc(tw.channel) + " retrieval",
-      tw.context_tier === 1 ? "Context available" : "Missing context",
+      tw.context_tier === 1 ? "Context available" : tw.standalone_context ? "Self-contained reply" : "Missing context",
       `Model relevance: ${Math.round(tw.rel * 100)}%`,
     ];
     if (tw.context_withheld) tagParts.push("Scored context unavailable in the current public release");
     if (tw.has_media) tagParts.push("Text-only scoring of a media post");
     if (tw.missing_quote) tagParts.push("Quote unavailable");
     if (tw.missing_parent) tagParts.push("Parent unavailable");
-    if (tw.confirmation) tagParts.push("Second pass: " + esc(tw.confirmation.position) + " · " + esc(tw.confirmation.voice));
+    const contextCheck = tw.confirmation?.context;
+    if (tw.context_tier === 2 && contextCheck) {
+      const probability = tw.confirmation.context_probs?.[contextCheck];
+      const decision = contextCheck === "self_contained" ? "Self-contained" : "Needs context";
+      tagParts.push(esc(decision + " in whole-post check" + (probability == null ? "" : " · " + pct0(probability))));
+    }
+    const conf = tw.confirmation;
+    const basisLabels = {direct:"direct contract forecast", different_outcome:"different measure, event or date",
+      scenario:"conditional scenario", attribution:"attributed to another source",
+      unidentified:"unclear subject or side", nonforecast:"no forecast"};
+    const oddsLabels = {external:"external odds or estimate", non_odds:"non-odds quantity", unclear:"no clear odds source"};
+    let checks = '<p>No independent confirmation was recorded for this post.</p>';
+    if (conf) {
+      const choice = (key, labels, source = conf) => {
+        const value = source[key];
+        if (!value) return "";
+        const probability = source[key + "_probs"]?.[value];
+        return esc((labels[value] || value) + (probability == null ? "" : " (" + pct0(probability) + ")"));
+      };
+      const bits = [["Contract side", choice("position", {yes:"YES",no:"NO",insufficient:"insufficient"})],
+        ["Author’s voice", choice("voice", {forecast:"own forecast",other:"other speech"})],
+        ["Forecast basis", choice("basis", basisLabels)],
+        ["Standalone text", choice("context", {self_contained:"self-contained",dependent:"needs context"})],
+        ["Odds check", choice("odds_source", oddsLabels)]].filter(([,v]) => v);
+      checks = "<p>" + bits.map(([k,v]) => k + " · " + v).join("<br>") + "</p>";
+      if (conf.sentence_witness) {
+        const witness = conf.sentence_witness;
+        const side = choice("position", {yes:"YES", no:"NO", insufficient:"insufficient"}, witness);
+        const context = choice("context", {self_contained:"self-contained", dependent:"needs context"}, witness);
+        checks += "<p>Isolated sentence check · contract side " + side + ", text " + context + ".</p>";
+        if (tw.standalone_context) tagParts.push("Self-contained reply confirmed from one sentence");
+      }
+      if (conf.context_limitation) checks += "<p>Missing context · " + esc(conf.context_limitation) + "</p>";
+      if (conf.textual_limitation) checks += "<p>Text restriction · " + esc(conf.textual_limitation) + "</p>";
+      if (conf.corroborating) checks += "<p>Additional ownership and side check · " +
+        esc(conf.corroborating.position + " / " + conf.corroborating.voice) + "</p>";
+      tagParts.push("Confirmation · " + esc(basisLabels[conf.basis] || conf.position));
+    }
+    const requestKeys = [["First-pass request", tw.request_sha256], ["Confirmation request", conf?.request_sha256],
+      ["Additional check request",conf?.corroborating?.request_sha256],
+      ["Isolated sentence request",conf?.sentence_witness?.request_sha256]].filter(([, key]) => key);
+    const decisionDetails = '<details class="tw-checks"><summary>Model checks and request IDs</summary>' +
+      "<p>First pass · " + esc(actLabel(tw.act)) + ", relevance " + pct0(tw.rel) +
+      ", stance " + signed(tw.direction, 2) + "</p>" + checks +
+      requestKeys.map(([name,key]) => "<p>" + name + " · <code>" + esc(key) + "</code></p>").join("") + "</details>";
     if (tw.is_echo) tagParts.push(`<span class="echo-tag">Possible market echo · ${esc(tw.echo_tier)}</span>`);
     if (excl) tagParts.push(`<span class="excl-tag">Excluded: ${esc(exclLabel(excl))}</span>`);
     else tagParts.unshift('<strong class="included-tag">Contributes to estimate</strong>');
-    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><time datetime="${postedUTC}"><strong>${postedUTC.slice(0, 10)}</strong>${postedUTC.slice(11, 16)} UTC</time></div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${tw.headline_review ? `<p class="tw-review"><strong>Independent AI review · ${esc(tw.headline_review.label)}</strong><br>${esc(tw.headline_review.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div></div><div class="tw-gauge"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction >= 0 ? 'YES' : 'NO'}</span></div></div>`;
+    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><time datetime="${postedUTC}"><strong>${postedUTC.slice(0, 10)}</strong>${postedUTC.slice(11, 16)} UTC</time></div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${tw.headline_review ? `<p class="tw-review"><strong>Independent AI review · ${esc(tw.headline_review.label)}</strong><br>${esc(tw.headline_review.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div>${decisionDetails}</div><div class="tw-gauge" title="First-pass directional score"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction === 0 ? 'neutral' : tw.direction > 0 ? 'YES' : 'NO'}</span></div></div>`;
   }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">${availableCount ? "No posts match this filter. All scored by cutoff shows the available posts and their scoring decisions." : "No scored posts were published by the selected evidence cutoff."}</p>`;
 
   el.innerHTML = `
@@ -2413,7 +2579,7 @@ function renderInspector() {
     <p class="retrieval-info">The evidence cutoff is ${cutoffUTC}, one hour before the selected time. ${effFilter === "snapshot" ? "The full search window includes posts after that cutoff. " : ""}Contributing posts come first. Other posts are ordered by search terms in their own text (including time expressions for launch questions), then by available context and model relevance.</p>
     ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap. ${c.retrieval.query.priority_pattern ? "An additional lexical search looks for " + (c.domain === "science_health" ? "climate measurements and data sources" : c.domain === "us_politics" || c.domain === "geopolitics" ? "positions about the electoral outcome" : "asset price targets") + ". When both sets have matches, its results take one of every four positions in the lexical ranking." : ""}</p><p>“Direct forecasts” is a model classification. The first pass screens for a forecast. A second request must agree on the contract side and assign at least 70% each to that side and to the author owning the prediction. The broader view includes first-pass forecasts and primary evidence. The minimum model relevance score is 50%. </p><p>${c.retrieval.query.named_model_mentions ? "The lexical search included the model name alone and ranked launch terms first. The lexical match count includes all matching names. Model name aliases" : c.retrieval.query.subject_mentions ? "The search includes subject mentions with event terms ranked first. Subject aliases" : "Required lexical groups"}: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
     ${reviewed.length ? `<p>Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
-    ${effFilter === "missing" ? `<p>These posts passed the selected model checks but are missing a parent or quoted post. Use “Allow missing context” under scoring assumptions to see their effect on the estimate.</p>` : ""}
+    ${effFilter === "missing" ? `<p>These posts pass the selected model checks. The default excludes missing quotes and replies that need an unavailable parent. Compare complete context and all missing context in the scoring assumptions.</p>` : ""}
     <div class="tweet-stream" id="tweet-stream" data-claim="${esc(c.id)}" data-filter="${effFilter}">${streamHtml}</div>
   `;
 
@@ -2526,11 +2692,16 @@ function renderAppendix() {
   }).join("");
 
   const cs = S.corpus_stats;
+  const sensitivity = S.recency_sensitivity?.direct;
+  const recencyFinding = sensitivity?.contributing_posts
+    ? ` Under the default direct-forecast policy, the median contributing post at the headline was ${sensitivity.median_post_age_days} days old.${sensitivity.adjacent_post_intervals ? " The median interval between consecutive forecasts on the same question was " + sensitivity.median_days_between_posts + " days." : ""} Across the ${sensitivity.covered_questions} questions with posts, the median share supplied by the prior was ${pct(sensitivity.half_lives["14"].median_prior_share)} at 14 days, ${pct(sensitivity.half_lives["30"].median_prior_share)} at 30 days, and ${pct(sensitivity.half_lives["60"].median_prior_share)} at 60 days.`
+    : "";
   document.getElementById("caveats-list").innerHTML = `
     <li><strong>Not “all of Twitter”:</strong> Community Archive holds <strong>${cs.accounts.toLocaleString()}</strong> opted-in accounts (${cs.total_tweets.toLocaleString()} tweets through 2026-11-22), concentrated in TPOT, AI, tech, and rationalist networks.</li>
     <li><strong>Pre-event cross-venue matching:</strong> Counterpart markets across Polymarket, Kalshi, and Manifold are verified using the selected venue records and a pinned <code>${esc(S.jev_model)}</code> matching check. Inverted legs are flipped to canonical YES (<code>1 − p</code>); shifted-window benchmarks render dotted and are excluded from exact-match consensus.</li>
     <li><strong>Search and sampling.</strong> Each named checkpoint closes a search window. The final 14 days receive double the allocation of an older window. Ranked lexical and semantic hits share a budget of up to 192 posts per claim in this run. Open the retrieval details under a claim to see its counts.</li>
-    <li><strong>Missing reply context (toggle Tier 1 vs Tier 1+2 above):</strong> ${cs.reply_share_pct}% of non-RT tweets start with <code>@</code>, and only ${cs.reply_parent_present_pct}% keep an in-corpus parent pointer.</li>
+    <li><strong>Reply context.</strong> The default admits a reply with an unavailable parent only when a second model check finds that the post itself identifies the subject and stance. This default excludes missing quotes. The scoring assumptions also offer full context only and an experimental view that admits all missing context. In the archive, ${cs.reply_share_pct}% of non-RT tweets start with <code>@</code>, and only ${cs.reply_parent_present_pct}% keep an in-corpus parent pointer.</li>
+    <li><strong>Recency.</strong> The original study used a 14-day half-life. This Explorer uses 30 days, the longest interval in the original sensitivity grid. A two-month-old forecast retains 25% of its weight, compared with about 5% at 14 days and 50% at 60 days. Adjust the half-life above to test how quickly forecasts fade.${recencyFinding}</li>
     <li><strong>Model release and historical weights.</strong> Pinned <code>${esc(S.jev_model)}</code> shipped <code>2026-10-14</code> (${cs.clean_window_tweets.toLocaleString()} local tweets after that date). Snapshot likes, retweets, and 2026 follower counts are banned; every author gets at most one vote, and ${cs.market_aware_accounts_2026_pct}% of active 2026 accounts named a prediction market.</li>
   `;
 }

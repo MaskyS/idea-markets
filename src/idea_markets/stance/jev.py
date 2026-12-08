@@ -23,7 +23,11 @@ from idea_markets.contracts import (
     sha256_canonical,
 )
 from idea_markets.retrieval.hybrid import propagate_lineage
-from idea_markets.signal.aggregator import direct_candidate_exclusion
+from idea_markets.signal.aggregator import (
+    direct_candidate_exclusion,
+    direct_exclusion,
+    explorer_exclusion,
+)
 from idea_markets.stance import confirmation
 from idea_markets.stance.calendar import forward_dates
 from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
@@ -305,9 +309,11 @@ class JevScorer:
                     raise
             self.sleep(delay)
 
-    def _response(self, state, *, confirm=False):
+    def _response(self, state, *, confirm=False, legacy=False):
         questions = confirmation.QUESTIONS if confirm else QUESTIONS
         version = confirmation.VERSION if confirm else VERSION
+        if legacy:
+            questions, version = confirmation.LEGACY_QUESTIONS, confirmation.LEGACY_VERSION
         key = sha256_canonical([PINNED_JEV_MODEL, version, questions, state])
         directory = self.cache / "confirmation" if confirm else self.cache
         directory.mkdir(exist_ok=True)
@@ -317,6 +323,8 @@ class JevScorer:
         else:
             if self.offline:
                 data = confirmation.stub_response(state) if confirm else stub_response(state)
+                if legacy:
+                    data["answers"] = {k: data["answers"][k] for k in questions}
             else:
                 data = self._request(state, questions)
             validate(data, questions)
@@ -327,18 +335,33 @@ class JevScorer:
         validate(data, questions)
         return key, data
 
-    def _confirmation(self, state):
-        key, data = self._response(state, confirm=True)
-        position, voice = (data["answers"][k] for k in ("position", "voice"))
-        return ForecastConfirmation(
-            version=confirmation.VERSION,
+    def _confirmation(self, state, *, legacy=False):
+        key, data = self._response(state, confirm=True, legacy=legacy)
+        decisions = {}
+        for name, answer in data["answers"].items():
+            decisions[name] = answer["choice"]
+            decisions[name + "_probs"] = answer["probabilities"]
+        result = ForecastConfirmation(
+            version=confirmation.LEGACY_VERSION if legacy else confirmation.VERSION,
             request_sha256=key,
-            position=position["choice"],
-            position_probs=position["probabilities"],
-            voice=voice["choice"],
-            voice_probs=voice["probabilities"],
+            textual_limitation=state.get("textual_limitation"),
+            **decisions,
             **{k: data["usage"][k] for k in ("input_tokens", "output_tokens")},
         )
+
+        # When both independent readings agree about ownership and side, let an already
+        # registered v1 witness support a borderline v2 probability. A disagreeing or
+        # abstaining v2 decision cannot be rescued by the older model prompt.
+        if (
+            not legacy
+            and not result.textual_limitation
+            and result.basis == "direct"
+            and result.position != "insufficient"
+            and result.voice == "forecast"
+            and min(result.position_probs[result.position], result.voice_probs["forecast"]) < 0.70
+        ):
+            result.corroborating = self._confirmation(confirmation.legacy_state(state), legacy=True)
+        return result
 
     def score(self, claim, checkpoint, rows, *, variant="original", entities=()):
         """Batch independent states concurrently without exposing other tweets to each question."""
@@ -368,6 +391,13 @@ class JevScorer:
             )
             direction, acquiescence = direction_scores(pos, neg)
             echo = row.echo_tier
+            if (
+                self.confirm_forecasts
+                and variant == "original"
+                and echo == EchoTier.NONE
+                and confirmation.explicit_market_position(row.full_text)
+            ):
+                echo = EchoTier.X1_EXPLICIT
             if echo == EchoTier.NONE and a["attr"]["noul"] >= 0.5:
                 echo = EchoTier.X2_ATTRIBUTED_ODDS
             judgments.append(
@@ -399,11 +429,18 @@ class JevScorer:
                     **{k: data["usage"][k] for k in ("input_tokens", "output_tokens")},
                 )
             )
-        tiers = propagate_lineage(rows, {j.tweet_id: j.echo_tier for j in judgments})
-        for j in judgments:
-            j.echo_tier = tiers[j.tweet_id]
         if self.confirm_forecasts and variant == "original":
-            eligible = [j for j in judgments if direct_candidate_exclusion(j) is None]
+            by_id = {r.tweet_id: r for r in rows}
+            eligible = [
+                j
+                for j in judgments
+                if direct_candidate_exclusion(j) is None
+                or j.echo_tier == EchoTier.X2_ATTRIBUTED_ODDS
+                or (
+                    j.context_tier == 2
+                    and explorer_exclusion(j.rel, j.act, j.already_done, j.direction) is None
+                )
+            ]
             native = claim.native_question or claim.canonical_question
             confirm_states = [confirmation.state_for(native, states[j.tweet_id]) for j in eligible]
             unique = {sha256_canonical(s): s for s in confirm_states}
@@ -412,5 +449,61 @@ class JevScorer:
                     zip(unique, pool.map(self._confirmation, unique.values()), strict=True)
                 )
             for j, s in zip(eligible, confirm_states, strict=True):
-                j.confirmation = confirmations[sha256_canonical(s)]
+                c = j.confirmation = confirmations[sha256_canonical(s)].model_copy(deep=True)
+                row = by_id[j.tweet_id]
+                missing_parent_only = (
+                    j.context_tier == 2
+                    and row.is_reply
+                    and not row.parent_text
+                    and not (row.quoted_tweet_id and not row.quoted_text)
+                )
+                if missing_parent_only and confirmation.standalone_horizon_missing(
+                    native, s["tweet"]
+                ):
+                    c.context_limitation = "dated price target lacks a standalone horizon"
+                    missing_parent_only = False
+                j.standalone_context = bool(
+                    missing_parent_only
+                    and c.context == "self_contained"
+                    and c.context_probs["self_contained"] >= 0.70
+                )
+                if missing_parent_only and not j.standalone_context and direct_exclusion(j) is None:
+                    sentence = confirmation.standalone_sentence(native, s["tweet"])
+                    if sentence:
+                        # The independent witness sees a single named assertion, stripped of
+                        # other subjects, linked context and calendar notes from other clauses.
+                        sentence_state = confirmation.state_for(
+                            native,
+                            {
+                                "tweet": sentence,
+                                "reply_context": "",
+                                "quote_context": "",
+                                "native_yes_condition": s["native_yes"],
+                                "post_date_utc": s["post_date"],
+                            },
+                        )
+                        witness = self._confirmation(sentence_state)
+                        c.sentence_witness = witness
+                        j.standalone_context = bool(
+                            witness.context == "self_contained"
+                            and witness.context_probs["self_contained"] >= 0.70
+                            and witness.basis == "direct"
+                            and not witness.textual_limitation
+                            and witness.voice == "forecast"
+                            and witness.voice_probs["forecast"] >= 0.70
+                            and witness.position == c.position
+                            and witness.position_probs[witness.position] >= 0.70
+                        )
+                if (
+                    j.echo_tier == EchoTier.X2_ATTRIBUTED_ODDS
+                    and row.echo_tier == EchoTier.NONE
+                    and c.odds_source == "non_odds"
+                    and c.odds_source_probs["non_odds"] >= 0.70
+                ):
+                    j.echo_tier = EchoTier.NONE
+        # Rebuild causal inheritance after reviewing attribution. Explicit venue and media
+        # flags carried by retrieval remain intact even if a number was misinterpreted.
+        tiers = propagate_lineage(rows, {j.tweet_id: j.echo_tier for j in judgments})
+        for j in judgments:
+            j.echo_tier = tiers[j.tweet_id]
         return judgments

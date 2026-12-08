@@ -1,5 +1,7 @@
 # Checking a post against the market's YES side
 
+The [forecast-quality audit](FORECAST_QUALITY.md) replays the subsequent classifier on all 35 claims. The experiments below used its predecessor.
+
 On December 8, 2026, the pinned TypeSafe model agreed with the Codex reviewer's YES, NO or exclude decision on eight of nine deliberately chosen public posts. It correctly read a September GPT-5 forecast as NO for a July deadline. It also inferred a NO forecast from an unfinished sentence saying GPT-5 had not yet been released. The cases exercise known failure modes and cannot measure population precision or recall. [Recorded model answers](fixtures/archive/stance_audit.json) · [Reproduction script](scripts/audit_stance.py)
 
 ## What Jev saw

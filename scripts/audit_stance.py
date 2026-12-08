@@ -131,7 +131,7 @@ def main():
         recorded = json.loads((ROOT / "fixtures/archive/stance_audit.json").read_bytes())
         if args.confirmations:
             for case in recorded["confirmation_cases"]:
-                answers = validate(case["response"], confirmation.QUESTIONS)
+                answers = validate(case["response"], confirmation.LEGACY_QUESTIONS)
                 position = answers["position"]["choice"]
                 p_side = answers["position"]["probabilities"][position]
                 p_forecast = answers["voice"]["probabilities"]["forecast"]

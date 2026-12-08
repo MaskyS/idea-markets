@@ -12,7 +12,7 @@ def freeze(data):
         for tweet in claim["tweets"]:
             if (
                 not tweet.get("request_sha256")
-                and claim.get("evidence_policy") == "explorer-direct-forecasts-v1"
+                and claim.get("evidence_policy", "").startswith("explorer-direct-forecasts-")
             ):
                 raise ValueError("Missing stance request hash for scored post")
             for source, dest in (

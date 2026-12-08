@@ -250,7 +250,9 @@ class CheckpointSpec(StrictModel):
     checkpoint_id: str
     claim_id: str
     cluster_id: str
-    clock_kind: str  # fixed_7d | fixed_30d | fixed_90d | fixed_1d | life_25 | life_50 | life_75 | life_90
+    clock_kind: (
+        str  # fixed_7d | fixed_30d | fixed_90d | fixed_1d | life_25 | life_50 | life_75 | life_90
+    )
     t_utc: datetime
     embargo_seconds: int = 3600
     remaining_life_frac: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -303,6 +305,21 @@ class ForecastConfirmation(StrictModel):
     position_probs: dict[str, float]
     voice: Literal["forecast", "other"]
     voice_probs: dict[str, float]
+    basis: (
+        Literal[
+            "direct", "different_outcome", "scenario", "attribution", "unidentified", "nonforecast"
+        ]
+        | None
+    ) = None
+    basis_probs: dict[str, float] = Field(default_factory=dict)
+    context: Literal["self_contained", "dependent"] | None = None
+    context_probs: dict[str, float] = Field(default_factory=dict)
+    odds_source: Literal["external", "non_odds", "unclear"] | None = None
+    odds_source_probs: dict[str, float] = Field(default_factory=dict)
+    textual_limitation: str | None = None
+    corroborating: ForecastConfirmation | None = None
+    sentence_witness: ForecastConfirmation | None = None
+    context_limitation: str | None = None
     input_tokens: int = Field(ge=0)
     output_tokens: int = Field(ge=0)
 
@@ -311,9 +328,26 @@ class ForecastConfirmation(StrictModel):
         for choice, probs, labels in (
             (self.position, self.position_probs, {"yes", "no", "insufficient"}),
             (self.voice, self.voice_probs, {"forecast", "other"}),
+            (
+                self.basis,
+                self.basis_probs,
+                {
+                    "direct",
+                    "different_outcome",
+                    "scenario",
+                    "attribution",
+                    "unidentified",
+                    "nonforecast",
+                },
+            ),
+            (self.context, self.context_probs, {"self_contained", "dependent"}),
+            (self.odds_source, self.odds_source_probs, {"external", "non_odds", "unclear"}),
         ):
+            if choice is None and not probs and self.version == "jev-direct-forecast-v1":
+                continue
             if (
-                set(probs) != labels
+                choice not in probs
+                or set(probs) != labels
                 or any(not 0 <= value <= 1 for value in probs.values())
                 or not isclose(sum(probs.values()), 1, abs_tol=1e-5)
                 or probs[choice] < max(probs.values()) - 1e-5
@@ -351,6 +385,7 @@ class JevJudgment(StrictModel):
     output_tokens: int = 0
     cost_usd: float = 0.0
     confirmation: ForecastConfirmation | None = None
+    standalone_context: bool = False
 
     @field_validator("tweet_created_at")
     @classmethod

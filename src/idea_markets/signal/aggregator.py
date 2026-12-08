@@ -19,8 +19,10 @@ from idea_markets.contracts import (
 )
 from idea_markets.stance.confirmation import VERSION as CONFIRMATION_VERSION
 
-EXPLORER_EVIDENCE_POLICY = "explorer-evidence-v2"
-DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v1"
+EXPLORER_EVIDENCE_POLICY = "explorer-evidence-v3"
+EXPLORER_HALF_LIFE_DAYS = 30.0
+FROZEN_HALF_LIFE_DAYS = 14.0
+DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v2"
 FROZEN_EVIDENCE_POLICY = "study-spec-section-4"
 EVIDENCE_ACTS = ("own_forecast", "primary_evidence")
 
@@ -54,10 +56,24 @@ def direct_exclusion(j):
     c = j.confirmation
     if c is None or c.version != CONFIRMATION_VERSION:
         return "confirmation missing"
-    if c.voice != "forecast" or c.voice_probs.get("forecast", 0) < 0.70:
+    if c.textual_limitation:
+        return c.textual_limitation
+    corroborated = (
+        c.corroborating is not None
+        and c.corroborating.version == "jev-direct-forecast-v1"
+        and c.corroborating.position == c.position
+        and c.corroborating.voice == c.voice
+        and c.corroborating.position_probs.get(c.position, 0) >= 0.70
+        and c.corroborating.voice_probs.get("forecast", 0) >= 0.70
+    )
+    if c.voice != "forecast" or (c.voice_probs.get("forecast", 0) < 0.70 and not corroborated):
         return "author forecast unconfirmed"
-    if c.position == "insufficient" or c.position_probs.get(c.position, 0) < 0.70:
+    if c.position == "insufficient" or (
+        c.position_probs.get(c.position, 0) < 0.70 and not corroborated
+    ):
         return "contract position unclear"
+    if c.basis != "direct":
+        return "contract basis " + (c.basis or "unconfirmed")
     if c.position != ("yes" if j.direction > 0 else "no"):
         return "direction disagrees"
     return None
@@ -104,12 +120,14 @@ def aggregate(
     *,
     prior_pi=0.5,
     prior_k0=5.0,
-    half_life_days=14.0,
+    half_life_days=None,
     rho=0.0,
     variant=SignalVariant.NOECHO,
     z_vol=0.0,
     calibration=None,
     evidence_policy=FROZEN_EVIDENCE_POLICY,
+    allow_standalone_replies=True,
+    used_ids: set[str] | None = None,
 ):
     """z_vol is a caller-supplied, historically standardized attention covariate; zero is neutral."""
     variant = SignalVariant(variant)
@@ -119,6 +137,9 @@ def aggregate(
         DIRECT_FORECAST_POLICY,
     ):
         raise ValueError("unknown evidence policy")
+    explorer = evidence_policy != FROZEN_EVIDENCE_POLICY
+    if half_life_days is None:
+        half_life_days = EXPLORER_HALF_LIFE_DAYS if explorer else FROZEN_HALF_LIFE_DAYS
     if not (
         0 <= prior_pi <= 1
         and 0 <= rho <= 1
@@ -131,6 +152,7 @@ def aggregate(
     cutoff = checkpoint.t_utc - timedelta(seconds=checkpoint.embargo_seconds)
     by_author = defaultdict(list)
     seen, ids = set(), set()
+    admitted_ids = [] if used_ids is not None else None
     eligible = echoes = used = 0
     max_ts = None
     required = {SignalVariant.MASKED: "masked", SignalVariant.PLACEBO: "placebo"}.get(
@@ -146,7 +168,11 @@ def aggregate(
         if j.tweet_id in ids:
             raise ValueError("duplicate judgment")
         ids.add(j.tweet_id)
-        if j.context_tier != 1 and variant != SignalVariant.TIER1_AND_TIER2:
+        if (
+            j.context_tier != 1
+            and variant != SignalVariant.TIER1_AND_TIER2
+            and not (explorer and allow_standalone_replies and j.standalone_context)
+        ):
             continue
         if evidence_policy == EXPLORER_EVIDENCE_POLICY and explorer_exclusion(
             j.rel, j.act, j.already_done, j.direction
@@ -175,6 +201,8 @@ def aggregate(
         seen.add(cluster)
         by_author[j.account_id].append((weight, j.direction))
         used += 1
+        if admitted_ids is not None:
+            admitted_ids.append(j.tweet_id)
         max_ts = j.tweet_created_at
     weights, yes, no = [], [], []
     for values in by_author.values():
@@ -199,7 +227,7 @@ def aggregate(
         probability = q
     config = [prior_k0, half_life_days, rho, checkpoint.embargo_seconds, variant.value]
     if evidence_policy != FROZEN_EVIDENCE_POLICY:
-        config.append(evidence_policy)
+        config.extend([evidence_policy, allow_standalone_replies])
     if calibration is not None:
         config.extend(
             [
@@ -211,7 +239,7 @@ def aggregate(
                 calibration.volume_slope,
             ]
         )
-    return SignalPoint(
+    signal = SignalPoint(
         checkpoint_id=checkpoint.checkpoint_id,
         claim_id=checkpoint.claim_id,
         cluster_id=checkpoint.cluster_id,
@@ -233,3 +261,6 @@ def aggregate(
         max_tweet_ts=max_ts,
         config_hash=sha256_canonical(config),
     )
+    if used_ids is not None:
+        used_ids.update(admitted_ids)
+    return signal

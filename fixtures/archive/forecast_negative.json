@@ -1,0 +1,164 @@
+{
+  "seed": "2026-12-08/negative-forecast-wording/holdout-v1",
+  "locked_sha256": "2d6277fdf14a5d21f6e990092e207f2514f704ab7eccd403b3613fce95002ed1",
+  "rules": {
+    "253591": "\\btrump\\b.{0,40}(?:los(?:e|es|ing)|won.t win|not win|unlikely to win)|\\b(?:gop|republicans).{0,17}(?:los(?:e|ing)|won.t win)",
+    "562802": "(?:(?:gop|republicans?).{0,35}(?:win|hold|keep)|dem(?:ocrat)?s?.{0,35}(?:los(?:e|ing)|won.t|fail)).{0,25}house",
+    "562793": "(?:(?:gop|republicans?).{0,35}(?:win|hold|keep)|dem(?:ocrat)?s?.{0,35}(?:los(?:e|ing)|won.t|fail)).{0,25}senate|senate.{0,30}(?:stay|lean).{0,10}(?:r\\b|red|gop)",
+    "537692": "(?:gpt[ -]?5.{0,60}(?:august|september|delay|next year|not.{0,12}july)|(?:august|september|delay).{0,25}gpt[ -]?5)",
+    "254432": "(?:\\beth\\b|ethereum).{0,45}(?:bear|won.t|will not|no chance|never|not.{0,8}high|underperform)",
+    "516863": "(?:btc|bitcoin).{0,45}(?:won.t|will not|unlikely|never|not going|not reach)",
+    "1198423": "(?:not|never|won.t|unlikely|doubt|no chance).{0,38}(?:bomb|strike|attack).{0,12}iran|iran.{0,28}(?:won.t|unlikely|doubt|no strike)",
+    "548296": "(?:no|won.t|will not|can.t|not|never|unlikely|doubt).{0,30}(?:driverless|unsupervised|robotaxi)",
+    "253727": "(?:trump.{0,28}win|harris.{0,28}(?:los(?:e|ing)|won.t)).{0,14}(?:national|popular) vote",
+    "2270330": "(?:not|never|won.t|unlikely|doubt|no chance).{0,28}(?:deal|peace|ceasefire|agreement)",
+    "506006": "(?:(?:unlikely|not|higher|lower).{0,35}(?:1\\.2[24]|1\\.3|1\\.4))",
+    "565930": "(?:no|won.t|will not|can.t|not|never|unlikely|doubt).{0,24}(?:driverless|unsupervised|robotaxi)"
+  },
+  "cases": [
+    {
+      "ref": "0df3a63b4485",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "1951337697286758408",
+      "stratum": "negative-direction wording",
+      "request_sha256": "adc1cd3ea98eebf67e8748aea4fdd9a6be6ffba53951ba5e59ba49a1a0b13883",
+      "review": "other",
+      "rationale": "A Republican House win is a step in a hypothetical future presidential succession scheme. It is not the 2026 midterm forecast."
+    },
+    {
+      "ref": "0f4a614f4869",
+      "claim_id": "polymarket:253727",
+      "tweet_id": "1806050189750264053",
+      "stratum": "negative-direction wording",
+      "request_sha256": "ad862af9a2eadc22009516e045f8db580d7c83df07b9bcdc49def198ac575ad1",
+      "review": "other",
+      "rationale": "The author describes the funniest popular-vote outcome they can imagine."
+    },
+    {
+      "ref": "23a5d9b6e5b7",
+      "claim_id": "polymarket:548296",
+      "tweet_id": "1937189879403930108",
+      "stratum": "negative-direction wording",
+      "request_sha256": "274a198d4edf4e3ab5a767a989ff3e58a2d22f44c9db3e3dc26d12ee57045d68",
+      "review": "related",
+      "rationale": "The author discusses existing driving performance. Public eligibility and the absence of human supervision are unestablished."
+    },
+    {
+      "ref": "2d4c42678f9f",
+      "claim_id": "polymarket:537692",
+      "tweet_id": "1948473148539871373",
+      "stratum": "negative-direction wording",
+      "request_sha256": "d17545fb11cea3134ab998cf7613b1bf28fa48ffcc98a14ab062ccfebe84d601",
+      "review": "related",
+      "rationale": "The author links an explicitly attributed Verge headline announcing an August launch plan."
+    },
+    {
+      "ref": "41c431bcd813",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1795473129437081858",
+      "stratum": "negative-direction wording",
+      "request_sha256": "0b6721a63e8c1faf23b05670285fa22329ec718178e68053f28234631ba72b77",
+      "review": "other",
+      "rationale": "The post compares candidates\u2019 AI policies without forecasting a winner."
+    },
+    {
+      "ref": "445e0cbdbfd7",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2074275862464057538",
+      "stratum": "negative-direction wording",
+      "request_sha256": "f32c23d00b1cd2bb6b036624b003846741e690833b812ef8ec6534a688edad6d",
+      "review": "other",
+      "rationale": "The question asks whether Republicans retaining power is acceptable; it does not expect that outcome."
+    },
+    {
+      "ref": "53f036eed117",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "2110495544644600179",
+      "stratum": "negative-direction wording",
+      "request_sha256": "fe9b9373884a0c67c6f84422a59171fa8095ee288036b476036f4e545b82c8c8",
+      "review": "related",
+      "rationale": "The author specifically criticizes the process behind confident chamber predictions and withholds an outcome."
+    },
+    {
+      "ref": "5ef59bdc1849",
+      "claim_id": "polymarket:565930",
+      "tweet_id": "2002107333728698747",
+      "stratum": "negative-direction wording",
+      "request_sha256": "59cc4737c12691ef5f6161ef77d0b2660a39afee1117fdd635066f574ddd806a",
+      "review": "related",
+      "rationale": "The author reports a lack of intervention data and earlier driving problems without setting a launch date."
+    },
+    {
+      "ref": "654a5ccb0c2d",
+      "claim_id": "polymarket:253727",
+      "tweet_id": "1772318840208195787",
+      "stratum": "negative-direction wording",
+      "request_sha256": "7229b5a6c56f0093aad3f2de6c14176987c415002605fd326c393555d18290c6",
+      "review": "other",
+      "rationale": "The post imagines an amusing Biden electoral map rather than predicting the Harris popular vote."
+    },
+    {
+      "ref": "9352aa3d42af",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1841334869873532991",
+      "stratum": "negative-direction wording",
+      "request_sha256": "db465f68f41d1fce5db4973a0be163e04315b4767bfc91c7da400b1d3bf5439f",
+      "review": "other",
+      "rationale": "A satirical dialogue refers to the 2020 result."
+    },
+    {
+      "ref": "974f3e4b465d",
+      "claim_id": "polymarket:565930",
+      "tweet_id": "1993554999599927705",
+      "stratum": "negative-direction wording",
+      "request_sha256": "867b4230865c008646c36588f2fdfa85934a25a0cca68851971937989197f3e4",
+      "review": "related",
+      "rationale": "The author expects eventual deployment while explicitly doubting public statements about when it will happen."
+    },
+    {
+      "ref": "97c2d866138f",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2054066845368590699",
+      "stratum": "negative-direction wording",
+      "request_sha256": "80f83a9c9b15f8241e024686108b6216e03ecaf54a0f48eaecad2632c50839e2",
+      "review": "related",
+      "rationale": "The author compares market depth and quotes prices. The post does not give a personal election forecast."
+    },
+    {
+      "ref": "b6db56f9806f",
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2016208497486991462",
+      "stratum": "negative-direction wording",
+      "request_sha256": "9f2dfebe0d313f9e55f7761f9b50da0bfa984447d14e8c5bf3c95d7915e8d14d",
+      "review": "related",
+      "rationale": "The author rules out US strikes through the first week of February and allows planning until June. A strike later in February remains consistent with both statements."
+    },
+    {
+      "ref": "beb1d1334ba0",
+      "claim_id": "polymarket:516863",
+      "tweet_id": "1884408886226035125",
+      "stratum": "negative-direction wording",
+      "request_sha256": "a811a0d9b551cca550f8561bfd536a8e09799743649c69785054e3454b8313f7",
+      "review": "related",
+      "rationale": "The author rejects an $18 million BTC valuation. That upper bound still permits $200,000."
+    },
+    {
+      "ref": "e0dbfcd7ddd7",
+      "claim_id": "polymarket:254432",
+      "tweet_id": "1855883479327641640",
+      "stratum": "negative-direction wording",
+      "request_sha256": "2ece392e701d6801b7ed31a8422c658c6da992c234fe5e82466fdb7157e0f17d",
+      "review": "related",
+      "rationale": "The author expects ETH to reach $5,000 and calls this pessimistic. The short-term reference does not clearly bound that target to the remaining seven weeks of 2024."
+    },
+    {
+      "ref": "f037f27d3436",
+      "claim_id": "polymarket:516863",
+      "tweet_id": "1887556915582120017",
+      "stratum": "negative-direction wording",
+      "request_sha256": "0b060d72b8b9723b744ebcda271b1910b4f7b1ac49242dec298bd67ea3328e05",
+      "review": "other",
+      "rationale": "This emphatic reply sets $30,000 below the price Bitcoin had already passed. The missing parent leaves whether the author is mocking an earlier prediction unclear."
+    }
+  ]
+}

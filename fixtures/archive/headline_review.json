@@ -241,7 +241,7 @@
     "claim_id": "polymarket:254432",
     "tweet_id": "1762477774864797798",
     "label": "author forecast",
-    "rationale": "An $8,000 ETH target for 2024 exceeds the $4,868 strike. Both forecast checks accepted YES. The odds-attribution filter excludes it, although the 50–50 split in the post is a suggested ETH/DOGE allocation.",
+    "rationale": "The author forecasts $8,000 ETH in 2024, above the contract’s $4,868 strike. The 50–50 split describes an ETH/DOGE portfolio allocation.",
     "request_sha256": "eec28a74d6487e4879d2385adf6aaa87b3f1d77c58759681b2cf8ad626fd3963"
   },
   {
@@ -271,5 +271,103 @@
     "label": "related evidence",
     "rationale": "The author doubts that LK-99 is a superconductor and disputes an experiment. That bears on replication. The reply parent is absent.",
     "request_sha256": "61399338f158bc42d06d5fc7c6eeff8cb5e887fe68e242683ce4af560a15da95"
+  },
+  {
+    "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+    "tweet_id": "1780630752037896414",
+    "request_sha256": "2d48bcb061ea7e741719a43e3c12d2fa1797bc68ce009318d9918648da7d9c03",
+    "label": "related evidence",
+    "rationale": "The author reports holding a profitable YES position on LK-99 replication. The available text does not identify the market’s deadline or independently predict replication before 2025."
+  },
+  {
+    "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+    "tweet_id": "1859471019767169339",
+    "request_sha256": "c08b51d35afdbff26258f2ef939eef3fc344f9e25f2913d46ef1c8c229d09b49",
+    "label": "related evidence",
+    "rationale": "The author expects Bitcoin to reach $100,000, which points toward YES if it happens in 2024. The November post gives no deadline, and its reply parent is unavailable. The opening “Nah” does not negate the price target."
+  },
+  {
+    "claim_id": "polymarket:2100981",
+    "tweet_id": "2111958672242868640",
+    "request_sha256": "8cf622820807c3188afe39648039d978ac6a909b3d72dca70412a3013d6f67c8",
+    "label": "related evidence",
+    "rationale": "The author forecasts coalition bargaining from bloc totals. The post gives no seat total for Likud itself or prediction that it will win more seats than every other single party."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1804603353768624391",
+    "request_sha256": "a9a14e925d0cc42d7c6c20ece43e6b255b7621c496d233c12c18592dfeb02792",
+    "label": "author forecast",
+    "rationale": "In June 2024 the author expects Biden to win and Trump to lose. The later change in the Democratic nominee does not alter the author’s stated prediction about Trump."
+  },
+  {
+    "claim_id": "polymarket:253727",
+    "tweet_id": "1847057295462867234",
+    "request_sha256": "0388d701d5be0c8d1e78fb6c715057fc7757f7456e67d5408ae48c3f1073c1ae",
+    "label": "author forecast",
+    "rationale": "The author expects Trump to win the national popular vote and separately doubts he will carry Virginia. The reply names the candidate and vote measure without needing its missing parent."
+  },
+  {
+    "claim_id": "polymarket:253727",
+    "tweet_id": "1848935939789189307",
+    "request_sha256": "515a000f485eebedb8f125c24b7a3cd4a686af7c49ea3a42056ec6c03d761947",
+    "label": "author forecast",
+    "rationale": "The author expects weak Democratic turnout and suggests Trump could win the popular vote despite receiving fewer votes than before. This is a hedged personal call against Harris; its strength is unspecified."
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1943019146461220896",
+    "request_sha256": "1a4bd3b5d36051922adc2d4ed378a4adbb5c16692cbbd1722123bff172002eba",
+    "label": "author forecast",
+    "rationale": "The author expects GPT-5 in September, after the July 31 deadline. The reply names the model and month directly, so this prediction can be interpreted without its missing parent."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "1986126117326254315",
+    "request_sha256": "e427f5a18831542e77ded68c619dfd84ce629fd80f7ee92ee89d9ec8ba873952",
+    "label": "related evidence",
+    "rationale": "The author judges that repeating the previous night’s roughly seven-point Democratic advantage would leave the party short of a 2026 Senate majority. The post does not predict that the same electoral margin will hold in 2026."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2003221622145319352",
+    "request_sha256": "8ec0c68e6ab162cedba75a1ee88bc7e448e5d0d6b9b259b4a37c61f46d917982",
+    "label": "author forecast",
+    "rationale": "In a list of personal predictions at the end of 2025, the author expects Democrats to retake both chambers in the coming election."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2072442556458340835",
+    "request_sha256": "3fa41f6bff9241e218958985458ae202224620de15bd2f96e667f4029ad0e462",
+    "label": "author forecast",
+    "rationale": "The author has taken a position on Republicans winning the Senate and contrasts this with their uncertainty about the House. No market odds are cited."
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2108686449067618758",
+    "request_sha256": "7dddb481f8c66ca0f60db03a10b983dd5e0434f966fa95a0e5e8c11088bdcdbb",
+    "label": "author forecast",
+    "rationale": "The author says the Democrats probably win the Senate even under an adverse hypothetical. That wording also implies a Democratic win under ordinary conditions."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2006936822010753151",
+    "request_sha256": "7a7d91763fb136bdc08da6ea7d7cf420096a456cf5c489a27eb0a89459a0ca69",
+    "label": "author forecast",
+    "rationale": "Looking from January 2026 toward the midterms, the author expects Republicans to retain the House by a few seats. The party, chamber and direction are clear even without the reply parent."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2015484224913264997",
+    "request_sha256": "266a005496f15b66e3754816a591e943ac39ee979790a134139db7fd50728551",
+    "label": "author forecast",
+    "rationale": "The author predicts that Republicans will lose the House in fall 2026. Their separate, weaker remark about the Senate does not change the House call."
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2112206386410979399",
+    "request_sha256": "5b40c59d0a9a8e3e53254a61f243ca3cbe6b79ea4342d810305c3ed8eb179435",
+    "label": "author forecast",
+    "rationale": "The author gives a Republican House win virtually no chance in the expected electoral environment, while acknowledging separate uncertainty about Senate races."
   }
 ]

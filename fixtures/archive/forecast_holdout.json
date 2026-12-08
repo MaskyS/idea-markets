@@ -1,0 +1,402 @@
+{
+  "seed": "2026-12-08/forecast-voice-and-resolution/holdout-v1",
+  "locked_sha256": "cbbcf948b65bc90ce9029a321623eace4a32a47534108150a2d6975b9330616a",
+  "cases": [
+    {
+      "ref": "012f4180064e",
+      "claim_id": "polymarket:1467766",
+      "tweet_id": "2030095786298724743",
+      "stratum": "uniform",
+      "request_sha256": "d7aaba2327e2abd010a0a0552e632c1aa59ccc0865dd1f2ec7e9f2358c488111",
+      "review": "other",
+      "rationale": "General macroeconomic effects of oil shocks give no CL price or deadline."
+    },
+    {
+      "ref": "05022d6d3129",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "1962680186325082571",
+      "stratum": "source words",
+      "request_sha256": "3542d635ff02df66a912b437e3061081ad248033404b23f650b509c6ae2cbfbb",
+      "review": "other",
+      "rationale": "A hypothetical Harris presidency and Senate voting scenario concerns a past election."
+    },
+    {
+      "ref": "06b98d36e739",
+      "claim_id": "polymarket:548296",
+      "tweet_id": "1937538248223654009",
+      "stratum": "forecast words",
+      "request_sha256": "bad5aaaa7baa94e24ac315d1feadb7e3a0cdfe1badc00562779e009328bf3313",
+      "review": "other",
+      "rationale": "A prediction about electrification and oil demand says nothing about when Tesla will provide the service."
+    },
+    {
+      "ref": "0ef18856261e",
+      "claim_id": "polymarket:680392",
+      "tweet_id": "1991212262703657449",
+      "stratum": "missing context",
+      "request_sha256": "520bcc06e9f24f163a63c5b0f4044ac8cebc319036978662bd7e62ac9cbdcc69",
+      "review": "other",
+      "rationale": "The author predicts a data publication after an earlier shutdown."
+    },
+    {
+      "ref": "225dbc63df13",
+      "claim_id": "polymarket:565930",
+      "tweet_id": "1994871825474687159",
+      "stratum": "missing context",
+      "request_sha256": "ff97c159eb605d4fd14c52460eecaced0d82b81cc2845ae8ba2c259c3b7ed2b4",
+      "review": "related",
+      "rationale": "Tesla FSD is described as supervised level 2, without a prediction of a June release."
+    },
+    {
+      "ref": "263327c63f80",
+      "claim_id": "polymarket:548296",
+      "tweet_id": "1937548005264982420",
+      "stratum": "source words",
+      "request_sha256": "88e87aff40f6743628c8bc0c410c2f111c3d03dfcbe0391c298cdf8c146db316",
+      "review": "related",
+      "rationale": "Competition is welcomed, and the parent leaves a near-term breakthrough open."
+    },
+    {
+      "ref": "2dd370b07a0f",
+      "claim_id": "polymarket:556033",
+      "tweet_id": "1996603480920793477",
+      "stratum": "missing context",
+      "request_sha256": "776f533b9fc8e26e2947828b8308421dd06af870b5dbdf292bbfa814775ff556",
+      "review": "other",
+      "rationale": "A memecoin launch on Lighter is separate from the valuation of its own token."
+    },
+    {
+      "ref": "2e082bf48bf2",
+      "claim_id": "polymarket:2589812",
+      "tweet_id": "2092062641732583519",
+      "stratum": "forecast words",
+      "request_sha256": "a0f218d3f453b4624d2822b89fd733cb0ae5a2400a832126d13517e58294b096",
+      "review": "other",
+      "rationale": "A policy prescription for Congress gives no October FOMC decision."
+    },
+    {
+      "ref": "34c2c960b4cb",
+      "claim_id": "polymarket:2270330",
+      "tweet_id": "2058300609288110126",
+      "stratum": "uniform",
+      "request_sha256": "253651f1e855d723691cef0195d0b3f19e957124587376a5ecfa89abb4016d70",
+      "review": "related",
+      "rationale": "A blockade and earlier ceasefire bear on negotiations, but the author does not forecast a permanent deal by June 15."
+    },
+    {
+      "ref": "3959206e00a7",
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2019960848027160639",
+      "stratum": "forecast words",
+      "request_sha256": "df01719960312f2c1c7dd58c617ee73a3a613074671a30220890fd34353e11a8",
+      "review": "other",
+      "rationale": "A hypothetical slogan jokes about attacking Iran; no dated military prediction follows."
+    },
+    {
+      "ref": "4b6017911747",
+      "claim_id": "polymarket:253727",
+      "tweet_id": "1788451970203660593",
+      "stratum": "forecast words",
+      "request_sha256": "ef7239ca28ea4a266b761bb2f2bdfd385927a52e2eea8e2c97b58b01a79239ab",
+      "review": "other",
+      "rationale": "The post concerns an unidentified object people have tried; nothing identifies a presidential popular vote."
+    },
+    {
+      "ref": "5055f14841f5",
+      "claim_id": "polymarket:2589812",
+      "tweet_id": "2069036754783400403",
+      "stratum": "source words",
+      "request_sha256": "342eb2a6c62a647b58691f87f51ccf8765e4225d138345b331242dd307892bc1",
+      "review": "related",
+      "rationale": "A case for higher rates discusses the hawks’ reasoning without forecasting the October meeting."
+    },
+    {
+      "ref": "5acebea39d88",
+      "claim_id": "polymarket:516938",
+      "tweet_id": "1912655843717488810",
+      "stratum": "missing context",
+      "request_sha256": "ddf62a9e45ff6d9458b629e2bb8262ed49c525cc551ff2fc8e557d53626b7c2e",
+      "review": "other",
+      "rationale": "The effect of atmospheric intervention does not predict a 2025 temperature record."
+    },
+    {
+      "ref": "5c333ea52587",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1839342626920915335",
+      "stratum": "available quote or parent",
+      "request_sha256": "41ffdb00c66cda7b69b6034c25c3db4eec6add212e5978ec9a5fba147d72c495",
+      "review": "other",
+      "rationale": "The author assesses historical demographic and electoral counterfactuals, not the outcome in November."
+    },
+    {
+      "ref": "631249845139",
+      "claim_id": "polymarket:537692",
+      "tweet_id": "1939032568126685215",
+      "stratum": "forecast words",
+      "request_sha256": "d1f0cec2a039012aaa406b09e4352e27bd7cfcf3171d14e18630a015c1d0513d",
+      "review": "related",
+      "rationale": "The author makes an opaque timing prediction. Neither the ciphertext nor “sooner” specifies which side of July 31."
+    },
+    {
+      "ref": "662b22a8f45d",
+      "claim_id": "polymarket:516863",
+      "tweet_id": "1969859767871881723",
+      "stratum": "forecast words",
+      "request_sha256": "8cb7883f0a35f77318b7e8df3ebcae74e128b2383f73a9e363e9efab128ca180",
+      "review": "other",
+      "rationale": "Planning to post about Bitcoin forecasting supplies no price target."
+    },
+    {
+      "ref": "6df14a8ada98",
+      "claim_id": "polymarket:680392",
+      "tweet_id": "1991206287678533830",
+      "stratum": "forecast words",
+      "request_sha256": "a79d88b497966b8d64ed2be17ad5f50a8885c680b2d6e22ed0e1846f44e3690e",
+      "review": "other",
+      "rationale": "An earlier shutdown and release of employment data do not forecast the January shutdown."
+    },
+    {
+      "ref": "7224602d2e1f",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "2093002009993433148",
+      "stratum": "forecast words",
+      "request_sha256": "4bffc5f710018f7565fbdb24139d78bea2daba278f3c1f544578f9654e3f7192",
+      "review": "yes",
+      "rationale": "The author explicitly predicts just under 230 Democratic House seats in 2026, above a majority."
+    },
+    {
+      "ref": "76e6c5864cac",
+      "claim_id": "polymarket:562802",
+      "tweet_id": "1999235183434969372",
+      "stratum": "uniform",
+      "request_sha256": "d1e70f08ef3cc325f0021b0e5f6c5fbe9585efa2f350cb18f66dab6582d15dc9",
+      "review": "related",
+      "rationale": "The author compares two redistricting scenarios without forecasting control of the House."
+    },
+    {
+      "ref": "7831945472e3",
+      "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+      "tweet_id": "1688990393298534400",
+      "stratum": "uniform",
+      "request_sha256": "ef94cc3e7f5e98bb5d902ba1017bae6e6bfcb1c5b90993c9ad94d85c01cb7a3a",
+      "review": "other",
+      "rationale": "The imaginary fermentation step is a joke about replication."
+    },
+    {
+      "ref": "7a5d03226c01",
+      "claim_id": "polymarket:253591",
+      "tweet_id": "1825401347824615431",
+      "stratum": "forecast words",
+      "request_sha256": "07151cf52a90af1a4fb85ea4c712f494aa5f00efc8fa221aa376f419b278c73c",
+      "review": "other",
+      "rationale": "The author explains the campaign’s messaging and voters’ perception of a policy."
+    },
+    {
+      "ref": "7ab4bedda3c6",
+      "claim_id": "manifold:1sfbjcTu6zgqjCVjqWA2",
+      "tweet_id": "1686513095290863617",
+      "stratum": "forecast words",
+      "request_sha256": "3aca1ffe01b91bd18a155a8dc539e065a89245d6efd55d52a49eb4f37bb3ce45",
+      "review": "other",
+      "rationale": "The post explicitly considers what happens even if LK-99 fails. Neither author nor parent takes a side."
+    },
+    {
+      "ref": "7c4f96f47070",
+      "claim_id": "polymarket:501363",
+      "tweet_id": "1792550898977198241",
+      "stratum": "forecast words",
+      "request_sha256": "68e8d7e7c3356053517a1014ab52f80e2ef7d829603d0b6d90f4e03012025fd3",
+      "review": "related",
+      "rationale": "The author expects unusually strong storms. Strength does not establish the number of named storms."
+    },
+    {
+      "ref": "814b2fcf3668",
+      "claim_id": "polymarket:516863",
+      "tweet_id": "1933977031563419816",
+      "stratum": "available quote or parent",
+      "request_sha256": "5d494c539de1ee2460686fb75fc44aeff7b30101fcae7fc9356c62a2ff5bd51f",
+      "review": "related",
+      "rationale": "The author discloses a conditional bearish position without a BTC threshold or December deadline."
+    },
+    {
+      "ref": "8201397a7d27",
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2024985910836609225",
+      "stratum": "available quote or parent",
+      "request_sha256": "171b12fde05d285a96f873e487472fff89727a02fe76187b24325da729fef8ad",
+      "review": "related",
+      "rationale": "Comments on Israeli aims and negotiation terms do not forecast a US strike by February 28."
+    },
+    {
+      "ref": "89968db37190",
+      "claim_id": "kalshi:KXOAIANTH-40-OAI",
+      "tweet_id": "2087205717971284125",
+      "stratum": "forecast words",
+      "request_sha256": "192ce16df177827818be0cc7cf801a950c65fee6186263a617417a0e38da4002",
+      "review": "other",
+      "rationale": "The Corgi Cafe joke presupposes an eventual Anthropic IPO and gives no listing order."
+    },
+    {
+      "ref": "8ada999ed36e",
+      "claim_id": "polymarket:501363",
+      "tweet_id": "1843913042624757794",
+      "stratum": "available quote or parent",
+      "request_sha256": "9db1e4813f7688d92fee5c84b6a159e2de7a2ecf02a2d03353c5e20276fa31ee",
+      "review": "other",
+      "rationale": "A wish for an island to survive hurricane season gives no count of storms."
+    },
+    {
+      "ref": "908dd3c6a9a6",
+      "claim_id": "polymarket:562793",
+      "tweet_id": "2098065334292943295",
+      "stratum": "forecast words",
+      "request_sha256": "8b253499dd55a1b40d167a26b845fdcb05ba692131a504d7fb74307ed4e72d9c",
+      "review": "other",
+      "rationale": "A reported campaign pledge is conditional on a Republican win."
+    },
+    {
+      "ref": "9936d4efce4b",
+      "claim_id": "polymarket:2412744",
+      "tweet_id": "2104641115118813626",
+      "stratum": "available quote or parent",
+      "request_sha256": "d0eaa94a02969e21253401c5d3375a850f9b1d8f769f82d90088c5bc2136f4c9",
+      "review": "related",
+      "rationale": "A current valuation and potential liquidation value do not forecast market cap at IPO-day close."
+    },
+    {
+      "ref": "9d0d13cb1d78",
+      "claim_id": "polymarket:2534929",
+      "tweet_id": "2066058975506813403",
+      "stratum": "forecast words",
+      "request_sha256": "447c58d0e8246ce0eccbdbc932c686d7718ce848db65f9800126ea117f94580c",
+      "review": "related",
+      "rationale": "The author describes a reported nationality restriction but gives neither public restoration nor a date."
+    },
+    {
+      "ref": "9dde6e753802",
+      "claim_id": "polymarket:253727",
+      "tweet_id": "1851147590466769109",
+      "stratum": "missing context",
+      "request_sha256": "1fb413f799b917cf82fb543e06d82838e636dfc334ed2cfa09f974478470aab6",
+      "review": "other",
+      "rationale": "History of electoral bias supplies no 2024 popular-vote forecast."
+    },
+    {
+      "ref": "a38bb1f76ef9",
+      "claim_id": "polymarket:2412744",
+      "tweet_id": "2099514614316757146",
+      "stratum": "forecast words",
+      "request_sha256": "6fae063cbb3b1b68953a4204dd5252afcadb3429585b9ac7ebbf7b36d55d9f08",
+      "review": "other",
+      "rationale": "The market caps cited belong to Zoom and SoftBank, not Anthropic on its IPO day."
+    },
+    {
+      "ref": "ace1923f9371",
+      "claim_id": "polymarket:537692",
+      "tweet_id": "1939017731799687518",
+      "stratum": "source words",
+      "request_sha256": "69fd2a1e1f02f259c0718e0dd830a14e0c29b5d2a2c46e2b78108dbae1a3ab09",
+      "review": "other",
+      "rationale": "This assesses past model predictions in retrospect."
+    },
+    {
+      "ref": "ad68c7cfe899",
+      "claim_id": "polymarket:1467766",
+      "tweet_id": "2034338647047115103",
+      "stratum": "forecast words",
+      "request_sha256": "4b9c56dbd9b386c81119ae2a5341c8fc82d0448f523ea7b107d289b667691acd",
+      "review": "related",
+      "rationale": "The author reports Powell’s reaction to an oil surge without giving a CL threshold or horizon."
+    },
+    {
+      "ref": "bbcccd74a67d",
+      "claim_id": "polymarket:254432",
+      "tweet_id": "1846778161385619776",
+      "stratum": "missing context",
+      "request_sha256": "83a4180ed2c47ee0b7155ea42792838872c9768c0b978a4cd62ef806a893e4bf",
+      "review": "other",
+      "rationale": "A two-word asset correction supplies no ETH price forecast or missing parent context."
+    },
+    {
+      "ref": "bddd468c38ba",
+      "claim_id": "polymarket:556033",
+      "tweet_id": "1988273250263032150",
+      "stratum": "forecast words",
+      "request_sha256": "6fab076dff1c67138d3cc585cff2c3e51649fb1cdff951bf0e6788981751ceba",
+      "review": "related",
+      "rationale": "The author discusses $1.5B and a bearish post-launch outlook but gives no position on $2B after 24 hours."
+    },
+    {
+      "ref": "d0a904478b11",
+      "claim_id": "polymarket:516938",
+      "tweet_id": "1912658781961613644",
+      "stratum": "forecast words",
+      "request_sha256": "524261d5c8475fd3c4445b1570890c6fdca650e189937b28171708eb8c1e0d0a",
+      "review": "other",
+      "rationale": "A governance opinion about geoengineering leaves the year’s rank open."
+    },
+    {
+      "ref": "db27588d1418",
+      "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+      "tweet_id": "1828048642688614767",
+      "stratum": "source words",
+      "request_sha256": "acbb313a825dcf70a4bb600a9d33decb850aff650cf86534c023a9708034fc37",
+      "review": "other",
+      "rationale": "Account moderation on social platforms differs from a US TikTok ban."
+    },
+    {
+      "ref": "e0531ac7d653",
+      "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+      "tweet_id": "1768028947013345696",
+      "stratum": "forecast words",
+      "request_sha256": "ad10f3757769b3bf95e09ecb906f122c4ac3d18a3d05a1ec30b614b67d3efbb1",
+      "review": "other",
+      "rationale": "The author describes an argument that TikTok ought to be banned."
+    },
+    {
+      "ref": "e0f230186cff",
+      "claim_id": "polymarket:565930",
+      "tweet_id": "1962180966841200704",
+      "stratum": "forecast words",
+      "request_sha256": "2c30e7825ac25bd11afb12e453db647765049f98e4886315340ccece96ff03f2",
+      "review": "other",
+      "rationale": "The general observation about technological progress supplies no unsupervised FSD release date."
+    },
+    {
+      "ref": "eba69bcf6a52",
+      "claim_id": "kalshi:KXOAIANTH-40-OAI",
+      "tweet_id": "2089892764313854201",
+      "stratum": "uniform",
+      "request_sha256": "484ad423e42cb8440d627b92c1f8349a06a750a7a77e0ec132f13c3d035f448d",
+      "review": "other",
+      "rationale": "Hoping both companies go public soon gives no forecast of their order."
+    },
+    {
+      "ref": "f60be85518fb",
+      "claim_id": "polymarket:254432",
+      "tweet_id": "1849557069831208993",
+      "stratum": "forecast words",
+      "request_sha256": "d9bc33f6a879eea972fb2f0435eec0da59ec62ae526e20cffd1e0b032bca122b",
+      "review": "related",
+      "rationale": "A conditional ETH price-bottom joke gives no prediction of an all-time high in 2024."
+    },
+    {
+      "ref": "f8f90a24f5cd",
+      "claim_id": "polymarket:2270330",
+      "tweet_id": "2060175180476129781",
+      "stratum": "forecast words",
+      "request_sha256": "c448bb5e5acb779c0e35c58be8151a7ff028b9540992a5d5bd591addc0f9e193",
+      "review": "related",
+      "rationale": "Stalled negotiations are relevant evidence; the author forecasts panic, not whether a permanent deal happens by June 15."
+    },
+    {
+      "ref": "fe1b93150c56",
+      "claim_id": "polymarket:2534929",
+      "tweet_id": "2070697011477622992",
+      "stratum": "source words",
+      "request_sha256": "fe86b830c55149e7210af01f1aaee65253800b0998f1fffd710bbaa2b7b5f286",
+      "review": "other",
+      "rationale": "A model-generated fantasy referring to an eventual return does not forecast a public release in the US."
+    }
+  ]
+}
