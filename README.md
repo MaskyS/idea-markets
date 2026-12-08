@@ -46,3 +46,11 @@ The first pass uses TypeSafe's Noul, Choice and Score outputs. The second pass u
 ## Attribution
 
 Research code extracted from [Community Archive](https://github.com/TheExGenesis/community-archive) at commit `7251f582`. Code license: [MIT](LICENSE). Data source: Carvalho, F. (2024), [Community Archive](https://www.community-archive.org/), accessed December 8, 2026. Posts belong to their authors. Venue records come from Polymarket, Kalshi, and Manifold. Font licenses are included in [site/fonts](site/fonts/).
+
+## Reading the charts
+
+The coverage strip gives each resolved question one mark. On a claim timeline, a colored archive line begins when a post contributes. A dotted gray segment marks the 50% prior alone. Select a named checkpoint, enter a date, drag the chart, or focus it and use the arrow keys. The post selection bars show how many scored posts were available by that date, passed the relevance and model checks, and contributed after context, echo and duplicate filters. Select a bar to inspect its posts.
+
+The accuracy plot pairs market and archive Brier errors on the same scale and labels each group's sample size and prior-only count. The platform view includes compatible, consistently resolved contracts with an available headline quote. The headline comparison also reports scores for the subset with contributing posts.
+
+The design draws on Tufte's use of common scales and nearby numbers for compact comparisons, Victor's demonstrations of changing a parameter and seeing its consequences, and date selection in Our World in Data's time-series charts. Reporting forecast coverage alongside error also follows the distinction between coverage and risk in research on selective prediction. [Tufte on sparklines](https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/) · [Victor on interactive explanations](https://worrydream.com/LadderOfAbstraction/) · [Our World in Data's date control](https://ourworldindata.org/you-can-now-type-to-select-a-specific-year-or-date-in-our-interactive-charts) · [Geifman and El-Yaniv on selective prediction](https://papers.neurips.cc/paper/2017/hash/4a8423d5e91fda00bb7e46540e2b0cf1-Abstract.html)

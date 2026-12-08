@@ -36,6 +36,7 @@ from idea_markets.matching.cross_venue import (
     discover_stratified_cross_venue_claims,
 )
 from idea_markets.pipeline import _InMemoryFileCorpus, _listing_to_claim_rule
+from idea_markets.report.breakdown import BREAKDOWN_CSS, BREAKDOWN_HTML, BREAKDOWN_JS
 from idea_markets.retrieval.clickhouse import ClickHouse
 from idea_markets.retrieval.hybrid import copy_clusters, retrieve
 from idea_markets.retrieval.query import build_query
@@ -643,7 +644,10 @@ def _summarize(
 def render_explorer_html(payload: dict[str, Any]) -> str:
     """Render an Impeccable + Bret Victor Cross-Venue Explorable (zero slop, zero CDN)."""
     safe_json = json.dumps(payload, ensure_ascii=False, allow_nan=False).replace("</", "<\\/")
-    return _HTML_TEMPLATE.replace("__EXPLORER_DATA__", safe_json)
+    template = (_HTML_TEMPLATE.replace("__BREAKDOWN_CSS__", BREAKDOWN_CSS)
+                .replace("__BREAKDOWN_HTML__", BREAKDOWN_HTML)
+                .replace("__BREAKDOWN_JS__", BREAKDOWN_JS))
+    return template.replace("__EXPLORER_DATA__", safe_json)
 
 
 _HTML_TEMPLATE = r"""<!doctype html>
@@ -767,6 +771,17 @@ _HTML_TEMPLATE = r"""<!doctype html>
     max-width: 96ch;
     margin: 0;
   }
+  .coverage-overview { display: grid; grid-template-columns: minmax(13rem, 24rem) minmax(12rem, 1fr); gap: .5rem 1.8rem; align-items: center; }
+  .coverage-track { display: flex; gap: 2px; margin: .35rem 0; }
+  .coverage-track span { flex: 1; min-width: 0; height: .65rem; background: #d1cbbf; }
+  .coverage-track span.counted { background: var(--twitter); }
+  .coverage-labels { display: flex; justify-content: space-between; color: var(--ink-2); font: .77rem var(--sans); }
+  .coverage-description { font: .86rem/1.4 var(--sans); color: var(--ink-2); }
+  .coverage-description summary { cursor: pointer; }
+  .coverage-description p { margin: .2rem 0; }
+  .timeline-date { font-size: .76rem; font-weight: 600; }
+  .timeline-date input { font: .76rem var(--mono); border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+  @media (max-width: 650px) { .coverage-overview { grid-template-columns: 1fr; gap: .35rem; } }
   .summary-out {
     font-family: var(--mono);
     font-size: .88rem;
@@ -1021,6 +1036,22 @@ _HTML_TEMPLATE = r"""<!doctype html>
   .clean-flag { color: var(--twitter); font-weight: 600; }
   .out-yes { color: var(--yes); font-weight: 600; }
   .out-no { color: var(--no); font-weight: 600; }
+  #browse-questions { display: none; }
+  @media (max-width: 1060px) {
+    #browse-questions { display: block; font: 600 .95rem var(--sans); color: var(--ink); padding: .65rem 0; text-align: left; border: none; background: transparent; cursor: pointer; }
+    .index-rail:not(.expanded) > :not(#browse-questions) { display: none; }
+    .index-rail.expanded .claim-list { max-height: 42vh; }
+  }
+  .claim-odds { font: .73rem var(--mono); color: var(--ink-2); margin: .25rem 0 0; }
+  .evidence-flow { margin: .75rem 0 1rem; max-width: 38rem; }
+  .evidence-flow summary { font-weight: 600; cursor: pointer; }
+  .flow-row { display: grid; grid-template-columns: minmax(9rem,1fr) 2fr 2.5rem; width: 100%; align-items: center; gap: .6rem; background: transparent; border: 0; padding: .26rem 0; font: .8rem var(--sans); text-align: left; cursor: pointer; color: var(--ink); }
+  .flow-row:hover, .flow-row[aria-pressed=true] { color: var(--twitter); font-weight: 600; }
+  .flow-track { display: block; height: .45rem; background: #e5dfd3; }
+  .flow-fill { display: block; height: 100%; background: #647e78; }
+  .flow-row:last-child .flow-fill { background: var(--twitter); }
+  .flow-number { text-align: right; font: .78rem var(--mono); }
+  .timeline-key { font-size: .76rem; color: var(--ink-2); }
   .slope-strip { margin-top: .26rem; height: 20px; width: 100%; display: block; }
 
   /* Right Canvas: Multi-Venue Scrubbable Temporal Inspector */
@@ -1295,6 +1326,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
   .caveat-list li code { font-family: var(--mono); font-size: .78rem; }
   .status-pass { color: var(--yes); font-weight: 700; font-family: var(--mono); }
   .status-flag { color: var(--echo); font-weight: 700; font-family: var(--mono); }
+__BREAKDOWN_CSS__
 </style>
 </head>
 <body>
@@ -1312,7 +1344,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
   </header>
 
   <section class="summary-band" id="tangle-bar" data-testid="kpi-grid" aria-live="polite">
-    <p class="summary-lead" id="tangle-summary"></p>
+    <div class="summary-lead" id="tangle-summary"></div>
     <div class="control-strip">
       <span class="preset-group" role="group" aria-label="Evidence included">
         <button class="preset-btn" data-policy="direct">Direct forecasts</button>
@@ -1353,6 +1385,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
   <div class="workspace">
     <aside class="index-rail" aria-label="Questions overview">
+      <button id="browse-questions" type="button" aria-controls="claim-list" aria-expanded="false">Browse questions</button>
       <div class="rail-controls">
         <input type="search" id="search-input" class="rail-search" data-testid="search-claims" placeholder="Search questions, venues, or domains…" />
         <div class="filter-block">
@@ -1363,7 +1396,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
       <div class="axis-legend">
         <span class="legend-items" id="rail-legend"></span>
-        <span title="Who was closer to the final outcome (measured by Brier error gap)">Closer</span>
+        <span>Headline YES · 0–100%</span>
       </div>
 
       <div class="claim-list" id="claim-list" data-testid="claim-list"></div>
@@ -1374,22 +1407,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
   <section class="appendix">
     <div id="findings">
-      <h2>Accuracy by Domain &amp; Platform</h2>
-      <p class="lead">Updates live when you change how cautiously tweets are pooled above. Error is squared forecast error (Brier score): <code>0.00</code> is perfect, <code>0.25</code> is a 50/50 coin flip.</p>
-      <table class="tufte" id="table-breakdown" data-testid="table-breakdown">
-        <thead>
-          <tr>
-            <th>Slice</th>
-            <th class="num">Questions</th>
-            <th class="num">Tweets took a side</th>
-            <th class="num">Market error</th>
-            <th class="num">Twitter error</th>
-            <th class="num">Closer</th>
-            <th class="num">TW / Mkt wins</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      __BREAKDOWN_HTML__
 
       <h2 id="controls" class="sub-h">Validity &amp; Leakage Checks</h2>
       <p class="lead">Automated diagnostics run before scoring to verify no future data leaks in and to measure model directional bias.</p>
@@ -1602,6 +1620,19 @@ function aggregateJS(tweets, tMs, params) {
 }
 
 // Strict causal as-of price for a single venue curve (returns null before venue opens!)
+const chartPriceCache = new WeakMap();
+function chartPrices(claim, venue) {
+  if (!chartPriceCache.has(venue)) {
+    const byTime = new Map(venue.curve.map(pt => [Date.parse(pt.t), pt]));
+    for (const cp of claim.checkpoints) {
+      const price = cp.venue_p[venue.platform];
+      if (price != null) byTime.set(Date.parse(cp.t), {t:cp.t, p:price});
+    }
+    chartPriceCache.set(venue, [...byTime.values()].sort((a,b) => Date.parse(a.t) - Date.parse(b.t)));
+  }
+  return chartPriceCache.get(venue);
+}
+
 function asOfVenueJS(curve, tMs) {
   if (!curve || !curve.length) return null;
   let best = null;
@@ -1617,7 +1648,7 @@ function consensusMarketAt(claim, tMs) {
   const vals = [];
   let anchorFallback = null;
   for (const v of claim.venues) {
-    const p = asOfVenueJS(v.curve, tMs);
+    const p = asOfVenueJS(chartPrices(claim, v), tMs);
     if (p != null && v.grade === "anchor") anchorFallback = p;
     if (p != null && v.is_exact && v.outcome_consistent) vals.push(p);
   }
@@ -1699,6 +1730,7 @@ function renderFilterBars() {
       renderFilterBars();
       renderClaimList();
       renderInspector();
+      renderAccuracyBreakdown(visibleClaims());
     });
   });
 
@@ -1722,6 +1754,7 @@ function renderFilterBars() {
       renderFilterBars();
       renderClaimList();
       renderInspector();
+      renderAccuracyBreakdown(visibleClaims());
     });
   });
 }
@@ -1733,12 +1766,15 @@ function renderTangleBar() {
   const covered = evals.filter(x => x.e.nUsed > 0);
   const moved = covered.filter(x => Math.abs(x.e.pTw - 0.5) >= 0.05).length;
   const limited = covered.length ? ` On the ${covered.length} with contributing posts, the market and archive errors were ${(covered.reduce((n,x) => n+x.e.bMkt,0)/covered.length).toFixed(3)} and ${(covered.reduce((n,x) => n+x.e.bTw,0)/covered.length).toFixed(3)}.` : "";
-  document.getElementById("tangle-summary").innerHTML = `
-    At the headline checkpoints, <strong>${covered.length} of ${CLAIMS.length} questions</strong> had contributing archive posts.
-    The other <strong>${CLAIMS.length - covered.length}</strong> used the 50% prior alone.
-    ${moved} archive ${moved === 1 ? "estimate" : "estimates"} moved at least five percentage points from 50%.
-    Including the fallback, average Brier error was ${avgMkt.toFixed(3)} for markets and ${avgTw.toFixed(3)} for the archive.${limited}
-  `;
+  const overview = document.getElementById("tangle-summary");
+  const wasOpen = overview.querySelector("details")?.open;
+  const cells = evals.map((x,i) => `<span class="${i < covered.length ? "counted" : ""}"></span>`).join("");
+  overview.innerHTML = `<div class="coverage-overview">
+    <div><strong>Forecast coverage at the headline</strong><div class="coverage-track" aria-hidden="true">${cells}</div>
+    <div class="coverage-labels"><span>${covered.length} with posts</span><span>${CLAIMS.length - covered.length} prior only</span></div></div>
+    <div class="coverage-description">${moved} of ${CLAIMS.length} estimates moved at least five points from 50%.
+      <details ${wasOpen ? "open" : ""}><summary>Compare forecast errors</summary><p>Including the fallback, average Brier error was ${avgMkt.toFixed(3)} for markets and ${avgTw.toFixed(3)} for the archive.${limited}</p></details>
+    </div></div>`;
 
   for (const [id, value, label] of [
     ["k0", PARAMS.k0, PARAMS.k0.toFixed(1)],
@@ -1804,7 +1840,7 @@ function slopeStripSVG(claim, ev) {
   const W = 408, H = 20, pad = 7, midY = 10;
   const x = (p) => pad + p * (W - 2 * pad);
   const xm = x(ev.pMkt), xt = x(ev.pTw), xy = x(claim.y);
-  const gapColor = Math.abs(ev.pTw - claim.y) < Math.abs(ev.pMkt - claim.y) ? "#157347" : "#B42318";
+  const gapColor = "#9faaa5";
 
   // Plot every matched venue's distinct geometric marker simultaneously on 0%..100%
   const venueMarkers = claim.venues.map(v => {
@@ -1822,7 +1858,7 @@ function slopeStripSVG(claim, ev) {
       <line x1="${pad}" x2="${W - pad}" y1="${midY}" y2="${midY}" stroke="#DDD7CB" stroke-width="1.5" />
       <line x1="${x(0.5)}" x2="${x(0.5)}" y1="5.5" y2="14.5" stroke="#C5BEB0" stroke-width="1" />
       <line x1="${xy}" x2="${xy}" y1="2.5" y2="17.5" stroke="${claim.y === 1 ? '#157347' : '#B42318'}" stroke-width="2.5" />
-      <line x1="${xm}" x2="${xt}" y1="${midY}" y2="${midY}" stroke="${gapColor}" stroke-width="2" opacity="0.58" />
+      <line x1="${xm}" x2="${xt}" y1="${midY}" y2="${midY}" stroke="${gapColor}" stroke-width="2" opacity="${ev.nUsed ? 0.7 : 0}" />
       ${venueMarkers}
       <polygon points="${twPts}" fill="${twFill}" stroke="#F8F6F1" stroke-width="1.1" />
     </svg>
@@ -1852,11 +1888,8 @@ function renderClaimList() {
   }
   list.innerHTML = arr.map(c => {
     const e = evalClaimHeadline(c);
-    const dCls = e.nAuthors === 0 ? "flat" : e.bDiff > 0.005 ? "pos" : e.bDiff < -0.005 ? "neg" : "flat";
-    const dStr = e.nAuthors === 0 ? "Prior only"
-      : e.bDiff > 0.005 ? `TW +${e.bDiff.toFixed(2)}`
-      : e.bDiff < -0.005 ? `Mkt +${Math.abs(e.bDiff).toFixed(2)}`
-      : "Tied";
+    const dCls = e.nAuthors ? "" : "flat";
+    const dStr = e.nAuthors ? e.nUsed + (e.nUsed === 1 ? " post" : " posts") : "Prior only";
     return `
       <button class="claim-row ${c.id === selectedId ? 'selected' : ''}" data-claim-id="${esc(c.id)}">
         <div class="claim-row-top">
@@ -1867,6 +1900,7 @@ function renderClaimList() {
           <span class="venue-chain">${venueChainHTML(c.venues, true)}</span>
           <span><span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span>${c.is_clean_post_cutoff ? ' · <span class="clean-flag">clean ≥Oct 14</span>' : ''}</span>
         </div>
+        <div class="claim-odds">Market ${pct(e.pMkt)} · ${e.nUsed ? "Archive " + pct(e.pTw) : "Prior 50%"}</div>
         ${slopeStripSVG(c, e)}
       </button>
     `;
@@ -1875,6 +1909,8 @@ function renderClaimList() {
   list.querySelectorAll(".claim-row").forEach(btn => {
     btn.addEventListener("click", () => {
       selectedId = btn.dataset.claimId;
+      document.querySelector(".index-rail").classList.remove("expanded");
+      document.getElementById("browse-questions").setAttribute("aria-expanded", "false");
       const url = new URL(location.href);
       url.searchParams.set("claim", selectedId);
       history.replaceState(null, "", url);
@@ -1901,8 +1937,7 @@ function buildDynamicCurve(claim) {
   }
   for (const tMs of [...times].sort((a,b) => a-b)) {
     const sig = aggregateJS(claim.tweets, tMs, PARAMS);
-    const sigAll = aggregateJS(claim.tweets, tMs, { ...PARAMS, echoMode: "all" });
-    grid.push({ tMs, pTw: sig.p, pAll: sigAll.p, nAuthors: sig.nAuthors, nEff: sig.nEff, nAll: sigAll.nUsed });
+    grid.push({ tMs, pTw: sig.p, nAuthors: sig.nAuthors, nEff: sig.nEff });
   }
   return { tMin, tMax, grid };
 }
@@ -1965,7 +2000,7 @@ function venuePathSVG(curve, tMin, tMax, xOf, yProb) {
     pts.push({ ms: tMin, p: prevBefore.p }, { ms: tMax, p: prevBefore.p });
   }
   if (!pts.length) return { d: "", endP: null, endMs: null };
-  const d = pts.map((pt, i) => `${i ? "L" : "M"}${xOf(pt.ms).toFixed(1)},${yProb(pt.p).toFixed(1)}`).join(" ");
+  const d = pts.map((pt, i) => i ? `H${xOf(pt.ms).toFixed(1)}V${yProb(pt.p).toFixed(1)}` : `M${xOf(pt.ms).toFixed(1)},${yProb(pt.p).toFixed(1)}`).join(" ");
   const last = pts[pts.length - 1];
   return { d, endP: last.p, endMs: last.ms };
 }
@@ -1973,10 +2008,11 @@ function venuePathSVG(curve, tMin, tMax, xOf, yProb) {
 function renderInspector() {
   const el = document.getElementById("claim-detail");
   const prevStreamScroll = el.querySelector("#tweet-stream")?.scrollTop || 0;
-  const c = CLAIMS.find(x => x.id === selectedId);
-  if (!c) { el.innerHTML = "<p>Select a canonical claim.</p>"; return; }
+  const c = visibleClaims().find(x => x.id === selectedId);
+  if (!c) { el.innerHTML = "<p>No claim matches these filters.</p>"; return; }
 
   const { tMin, tMax, grid } = buildDynamicCurve(c);
+  const firstEvidence = grid.find(point => point.nAuthors > 0)?.tMs;
   if (scrubTs == null || scrubTs < tMin || scrubTs > tMax) {
     scrubTs = Date.parse(c.headline.t);
   }
@@ -1984,21 +2020,25 @@ function renderInspector() {
   const pConsAt = named ? named.p_market : consensusMarketAt(c, scrubTs);
   const sigAt = aggregateJS(c.tweets, scrubTs, PARAMS);
   const reasonAt = tw => tweetExclusionReason(tw, scrubTs) || (sigAt.usedIds.has(tw.tweet_id) ? null : "duplicate evidence");
-  const onTopic = tw => tw.rel >= 0.5 && Date.parse(tw.created_at) <= scrubTs - 3600000;
+  const availableAt = tw => Date.parse(tw.created_at) <= scrubTs - 3600000;
+  const onTopic = tw => tw.rel >= PARAMS.minRel && availableAt(tw);
+  const passesModel = tw => onTopic(tw) && !evidenceReason(tw, PARAMS);
   const bTwAt = Math.pow(sigAt.p - c.y, 2);
   const daysLeft = ((tMax - scrubTs) / 86400000).toFixed(1);
   const curDate = new Date(scrubTs).toISOString().slice(0, 10);
 
   // Per-venue live probabilities and Brier scores at scrubbed t
   const liveVenues = c.venues.map(v => {
-    const pAt = named ? named.venue_p[v.platform] : asOfVenueJS(v.curve, scrubTs);
+    const pAt = named ? named.venue_p[v.platform] : asOfVenueJS(chartPrices(c, v), scrubTs);
     const bAt = pAt != null ? Math.pow(pAt - v.y, 2) : null;
     const bDeltaVsTw = bAt != null ? (bAt - bTwAt) : null;
     return { v, pAt, bAt, bDeltaVsTw };
   });
 
   // Shared SVG geometry: probability panel + stance rug
-  const W = 824, H = 340, PL = 46, PR = 136, PT = 18, P_SPLIT = 212, RUG_TOP = 232, RUG_BOT = 306;
+  const narrow = el.clientWidth < 560;
+  const W = Math.max(300, Math.min(824, el.clientWidth)), H = 340;
+  const PL = narrow ? 33 : 46, PR = narrow ? 96 : 136, PT = 18, P_SPLIT = 212, RUG_TOP = 232, RUG_BOT = 301;
   const spanMs = Math.max(tMax - tMin, 86400000);
   const xOf = (ms) => PL + ((ms - tMin) / spanMs) * (W - PL - PR);
   const yProb = (p) => PT + (1 - p) * (P_SPLIT - PT);
@@ -2015,13 +2055,12 @@ function renderInspector() {
     }).join(" ");
   }
   const twPath = archivePath(g => g.nAuthors > 0, g => g.pTw);
-  const allPath = archivePath(g => g.nAll > 0, g => g.pAll);
   const priorPath = archivePath(g => g.nAuthors === 0, () => 0.5);
 
   const endLabelInputs = [];
   const venueCurvesSVG = c.venues.map(v => {
     const meta = PLAT[v.platform] || PLAT.polymarket;
-    const res = venuePathSVG(v.curve, tMin, tMax, xOf, yProb);
+    const res = venuePathSVG(chartPrices(c, v), tMin, tMax, xOf, yProb);
     if (!res.d) return "";
     const isShifted = !v.is_exact;
     if (res.endP != null) {
@@ -2073,9 +2112,10 @@ function renderInspector() {
     const tx = xOf(ms), ty = yStance(tw.direction), midY = yStance(0);
     const excl = reasonAt(tw);
     const isHl = tw.tweet_id === hoveredTweetId;
+    if (excl) return `<circle class="tweet-dot" data-tid="${esc(tw.tweet_id)}" cx="${tx.toFixed(1)}" cy="${RUG_BOT + 8}" r="${isHl ? 4 : 2.3}" fill="#847d72"><title>${esc(tw.created_at.slice(0,10) + " · " + excl)}</title></circle>`;
     const strokeCol = tw.is_echo ? "#B45309" : (tw.direction >= 0 ? "#157347" : "#B42318");
     const fillCol = tw.is_echo ? "#F8F6F1" : strokeCol;
-    const opacity = isHl ? 1 : (excl ? 0.22 : 0.86);
+    const opacity = isHl ? 1 : 0.86;
     return `
       <line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${midY.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${strokeCol}" stroke-width="${isHl ? 2.2 : 1.1}" opacity="${opacity * 0.7}" />
       <circle class="tweet-dot" data-tid="${esc(tw.tweet_id)}" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${isHl ? 5.8 : 3.6}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${tw.is_echo ? 1.8 : 1}" opacity="${opacity}">
@@ -2157,6 +2197,8 @@ function renderInspector() {
   const stream = c.tweets.filter(tw => {
     const excl = reasonAt(tw);
     if (effFilter === "active") return !excl;
+    if (effFilter === "available") return availableAt(tw);
+    if (effFilter === "model") return passesModel(tw);
     if (effFilter === "missing") return missingContext(tw);
     if (effFilter === "topic") return onTopic(tw);
     if (effFilter === "echo") return tw.is_echo;
@@ -2193,6 +2235,10 @@ function renderInspector() {
     "non-echo": "not a market quote",
   }[r] || r);
 
+  const availableCount = c.tweets.filter(availableAt).length;
+  const stages = [["available", "Scored by this date", availableCount], ["topic", "Above relevance floor", c.tweets.filter(onTopic).length],
+    ["model", "Pass model checks", c.tweets.filter(passesModel).length], ["active", "Contribute to score", activeCount]];
+  const flowRows = stages.map(([key,label,count]) => `<button type="button" class="flow-row" data-stage="${key}" aria-pressed="${effFilter === key}"><span>${label}</span><span class="flow-track"><span class="flow-fill" style="width:${100*count/Math.max(1,availableCount)}%"></span></span><span class="flow-number">${count}</span></button>`).join("");
   const streamHtml = stream.length ? stream.map(tw => {
     const excl = reasonAt(tw);
     const wPct = Math.abs(tw.direction) * 50;
@@ -2228,10 +2274,10 @@ function renderInspector() {
     <div class="timeline-stage">
       <div class="scrub-readout">
         <span class="clock" id="scrub-clock">As of ${curDate} (−${daysLeft}d before the price endpoint)</span>
-        <span class="v-hint">Drag chart to scrub time ←→</span>
+        <label class="timeline-date">Jump to date <input id="timeline-date" type="date" min="${d0}" max="${d1}" value="${curDate}" aria-label="Jump to UTC date"></label>
       </div>
-      <div class="seg-group" aria-label="Named checkpoints">${c.checkpoints.map(cp => `<button class="seg ${named === cp ? "active" : ""}" data-checkpoint="${esc(cp.t)}">${esc(cp.label)}</button>`).join("")}</div>
-      <svg id="timeline-svg" data-testid="timeline-svg" viewBox="0 0 ${W} ${H}">
+      <div class="seg-group" aria-label="Timeline dates">${firstEvidence == null ? "" : `<button class="seg ${scrubTs === firstEvidence ? 'active' : ''}" data-checkpoint="${new Date(firstEvidence).toISOString()}">First contributing post</button>`}${c.checkpoints.map(cp => `<button class="seg ${named === cp ? "active" : ""}" data-checkpoint="${esc(cp.t)}">${esc(cp.label)}</button>`).join("")}</div>
+      <svg id="timeline-svg" tabindex="0" role="slider" aria-label="Date on the forecast timeline" aria-valuemin="${Math.round(tMin)}" aria-valuemax="${Math.round(tMax)}" aria-valuenow="${Math.round(scrubTs)}" aria-valuetext="${curDate}" data-testid="timeline-svg" viewBox="0 0 ${W} ${H}">
         <defs>
           <pattern id="fut-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <line x1="0" y1="0" x2="0" y2="6" stroke="#D8D1C3" stroke-width="1.2" />
@@ -2239,28 +2285,30 @@ function renderInspector() {
         </defs>
         ${probGrid}
         <rect x="${cx.toFixed(1)}" y="${PT}" width="${Math.max(0, (W - PR) - cx).toFixed(1)}" height="${(RUG_BOT - PT).toFixed(1)}" fill="url(#fut-hatch)" opacity="0.55" />
-        ${(W - PR) - cx > 54 ? `<text x="${(cx + 6).toFixed(1)}" y="${PT + 11}" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="#635E55">future</text>` : ''}
+        ${(W - PR) - cx > 54 ? `<text x="${(cx + 6).toFixed(1)}" y="${PT + 11}" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="#635E55">after selected date</text>` : ''}
 
         ${venueCurvesSVG}
-        <path d="${allPath}" fill="none" stroke="#9A9386" stroke-width="1.3" stroke-dasharray="4 3" />
         <path data-curve="prior-only" d="${priorPath}" fill="none" stroke="#756E62" stroke-width="1.8" stroke-dasharray="2 4"><title>50% prior · no contributing posts</title></path>
         <path data-curve="archive" d="${twPath}" fill="none" stroke="#0F5C54" stroke-width="2.5" />
 
         <line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${PT}" y2="${RUG_BOT}" stroke="#171715" stroke-width="1.2" stroke-dasharray="2 2" />
         ${cursorMarkersSVG}
+        <text x="${W - PR + 11}" y="10" font-size="9.5" fill="#635E55">Last shown</text>
         ${endLabelsSVG}
 
         <line x1="${PL}" x2="${W - PR}" y1="${yStance(0)}" y2="${yStance(0)}" stroke="#C5BEB0" stroke-width="1" />
         <text x="${PL - 8}" y="${RUG_TOP + 6}" text-anchor="end" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="#157347">+1</text>
         <text x="${PL - 8}" y="${yStance(0) + 3}" text-anchor="end" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="#635E55">0</text>
         <text x="${PL - 8}" y="${RUG_BOT}" text-anchor="end" font-size="9.5" font-family="IBM Plex Mono, monospace" fill="#B42318">−1</text>
-        <text x="${W - PR + 11}" y="${yStance(0) + 3}" font-size="10" fill="#635E55">Tweet stance</text>
+        <text x="${W - PR + 11}" y="${yStance(0) + 3}" font-size="10" fill="#635E55">Direction</text>
+        <text x="${W - PR + 11}" y="${RUG_BOT + 11}" font-size="10" fill="#635E55">Excluded</text>
         ${tweetDots}
 
-        <text x="${PL}" y="${H - 8}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${d0}</text>
-        <text x="${(PL + W - PR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${dMid}</text>
-        <text x="${W - PR}" y="${H - 8}" text-anchor="end" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${d1} (price endpoint)</text>
+        <text x="${PL}" y="${H - 8}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${narrow ? d0.slice(0,7) : d0}</text>
+        <text x="${(PL + W - PR) / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${narrow ? "" : dMid}</text>
+        <text x="${W - PR}" y="${H - 8}" text-anchor="end" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="#635E55">${narrow ? d1.slice(0,7) : d1} (price endpoint)</text>
       </svg>
+      <p class="timeline-key">Steps show sampled market quotes. Colored stems show contributing posts. Gray dots show the excluded sample. Select a dot to read its source.</p>
     </div>
 
     <div class="cv-section">
@@ -2287,6 +2335,9 @@ function renderInspector() {
       </div>
     </div>
 
+    <section class="evidence-flow" aria-label="Post selection at the current checkpoint">
+      <h3>From search to score</h3>${flowRows}
+    </section>
     <div class="evidence-head">
       <h3>Tweet evidence · ${activeCount} contributing</h3>
       <div class="seg-group" id="tw-segs">
@@ -2311,7 +2362,23 @@ function renderInspector() {
   el.querySelectorAll("[data-checkpoint]").forEach(btn => {
     btn.addEventListener("click", () => { scrubTs = Date.parse(btn.dataset.checkpoint); renderInspector(); });
   });
+  el.querySelector("#timeline-date").addEventListener("change", e => {
+    const day = e.currentTarget.valueAsNumber;
+    if (!Number.isFinite(day)) return;
+    scrubTs = Math.max(tMin, Math.min(tMax, day + scrubTs % 86400000));
+    renderInspector();
+    document.getElementById("timeline-date").focus({preventScroll:true});
+  });
   const svg = document.getElementById("timeline-svg");
+  svg.addEventListener("keydown", (e) => {
+    const days = { ArrowLeft: -1, ArrowRight: 1, PageDown: -7, PageUp: 7 };
+    if (!(e.key in days) && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    scrubTs = e.key === "Home" ? tMin : e.key === "End" ? tMax :
+      Math.max(tMin, Math.min(tMax, scrubTs + days[e.key] * 86400000));
+    renderInspector();
+    document.getElementById("timeline-svg").focus({preventScroll:true});
+  });
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.target.classList.contains("tweet-dot")) return;
     isScrubbing = true;
@@ -2340,6 +2407,9 @@ function renderInspector() {
       }
     });
   });
+  el.querySelectorAll("[data-stage]").forEach(btn => {
+    btn.addEventListener("click", () => { tweetFilter = btn.dataset.stage; renderInspector(); });
+  });
   el.querySelectorAll("#tw-segs .seg").forEach(btn => {
     btn.addEventListener("click", () => { tweetFilter = btn.dataset.tf; renderInspector(); });
   });
@@ -2362,67 +2432,10 @@ window.addEventListener("pointermove", (ev) => {
 });
 window.addEventListener("pointerup", () => { isScrubbing = false; });
 
-function breakdownRowHTML(name, evals, groupStart=false, glyphHtml="") {
-  const trCls = groupStart ? ' class="group-start"' : "";
-  if (!evals.length) {
-    return `<tr${trCls}><td>${glyphHtml}${esc(name)}</td><td class="num">0</td><td class="num">0</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>`;
-  }
-  const avgM = evals.reduce((a, e) => a + e.bMkt, 0) / evals.length;
-  const avgT = evals.reduce((a, e) => a + e.bTw, 0) / evals.length;
-  const avgD = avgM - avgT;
-  const moved = evals.filter(e => Math.abs((e.pTw ?? 0.5) - 0.5) >= 0.05).length;
-  const twW = evals.filter(e => e.bDiff > 0.005).length;
-  const mW = evals.filter(e => e.bDiff < -0.005).length;
-  const dStyle = avgD > 0.005 ? "color:var(--yes);font-weight:700" : avgD < -0.005 ? "color:var(--no);font-weight:700" : "";
-  const closerStr = avgD > 0.005 ? `TW +${avgD.toFixed(2)}` : avgD < -0.005 ? `Mkt +${Math.abs(avgD).toFixed(2)}` : "Tied";
-  return `<tr${trCls}><td>${glyphHtml}${esc(name)}</td><td class="num">${evals.length}</td><td class="num">${moved}</td><td class="num">${avgM.toFixed(3)}</td><td class="num">${avgT.toFixed(3)}</td><td class="num" style="${dStyle}">${closerStr}</td><td class="num">${twW} / ${mW}</td></tr>`;
-}
-
-function evalPlatformSlice(platKey) {
-  const out = [];
-  for (const c of CLAIMS) {
-    const leg = c.venues.find(v => v.platform === platKey);
-    if (!leg) continue;
-    const pLeg = c.headline.venue_p ? c.headline.venue_p[platKey] : null;
-    if (pLeg == null) continue;
-    const base = evalClaimHeadline(c);
-    const bMkt = Math.pow(pLeg - leg.y, 2);
-    out.push({
-      bMkt,
-      bTw: base.bTw,
-      bDiff: bMkt - base.bTw,
-      pTw: base.pTw,
-      nAuthors: base.nAuthors,
-    });
-  }
-  return out;
-}
+__BREAKDOWN_JS__
 
 function renderAppendix() {
-  const rows = [];
-  rows.push(breakdownRowHTML(`All ${CLAIMS.length} questions`, CLAIMS.map(evalClaimHeadline), false));
-  rows.push(breakdownRowHTML("Multi-venue matched (2–3 markets)", CLAIMS.filter(c => c.n_venues >= 2).map(evalClaimHeadline), false));
-  rows.push(breakdownRowHTML("Clean post-cutoff (≥ Oct 14, 2026)", CLAIMS.filter(c => c.is_clean_post_cutoff).map(evalClaimHeadline), false));
-
-  SEVEN_DOMAINS.forEach((d, idx) => {
-    rows.push(breakdownRowHTML(
-      d.label,
-      CLAIMS.filter(c => c.domain === d.key).map(evalClaimHeadline),
-      idx === 0
-    ));
-  });
-
-  ["polymarket", "kalshi", "manifold"].forEach((p, idx) => {
-    rows.push(breakdownRowHTML(
-      PLAT[p].label,
-      evalPlatformSlice(p),
-      idx === 0,
-      inlineGlyph(p, 9) + " "
-    ));
-  });
-
-  document.querySelector("#table-breakdown tbody").innerHTML = rows.join("");
-
+  renderAccuracyBreakdown(visibleClaims());
   const controlCopy = {
     physical_truncation: {
       name: "Future-data cutoff test",
@@ -2465,11 +2478,17 @@ function updateAll() {
   renderAppendix();
 }
 
+document.getElementById("browse-questions").addEventListener("click", e => {
+  const open = document.querySelector(".index-rail").classList.toggle("expanded");
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+});
+window.matchMedia("(max-width: 600px)").addEventListener("change", renderInspector);
 document.getElementById("search-input").addEventListener("input", (e) => {
   searchQ = e.target.value.trim().toLowerCase();
   renderFilterBars();
   renderClaimList();
   renderInspector();
+  renderAccuracyBreakdown(visibleClaims());
 });
 
 window.addEventListener("keydown", (e) => {
