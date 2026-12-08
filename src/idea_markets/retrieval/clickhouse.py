@@ -28,6 +28,11 @@ WINDOW = """created_at BETWEEN parseDateTime64BestEffort({start:String}, 6, 'UTC
         AND parseDateTime64BestEffort({end:String}, 6, 'UTC')"""
 
 
+# export_tweets lacks the serving projection's is_retweet column. Its ETL also
+# recognizes native archive "RT @" text when the retweeted ID is missing.
+EXPORT_ORIGINAL = "retweeted_tweet_id IS NULL AND NOT startsWith(full_text, 'RT @')"
+
+
 class ClickHouse:
     """Use with a fixed local snapshot for the duration of a study run."""
 
@@ -35,7 +40,10 @@ class ClickHouse:
         self.snapshot_id = snapshot_id
         self.http = httpx.Client(
             base_url=endpoint or os.environ.get("CLICKHOUSE_URL", "http://127.0.0.1:8123/"),
-            auth=(os.environ.get("CLICKHOUSE_USER", "default"), os.environ.get("CLICKHOUSE_PASSWORD", "")),
+            auth=(
+                os.environ.get("CLICKHOUSE_USER", "default"),
+                os.environ.get("CLICKHOUSE_PASSWORD", ""),
+            ),
             timeout=60,
             transport=transport,
             trust_env=False,
@@ -90,6 +98,34 @@ class ClickHouse:
         )
         return [r["tweet_id"] for r in rows]
 
+    def claim_lexical(self, query, start, end, limit):
+        """Require the subject and event, then rank by additional qualifiers within this bin."""
+        patterns = query.patterns
+        params = {f"group{i}": pattern for i, pattern in enumerate(patterns)}
+        checks = [f"match(full_text, {{group{i}:String}})" for i in range(len(patterns))]
+        required = " AND ".join(checks[: query.required_count])
+        if query.alternative_patterns:
+            alternative = []
+            for i, pattern in enumerate(query.alternative_patterns):
+                params[f"alt{i}"] = pattern
+                alternative.append(f"match(full_text, {{alt{i}:String}})")
+            required = "(" + required + ") OR (" + " AND ".join(alternative) + ")"
+        score = " + ".join("toUInt16(" + check + ")" for check in checks)
+        rows = self._rows(
+            f"""
+            SELECT tweet_id, count() OVER () AS total_matches
+            FROM community_archive.tweets_serving
+            PREWHERE is_retweet=0 AND {WINDOW}
+            WHERE {required}
+            ORDER BY ({score}) DESC, cityHash64(tweet_id), tweet_id LIMIT {{k:UInt32}}
+            """,
+            **params,
+            start=utc(start),
+            end=utc(end),
+            k=limit,
+        )
+        return [r["tweet_id"] for r in rows], int(rows[0]["total_matches"]) if rows else 0
+
     def export_ids(self, ids, start, end):
         if not ids:
             return set()
@@ -98,7 +134,9 @@ class ClickHouse:
             """
             SELECT tweet_id FROM community_archive.export_tweets
             WHERE tweet_id IN (SELECT arrayJoin(JSONExtract({ids:String}, 'Array(String)')))
-            AND retweeted_tweet_id IS NULL AND """
+            AND """
+            + EXPORT_ORIGINAL
+            + """ AND """
             + WINDOW,
             ids=sorted(set(ids)),
             start=utc(start),
@@ -120,7 +158,9 @@ class ClickHouse:
                    arrayMap(u -> coalesce(u.2, u.1), urls) AS expanded_urls
             FROM community_archive.export_tweets
             WHERE tweet_id IN (SELECT arrayJoin(JSONExtract({ids:String}, 'Array(String)')))
-              AND retweeted_tweet_id IS NULL
+              AND """
+            + EXPORT_ORIGINAL
+            + """
               AND created_at <= parseDateTime64BestEffort({end:String}, 6, 'UTC')
         """,
             ids=sorted(set(ids)),

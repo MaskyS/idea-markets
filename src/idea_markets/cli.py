@@ -10,7 +10,7 @@ import typer
 
 from idea_markets import ARCHIVE_SNAPSHOT_MAX_UTC, PINNED_JEV_MODEL, SCHEMA_VERSION
 from idea_markets.pipeline import run_live_mini_pilot, run_offline_e2e
-from idea_markets.report.explorer import build_live_explorer
+from idea_markets.report.explorer import DEFAULT_SCORE_BUDGET, build_live_explorer
 
 app = typer.Typer(
     name="idea-markets",
@@ -69,8 +69,8 @@ def build_explorer(
     out: Annotated[Path, typer.Option("--out", help="Output directory")] = Path("outputs"),
     per_domain: Annotated[int, typer.Option("--per-domain", min=1, max=15)] = 5,
     max_total: Annotated[int, typer.Option("--max-total", min=7, max=70)] = 35,
-    max_tweets: Annotated[int, typer.Option("--max-tweets", min=1, max=60)] = 28,
-    semantic: Annotated[bool, typer.Option("--semantic/--no-semantic")] = False,
+    max_tweets: Annotated[int, typer.Option("--max-tweets", min=1, max=1000, help="Maximum posts sent to Jev per claim.")] = DEFAULT_SCORE_BUDGET,
+    semantic: Annotated[bool, typer.Option("--semantic/--no-semantic")] = True,
     verify_jev: Annotated[bool, typer.Option("--verify-jev/--no-verify-jev")] = True,
 ) -> None:
     """Build the stratified 7-domain cross-venue Explorer across Polymarket, Kalshi & Manifold."""

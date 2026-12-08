@@ -17,6 +17,50 @@ from idea_markets.contracts import (
     assert_no_outcome_fields,
     sha256_canonical,
 )
+from idea_markets.stance.confirmation import VERSION as CONFIRMATION_VERSION
+
+EXPLORER_EVIDENCE_POLICY = "explorer-evidence-v2"
+DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v1"
+FROZEN_EVIDENCE_POLICY = "study-spec-section-4"
+EVIDENCE_ACTS = ("own_forecast", "primary_evidence")
+
+
+def explorer_exclusion(rel, act, already_done, direction):
+    """Classify a scored candidate before the Explorer's time, context and echo filters."""
+    if rel < 0.5:
+        return "low relevance"
+    if already_done >= 0.5:
+        return "already decided"
+    if act not in EVIDENCE_ACTS:
+        return "other speech act"
+    if direction == 0:
+        return "no direction"
+    return None
+
+
+def direct_candidate_exclusion(j):
+    reason = explorer_exclusion(j.rel, j.act, j.already_done, j.direction)
+    if reason:
+        return reason
+    if j.act != "own_forecast":
+        return "not an own forecast"
+    return None
+
+
+def direct_exclusion(j):
+    reason = direct_candidate_exclusion(j)
+    if reason:
+        return reason
+    c = j.confirmation
+    if c is None or c.version != CONFIRMATION_VERSION:
+        return "confirmation missing"
+    if c.voice != "forecast" or c.voice_probs.get("forecast", 0) < 0.70:
+        return "author forecast unconfirmed"
+    if c.position == "insufficient" or c.position_probs.get(c.position, 0) < 0.70:
+        return "contract position unclear"
+    if c.position != ("yes" if j.direction > 0 else "no"):
+        return "direction disagrees"
+    return None
 
 
 def log_odds(p):
@@ -65,9 +109,16 @@ def aggregate(
     variant=SignalVariant.NOECHO,
     z_vol=0.0,
     calibration=None,
+    evidence_policy=FROZEN_EVIDENCE_POLICY,
 ):
     """z_vol is a caller-supplied, historically standardized attention covariate; zero is neutral."""
     variant = SignalVariant(variant)
+    if evidence_policy not in (
+        FROZEN_EVIDENCE_POLICY,
+        EXPLORER_EVIDENCE_POLICY,
+        DIRECT_FORECAST_POLICY,
+    ):
+        raise ValueError("unknown evidence policy")
     if not (
         0 <= prior_pi <= 1
         and 0 <= rho <= 1
@@ -97,6 +148,12 @@ def aggregate(
         ids.add(j.tweet_id)
         if j.context_tier != 1 and variant != SignalVariant.TIER1_AND_TIER2:
             continue
+        if evidence_policy == EXPLORER_EVIDENCE_POLICY and explorer_exclusion(
+            j.rel, j.act, j.already_done, j.direction
+        ):
+            continue
+        if evidence_policy == DIRECT_FORECAST_POLICY and direct_exclusion(j):
+            continue
         echo = j.echo_tier != EchoTier.NONE
         eligible += 1
         echoes += int(echo)
@@ -104,7 +161,7 @@ def aggregate(
             variant not in (SignalVariant.ALL, SignalVariant.ECHO_ONLY) and echo
         ):
             continue
-        act = sum(j.act_probs.get(k, 0.0) for k in ("own_forecast", "primary_evidence"))
+        act = sum(j.act_probs.get(k, 0.0) for k in EVIDENCE_ACTS)
         if not 0 <= act <= 1 + 1e-5:
             raise ValueError("invalid forecast/evidence probability")
         evidence = j.rel * min(1.0, act) * (1 - 0.5 * j.conditional)
@@ -141,6 +198,8 @@ def aggregate(
     else:
         probability = q
     config = [prior_k0, half_life_days, rho, checkpoint.embargo_seconds, variant.value]
+    if evidence_policy != FROZEN_EVIDENCE_POLICY:
+        config.append(evidence_policy)
     if calibration is not None:
         config.extend(
             [

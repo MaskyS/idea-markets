@@ -39,6 +39,7 @@ from idea_markets.retrieval.clickhouse import ClickHouse
 from idea_markets.retrieval.hybrid import retrieve
 from idea_markets.retrieval.semantic import SemanticSearch
 from idea_markets.signal.aggregator import aggregate
+from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
 from idea_markets.stance.jev import JevScorer
 from idea_markets.venues.base import HttpClient, RawCache, VenueError, VenueResolution, as_of_price
 from idea_markets.venues.kalshi import (
@@ -94,13 +95,6 @@ STOPWORDS = frozenset(
 )
 
 
-def _negate_question(q: str) -> str:
-    q_s = q.strip()
-    if q_s.lower().startswith("will "):
-        return "Will it NOT be the case that " + q_s[5:]
-    return "It is NOT true that: " + q_s
-
-
 def _extract_predicate_and_aliases(title: str) -> tuple[str, list[str]]:
     tokens = re.findall(r"[A-Za-z0-9][A-Za-z0-9\-']{2,}", title)
     informative = [t for t in tokens if t.lower() not in STOPWORDS]
@@ -117,11 +111,23 @@ def _extract_predicate_and_aliases(title: str) -> tuple[str, list[str]]:
 
 def _listing_to_claim_rule(listing: MarketListing, cluster_id: str) -> ClaimRule:
     predicate, aliases = _extract_predicate_and_aliases(listing.title)
+    question = listing.title.strip()
+    side = listing.description.strip() if listing.platform == Platform.KALSHI else ""
+    if side:
+        # Discovery can already have appended Kalshi's yes_sub_title to the event question.
+        question = question.removesuffix(f" ({side})")
+        target = f'The YES contract is "{side}" for the question "{question}".'
+        positive = f"{target} This contract will pay YES."
+        negative = f"{target} This contract will pay NO."
+    else:
+        positive = f'The answer to "{question}" will be YES.'
+        negative = f'The answer to "{question}" will be NO.'
     return ClaimRule(
         claim_id=listing.listing_key,
         cluster_id=cluster_id,
-        canonical_question=listing.title,
-        negated_question=_negate_question(listing.title),
+        canonical_question=positive,
+        negated_question=negative,
+        native_question=f"{question} ({side})" if side else question,
         subject=predicate,
         predicate=predicate,
         aliases=aliases,
@@ -130,7 +136,11 @@ def _listing_to_claim_rule(listing: MarketListing, cluster_id: str) -> ClaimRule
         domain=listing.domain,
         open_ts=listing.open_ts,
         scheduled_deadline_ts=listing.scheduled_close_ts,
-        rule_sha256=listing.rules_sha256 or sha256_canonical(listing.title),
+        rule_version="binary-claim-v2",
+        rule_sha256=sha256_canonical([
+            positive, negative, listing.scheduled_close_ts,
+            REVIEWED_YES_CONDITIONS.get(listing.listing_key), listing.rules_sha256,
+        ]),
     )
 
 

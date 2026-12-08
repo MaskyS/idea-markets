@@ -4,8 +4,14 @@
 
 Explore 35 resolved questions across seven domains. Compare Polymarket, Kalshi, and Manifold price histories with forecasts derived from public Community Archive posts. Select a claim and scrub its timeline to see which prices and posts contribute at each checkpoint.
 
-The December 8, 2026 pilot includes 22 claims listed on multiple venues. Eight have at least one exact or polarity-reversed counterpart. The Explorer labels related contracts with different deadlines or thresholds separately. Nine headline checkpoints fall after the stance model’s release. The wording-negation control failed in this run, so treat the scores as exploratory.
+The Explorer follows the same 35 resolved claims as the December 8 pilot. Twenty-two have multiple venues and eight have an exact or polarity-reversed counterpart. The primary view pools direct forecasts. A second, independent Jev request must classify the post as the author’s own forecast and agree with the original YES or NO direction. “Forecasts + related evidence” also includes observations and first-pass model judgments. Both views retain the 14-day half-life, one-author cap, and prior weight of five. With zero contributors the displayed 50% is entirely the prior.
 
+The refreshed run scored 1,828 claim–post pairs. Eight claims had direct-forecast contributors at their headlines. An independent AI review found eight exact author forecasts among the 16 contributing pairs, seven related or attributed items, and one insufficient item. The reviewed posts carry those notes on the site. The three-post negation check missed its tolerance (0.085 vs 0.05).
+
+Each claim shows the contract wording, retrieval queries, window counts, score budget, and individual exclusion reasons. Select a named checkpoint to see the scored comparison. Between checkpoints the slider replays posts from the selected sample. The dates of the checkpoints depend on the observed price history. Nine headlines occur after the stance model release. These are exploratory comparisons on resolved markets.
+
+- [Retrieval audit and matched-budget experiments](RETRIEVAL_AUDIT.md)
+- [Stance audit and model errors](STANCE_AUDIT.md)
 - [Study specification](STUDY_SPEC.md)
 - [Market matching audit](site/multivenue_audit.md)
 - [Source and data audit](AUDIT_AND_BRIEF.md)
@@ -28,7 +34,14 @@ python3 -m http.server 8000 --directory _site
 
 This build downloads the Archive’s current public Parquet release (about 2.4 GB in December 2026), verifies its checksums, and joins evidence IDs to public posts. The site credits each available author and links to the original post. The scored snapshot in Git contains analysis fields and content hashes. GitHub Pages builds on pushes to main and can be rebuilt manually from the Publish Explorer workflow.
 
-A new live research run also requires a compatible local Community Archive ClickHouse projection and a TypeSafe key. Set `CLICKHOUSE_URL`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `TYPESAFE_API_KEY` in the environment. See `uv run idea-markets build-explorer --help` for sampling and scoring options.
+A new live research run also requires a compatible local Community Archive ClickHouse projection and a TypeSafe key. Set `CLICKHOUSE_URL`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`, and `TYPESAFE_API_KEY` in the environment. The live Explorer searches each claim from listing open to the final checkpoint embargo, queries the semantic service for IDs, intersects them with the local export, and retains at most 192 posts per claim for the first scoring pass. HTTP, semantic-neighbor, and model caches in the output directory allow reruns to reuse previous calls. To regenerate the score-only snapshot after reviewing a run:
+
+```sh
+uv run --locked idea-markets build-explorer --out outputs
+uv run --locked python scripts/freeze_snapshot.py outputs/explorer_data.json site/snapshot.json
+```
+
+The first pass uses TypeSafe's Noul, Choice and Score outputs. The second pass uses two Choice outputs from the same pinned model and never receives the first judgment, market price or resolution. A fresh inference or semantic index may produce different results. The published snapshot preserves the scores used in this run. [TypeSafe HTTP API](https://docs.typesafe.ai/api) · [Archive semantic API and model](https://github.com/TheExGenesis/community-archive/blob/main/docs/api-doc.md#semantic-search-api) · [Semantic search implementation](https://github.com/TheExGenesis/CA_embeddings_infra/blob/main/src/api/embeddings.ts)
 
 ## Attribution
 

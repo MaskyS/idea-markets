@@ -11,7 +11,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any
+from math import isclose
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -183,6 +184,7 @@ class ClaimRule(StrictModel):
     cluster_id: str
     canonical_question: str
     negated_question: str
+    native_question: str = ""
     subject: str = ""
     predicate: str = ""
     aliases: list[str] = Field(default_factory=list)
@@ -294,9 +296,36 @@ class CandidateTweet(StrictModel):
         return _ensure_utc(v)
 
 
+class ForecastConfirmation(StrictModel):
+    version: str
+    request_sha256: str
+    position: Literal["yes", "no", "insufficient"]
+    position_probs: dict[str, float]
+    voice: Literal["forecast", "other"]
+    voice_probs: dict[str, float]
+    input_tokens: int = Field(ge=0)
+    output_tokens: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _valid_choices(self) -> ForecastConfirmation:
+        for choice, probs, labels in (
+            (self.position, self.position_probs, {"yes", "no", "insufficient"}),
+            (self.voice, self.voice_probs, {"forecast", "other"}),
+        ):
+            if (
+                set(probs) != labels
+                or any(not 0 <= value <= 1 for value in probs.values())
+                or not isclose(sum(probs.values()), 1, abs_tol=1e-5)
+                or probs[choice] < max(probs.values()) - 1e-5
+            ):
+                raise ValueError("Invalid confirmation distribution")
+        return self
+
+
 class JevJudgment(StrictModel):
     """S5 TypeSafe Jev System One structured per-tweet judgment (no outcome leakage)."""
 
+    request_sha256: str | None = None
     judgment_key: str  # sha256(model_id|question_version|claim_id|tweet_id|variant)
     claim_id: str
     tweet_id: str
@@ -321,6 +350,7 @@ class JevJudgment(StrictModel):
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+    confirmation: ForecastConfirmation | None = None
 
     @field_validator("tweet_created_at")
     @classmethod

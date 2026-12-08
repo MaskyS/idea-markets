@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import math
-import re
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from statistics import fmean
@@ -22,7 +22,6 @@ from idea_markets.contracts import (
     CheckpointSpec,
     ClaimRule,
     EchoTier,
-    MarketListing,
     PricePoint,
     SignalVariant,
 )
@@ -38,10 +37,18 @@ from idea_markets.matching.cross_venue import (
 )
 from idea_markets.pipeline import _InMemoryFileCorpus, _listing_to_claim_rule
 from idea_markets.retrieval.clickhouse import ClickHouse
-from idea_markets.retrieval.hybrid import retrieve
+from idea_markets.retrieval.hybrid import copy_clusters, retrieve
+from idea_markets.retrieval.query import build_query
 from idea_markets.retrieval.semantic import SemanticSearch
-from idea_markets.signal.aggregator import aggregate
-from idea_markets.stance.jev import JevScorer
+from idea_markets.signal.aggregator import (
+    DIRECT_FORECAST_POLICY,
+    EXPLORER_EVIDENCE_POLICY,
+    aggregate,
+    direct_exclusion,
+    explorer_exclusion,
+)
+from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
+from idea_markets.stance.jev import VERSION, JevScorer
 from idea_markets.venues.base import HttpClient, RawCache, as_of_price
 
 CLEAN_CUTOFF_DT = datetime.fromisoformat(PINNED_JEV_RELEASE_UTC)
@@ -49,7 +56,7 @@ ARCHIVE_MAX_DT = datetime.fromisoformat(ARCHIVE_SNAPSHOT_MAX_UTC)
 
 BIN_WIDTH = timedelta(days=30)
 MAX_STALENESS = timedelta(days=30)
-MAX_RETRIEVAL_WINDOW = timedelta(days=365)
+DEFAULT_SCORE_BUDGET = 192
 EXACT_GRADES = frozenset({"anchor", "A_exact", "A_invertible"})
 GRADE_LABELS: dict[str, str] = {
     "anchor": "Anchor",
@@ -89,52 +96,80 @@ def _window_points(points: list[PricePoint], t0: datetime, t1: datetime) -> list
     return ([before[-1]] if before else []) + inside
 
 
-def _build_query_rule(listing: MarketListing) -> ClaimRule:
-    rule = _listing_to_claim_rule(listing, listing.listing_key)
-    title = listing.title
-    entities = re.findall(
-        r"\b(?:GPT-?\d|Claude|Gemini|DeepSeek|Grok|Llama|OpenAI|Anthropic|xAI|AGI|IMO|"
-        r"LK-?99|superconductor|Riemann|H5N1|FDA|Nobel|fusion|Mars|"
-        r"Nvidia|Tesla|Apple|TikTok|SpaceX|Starship|Robotaxi|FSD|Jensen|Altman|"
-        r"Bitcoin|BTC|Ethereum|ETH|Solana|SOL|MicroStrategy|Coinbase|ETF|"
-        r"Fed|FOMC|CPI|inflation|recession|Powell|tariff|GDP|"
-        r"Trump|Biden|Harris|Vance|Mamdani|Senate|House|"
-        r"Iran|Israel|Ukraine|Russia|Zelenskyy|Putin|China|Taiwan|Gaza|ceasefire|"
-        r"Khamenei|Hezbollah|NATO|Romania|Pope|AI)\b",
-        title,
-        flags=re.IGNORECASE,
+def _retrieve_evidence(rule, checkpoint, checkpoint_times, store, semantic, budget):
+    """Partition the listing lifetime before searching, closing a bin at each scored checkpoint."""
+    if budget < 1:
+        raise ValueError("The scoring budget must be positive")
+    embargo = timedelta(seconds=checkpoint.embargo_seconds)
+    step = timedelta(microseconds=1)
+    start = rule.open_ts
+    stops = sorted({t - embargo for t in checkpoint_times if t - embargo >= start})
+    windows = []
+    for stop in stops:
+        # Reserve a separate bin for the signal's last half-life at each named checkpoint.
+        recent_start = max(start, stop - timedelta(days=14) + step)
+        while start < recent_start:
+            end = min(start + BIN_WIDTH - step, recent_start - step)
+            windows.append((start, end, False))
+            start = end + step
+        windows.append((start, stop, True))
+        start = stop + step
+    query = build_query(rule)
+    counts = []
+    chosen = []
+    # Weight each checkpoint's recent bin twice; give rounding ties to later windows.
+    weights = [2 if recent else 1 for _, _, recent in windows]
+    total_weight = sum(weights)
+    quotas = [budget * w // total_weight for w in weights]
+    remainder_order = sorted(
+        range(len(windows)), key=lambda i: (budget * weights[i] % total_weight, i), reverse=True
     )
-    aliases = list(dict.fromkeys([*entities, rule.predicate, *rule.aliases]))[:4]
-    pred = aliases[0] if aliases else rule.predicate
-    return rule.model_copy(update={"predicate": pred, "aliases": aliases[1:]})
-
-
-def _balanced_candidates(raw_cands: list[Any], max_total: int) -> list[Any]:
-    """Round-robin top-RRF candidates across every 30-day bin so tweets span the claim lifetime."""
-    by_bin: dict[str, list[Any]] = {}
-    graph_fallback: list[Any] = []
-    for cand in raw_cands:
-        if cand.time_bin:
-            by_bin.setdefault(cand.time_bin, []).append(cand)
-        else:
-            graph_fallback.append(cand)
-    queues = [
-        sorted(by_bin[k], key=lambda x: (-x.rrf_score, x.created_at)) for k in sorted(by_bin)
-    ]
-    picked: list[Any] = []
-    depth = 0
-    while len(picked) < max_total and any(depth < len(q) for q in queues):
-        for q in queues:
-            if depth < len(q) and len(picked) < max_total:
-                picked.append(q[depth])
-        depth += 1
-    if len(picked) < max_total and graph_fallback:
-        picked_ids = {c.tweet_id for c in picked}
-        for c in sorted(graph_fallback, key=lambda x: x.created_at):
-            if c.tweet_id not in picked_ids and len(picked) < max_total:
-                picked.append(c)
-                picked_ids.add(c.tweet_id)
-    return sorted(picked, key=lambda c: c.created_at)
+    for i in remainder_order[: budget - sum(quotas)]:
+        quotas[i] += 1
+    for (start, end, recent), quota in zip(windows, quotas, strict=True):
+        # Fix each allocation before looking at results. Later bins cannot displace early hits.
+        if quota == 0:
+            counts.append({"start": start.isoformat(), "end": end.isoformat(), "skipped": True})
+            continue
+        diag = {}
+        window_rule = rule.model_copy(update={"open_ts": start})
+        window_cp = checkpoint.model_copy(update={"t_utc": end + embargo})
+        pool = retrieve(
+            window_rule,
+            window_cp,
+            store,
+            semantic=semantic,
+            bin_width=BIN_WIDTH,
+            limit=min(1000, max(40, quota * 3)),
+            diagnostics=diag,
+        )
+        # Parents and quoted posts supply context. Only ranked primary hits use scoring slots.
+        ranked = sorted(
+            (r for r in pool if r.channel != "graph"),
+            key=lambda r: (-r.rrf_score, r.created_at, r.tweet_id),
+        )
+        picked = ranked[:quota]
+        counts.append(
+            {
+                **diag["bins"][0],
+                "recent_checkpoint_bin": recent,
+                "score_budget": quota,
+                "scored": len(picked),
+            }
+        )
+        chosen.extend(picked)
+    candidates = sorted(chosen, key=lambda r: (r.created_at, r.tweet_id))
+    clusters = copy_clusters(candidates)
+    for row in candidates:
+        row.copy_cluster_id = clusters[row.tweet_id]
+    return candidates, {
+        "query": query.describe(),
+        "mode": "hybrid" if semantic else "lexical",
+        "score_budget": budget,
+        "bins": counts,
+        "archive_snapshot": getattr(store, "snapshot_id", None),
+        "channels_scored": dict(Counter(row.channel for row in candidates)),
+    }
 
 
 def _leg_outcome(leg: VenueLeg) -> int:
@@ -206,8 +241,8 @@ def build_live_explorer(
     *,
     per_domain: int = 5,
     max_total: int = 35,
-    max_tweets_per_claim: int = 28,
-    use_semantic: bool = False,
+    max_tweets_per_claim: int = DEFAULT_SCORE_BUDGET,
+    use_semantic: bool = True,
     verify_with_jev: bool = True,
 ) -> dict[str, Any]:
     """Discover stratified cross-venue canonical claims, score local tweets, render explorer."""
@@ -216,8 +251,8 @@ def build_live_explorer(
 
     client = HttpClient(cache=RawCache(output_dir / "http_cache"))
     ch = ClickHouse()
-    sem = SemanticSearch() if use_semantic else None
-    scorer = JevScorer(output_dir / "jev_cache", offline=False, workers=16)
+    sem = SemanticSearch(cache_dir=output_dir / "semantic_cache") if use_semantic else None
+    scorer = JevScorer(output_dir / "jev_cache", offline=False, workers=16, confirm_forecasts=True)
 
     try:
         bundles = discover_stratified_cross_venue_claims(
@@ -249,7 +284,7 @@ def build_live_explorer(
             claims_data.append(claim)
             total_tweets_scored += len(judgments)
             total_echo_tweets += sum(1 for j in judgments if j.echo_tier != EchoTier.NONE)
-            total_jev_tokens += sum(j.input_tokens + j.output_tokens for j in judgments)
+            total_jev_tokens += sum(j.input_tokens + j.output_tokens + (j.confirmation.input_tokens + j.confirmation.output_tokens if j.confirmation else 0) for j in judgments)
             polarity_conflicts.extend(
                 {
                     "canonical_id": claim["id"],
@@ -328,7 +363,7 @@ def _build_claim(
         )
     )
 
-    rule = _build_query_rule(listing)
+    rule = _listing_to_claim_rule(listing, listing.listing_key)
     span = t_star - eff_open
     raw_cps: list[tuple[str, datetime, float]] = [
         ("25% life", eff_open + span * 0.25, 0.75),
@@ -353,20 +388,10 @@ def _build_claim(
         remaining_life_frac=final_rem,
         is_clean_post_cutoff=final_t >= CLEAN_CUTOFF_DT,
     )
-    ret_open = max(eff_open, final_t - MAX_RETRIEVAL_WINDOW)
-    ret_rule = rule.model_copy(update={"open_ts": ret_open})
-    n_bins = max(1, math.ceil((final_t - ret_open) / BIN_WIDTH))
-    per_bin_cap = max(3, math.ceil(max_tweets / n_bins))
-    raw_cands = retrieve(
-        ret_rule,
-        final_cp,
-        ch,
-        semantic=sem,
-        bin_width=BIN_WIDTH,
-        limit=min(1000, per_bin_cap * 2),
+    cands, retrieval = _retrieve_evidence(
+        rule, final_cp, [t for _, t, _ in raw_cps], ch, sem, max_tweets
     )
-    cands = _balanced_candidates(raw_cands, max_tweets)
-    judgments = scorer.score(ret_rule, final_cp, cands) if cands else []
+    judgments = scorer.score(rule, final_cp, cands) if cands else []
     cand_by_id = {c.tweet_id: c for c in cands}
 
     cp_series: list[dict[str, Any]] = []
@@ -386,8 +411,9 @@ def _build_claim(
             is_clean_post_cutoff=t_cp >= CLEAN_CUTOFF_DT,
         )
         causal_j = [j for j in judgments if j.tweet_created_at <= t_cp]
-        sig_noecho = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.NOECHO)
-        sig_all = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.ALL)
+        sig_noecho = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.NOECHO, evidence_policy=DIRECT_FORECAST_POLICY)
+        sig_all = aggregate(cp_spec, causal_j, prior_pi=0.5, variant=SignalVariant.ALL, evidence_policy=DIRECT_FORECAST_POLICY)
+        broader = aggregate(cp_spec, causal_j, variant=SignalVariant.NOECHO, evidence_policy=EXPLORER_EVIDENCE_POLICY)
         bs_mkt = brier(consensus, y)
         bs_tw = brier(sig_noecho.p_tw, y)
         venue_brier = {
@@ -407,6 +433,9 @@ def _build_claim(
             "venue_brier": venue_brier,
             "p_tw_noecho": _clamp_prob(sig_noecho.p_tw),
             "p_tw_all": _clamp_prob(sig_all.p_tw),
+            "broader_p_tw_noecho": _clamp_prob(broader.p_tw),
+            "broader_n_tweets": broader.n_tweets_used,
+            "broader_n_authors": broader.n_authors,
             "n_authors": sig_noecho.n_authors,
             "n_eff": round(sig_noecho.n_eff, 2),
             "n_tweets": sig_noecho.n_tweets_used,
@@ -427,7 +456,7 @@ def _build_claim(
 
     # Exact S6 fields so live client-side Bret Victor scrubbing matches Python S6!
     tweets_view: list[dict[str, Any]] = []
-    for j in sorted(judgments, key=lambda x: x.tweet_created_at):
+    for j in sorted(judgments, key=lambda x: (x.tweet_created_at, x.tweet_id)):
         c = cand_by_id.get(j.tweet_id)
         if c is None:
             continue
@@ -445,12 +474,22 @@ def _build_claim(
                 "time_bin": c.time_bin,
                 "text": c.full_text,
                 "parent_text": c.parent_text,
+                "quoted_text": c.quoted_text,
                 "channel": c.channel,
-                "rel": _clamp_prob(j.rel),
-                "act_weight": _clamp_prob(act_w),
-                "cond": _clamp_prob(j.conditional),
-                "direction": round(max(-1.0, min(1.0, float(j.direction))), 4),
-                "acquiescence": _clamp_prob(j.acquiescence),
+                "request_sha256": j.request_sha256,
+                "is_reply": c.is_reply,
+                "has_media": c.has_media,
+                "missing_parent": bool(c.is_reply and not c.parent_text),
+                "missing_quote": bool(c.quoted_tweet_id and not c.quoted_text),
+                "rel": j.rel,
+                "already_done": j.already_done,
+                "evidence_exclusion": explorer_exclusion(j.rel, j.act.value, j.already_done, j.direction),
+                "direct_exclusion": direct_exclusion(j),
+                "confirmation": j.confirmation.model_dump(mode="json") if j.confirmation else None,
+                "act_weight": act_w,
+                "cond": j.conditional,
+                "direction": j.direction,
+                "acquiescence": j.acquiescence,
                 "act": j.act.value,
                 "echo_tier": j.echo_tier.value,
                 "is_echo": j.echo_tier != EchoTier.NONE,
@@ -471,7 +510,11 @@ def _build_claim(
         "platforms": platforms,
         "n_venues": len(venues),
         "n_exact": sum(1 for v in venues if v["is_exact"]),
-        "query_terms": [ret_rule.predicate, *ret_rule.aliases],
+        "retrieval": retrieval,
+        "claim_scored": rule.canonical_question,
+        "native_yes_condition": REVIEWED_YES_CONDITIONS.get(rule.claim_id),
+        "scorer_version": VERSION,
+        "evidence_policy": DIRECT_FORECAST_POLICY,
         "outcome": "YES" if y == 1 else "NO",
         "y": y,
         "open_ts": eff_open.isoformat(),
@@ -484,7 +527,7 @@ def _build_claim(
         "tweets": tweets_view,
         "tweet_bins": sorted({t["time_bin"] for t in tweets_view if t["time_bin"]}),
     }
-    return claim, judgments, cands, ret_rule, final_cp
+    return claim, judgments, cands, rule, final_cp
 
 
 def _run_controls(
@@ -524,7 +567,10 @@ def _run_controls(
             bin_width=BIN_WIDTH,
             limit=max_tweets,
         )[:max_tweets]
-        return aggregate(checkpoint, scorer.score(ret_rule, checkpoint, replay))
+        return aggregate(
+            checkpoint, scorer.score(ret_rule, checkpoint, replay),
+            evidence_policy=DIRECT_FORECAST_POLICY,
+        )
 
     t_res = physical_truncation(raw_rows, final_cp, _run_trunc)
     n_res = negation_flip(ret_rule, final_cp, cands[:3], scorer)
@@ -1108,6 +1154,11 @@ _HTML_TEMPLATE = r"""<!doctype html>
   .grade-tag.exact { color: var(--twitter); }
 
   /* Linked Evidence Stream */
+  .appendix > div { min-width: 0; overflow-x: auto; }
+  .tw-review { border-left: 2px solid var(--rule); padding-left: .6rem; color: var(--ink-2); font-size: .83rem; }
+  .retrieval-info { color: var(--ink-2); font-size: .86rem; margin: .65rem 0; }
+  .retrieval-info summary { cursor: pointer; }
+  .retrieval-info p { margin: .5rem 0; line-height: 1.5; }
   .evidence-head {
     display: flex;
     justify-content: space-between;
@@ -1263,7 +1314,11 @@ _HTML_TEMPLATE = r"""<!doctype html>
   <section class="summary-band" id="tangle-bar" data-testid="kpi-grid" aria-live="polite">
     <p class="summary-lead" id="tangle-summary"></p>
     <div class="control-strip">
-      <span class="ctrl-label">How quickly tweets move off 50/50:</span>
+      <span class="preset-group" role="group" aria-label="Evidence included">
+        <button class="preset-btn" data-policy="direct">Direct forecasts</button>
+        <button class="preset-btn" data-policy="broad">Forecasts + related evidence</button>
+      </span>
+      <span class="ctrl-label">Sensitivity</span>
       <span class="preset-group" role="group" aria-label="Tweet sensitivity presets">
         <button class="preset-btn" id="pre-frozen">Cautious (default)</button>
         <button class="preset-btn" id="pre-moderate">Balanced</button>
@@ -1284,7 +1339,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
           </label>
           <label class="ctrl-group" title="Drop tweets below this on-topic relevance score">
             <span class="ctrl-label">Topic relevance floor</span>
-            <input type="range" id="sl-rel" data-testid="slider-rel" min="0" max="0.8" step="0.05" />
+            <input type="range" id="sl-rel" data-testid="slider-rel" min="0.5" max="1" step="0.05" />
             <output id="val-rel" for="sl-rel"></output>
           </label>
           <span class="ctrl-group">
@@ -1392,7 +1447,8 @@ const PARAMS = {
   halfLifeDays: 14.0,
   echoMode: "noecho",   // noecho | all | echo
   tierMode: "tier1",    // tier1 | all
-  minRel: 0.0,
+  minRel: 0.5,
+  evidenceMode: "direct",
 };
 
 let filterPlat = "all"; // all | multi | polymarket | kalshi | manifold
@@ -1425,7 +1481,8 @@ function pickInitialClaimId() {
   });
   return ranked[0].id;
 }
-let selectedId = pickInitialClaimId();
+const requestedClaim = new URLSearchParams(location.search).get("claim");
+let selectedId = CLAIMS.some(c => c.id === requestedClaim) ? requestedClaim : pickInitialClaimId();
 
 function formatVolume(v) {
   const parts = [];
@@ -1477,9 +1534,14 @@ function inlineGlyph(platform, size=10, hollow=false) {
 }
 
 // Exact mirror of Python S6 one-author-one-vote causal aggregation (STUDY_SPEC §4)
+function evidenceReason(tw, params) {
+  return params.evidenceMode === "direct" ? tw.direct_exclusion : tw.evidence_exclusion;
+}
+
 function aggregateJS(tweets, tMs, params) {
   const cutoff = tMs - 3600 * 1000;
   const seenCluster = new Set();
+  const usedIds = new Set();
   const byAuthor = new Map();
   let used = 0, eligible = 0, echoes = 0;
 
@@ -1487,7 +1549,7 @@ function aggregateJS(tweets, tMs, params) {
     const twMs = Date.parse(tw.created_at);
     if (twMs > cutoff) continue;
     if (params.tierMode === "tier1" && tw.context_tier !== 1) continue;
-    if (tw.rel < params.minRel) continue;
+    if (evidenceReason(tw, params) || tw.rel < params.minRel) continue;
     eligible++;
     if (tw.is_echo) echoes++;
     if (params.echoMode === "noecho" && tw.is_echo) continue;
@@ -1501,6 +1563,7 @@ function aggregateJS(tweets, tMs, params) {
     const w = ev * Math.pow(2, -ageDays / params.halfLifeDays);
     if (w <= 0) continue;
     seenCluster.add(cid);
+    usedIds.add(tw.tweet_id);
     const acct = tw.account_id || tw.tweet_id;
     if (!byAuthor.has(acct)) byAuthor.set(acct, { W: 0, num: 0 });
     const rec = byAuthor.get(acct);
@@ -1531,6 +1594,8 @@ function aggregateJS(tweets, tMs, params) {
     nAuthors: caps.length,
     nEff: neff,
     nUsed: used,
+    usedIds,
+    priorShare: params.k0 / (params.k0 + A + B),
     echoShare: eligible > 0 ? echoes / eligible : 0,
   };
 }
@@ -1557,8 +1622,7 @@ function consensusMarketAt(claim, tMs) {
   }
   if (vals.length) return vals.reduce((a, b) => a + b, 0) / vals.length;
   if (anchorFallback != null) return anchorFallback;
-  const anchor = claim.venues.find(v => v.grade === "anchor") || claim.venues[0];
-  return anchor && anchor.curve.length ? anchor.curve[0].p : 0.5;
+  return null;
 }
 
 function evalClaimHeadline(claim) {
@@ -1695,8 +1759,13 @@ function renderTangleBar() {
     document.getElementById("val-" + id).value = label;
   }
 
+  document.querySelectorAll("[data-policy]").forEach(btn => {
+    const active = btn.dataset.policy === PARAMS.evidenceMode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
   const tierBtn = document.getElementById("t-tier");
-  tierBtn.textContent = PARAMS.tierMode === "tier1" ? "Standalone tweets only" : "Include @-replies";
+  tierBtn.textContent = PARAMS.tierMode === "tier1" ? "Require context" : "Allow missing context";
   tierBtn.classList.toggle("active", PARAMS.tierMode !== "tier1");
 
   const echoBtn = document.getElementById("t-echo");
@@ -1704,7 +1773,7 @@ function renderTangleBar() {
     : PARAMS.echoMode === "all" ? "Include market quotes" : "Market quotes only";
   echoBtn.classList.toggle("active", PARAMS.echoMode !== "noecho");
 
-  const isFrozen = PARAMS.k0 === 5.0 && PARAMS.halfLifeDays === 14 && PARAMS.tierMode === "tier1" && PARAMS.echoMode === "noecho" && PARAMS.minRel === 0;
+  const isFrozen = PARAMS.k0 === 5.0 && PARAMS.halfLifeDays === 14 && PARAMS.tierMode === "tier1" && PARAMS.echoMode === "noecho" && PARAMS.minRel === 0.5;
   const isMod = PARAMS.k0 === 1.0 && PARAMS.halfLifeDays === 30 && PARAMS.tierMode === "all";
   const isRaw = PARAMS.k0 === 0.2 && PARAMS.halfLifeDays === 45 && PARAMS.tierMode === "all";
   document.getElementById("pre-frozen").classList.toggle("active", isFrozen);
@@ -1715,6 +1784,9 @@ function renderTangleBar() {
 // Keep controls mounted throughout pointer and keyboard interaction.
 document.getElementById("sl-k0").addEventListener("input", (e) => { PARAMS.k0 = parseFloat(e.target.value); updateAll(); });
 document.getElementById("sl-hl").addEventListener("input", (e) => { PARAMS.halfLifeDays = parseInt(e.target.value, 10); updateAll(); });
+document.querySelectorAll("[data-policy]").forEach(btn => {
+  btn.addEventListener("click", () => { PARAMS.evidenceMode = btn.dataset.policy; updateAll(); });
+});
 document.getElementById("sl-rel").addEventListener("input", (e) => { PARAMS.minRel = parseFloat(e.target.value); updateAll(); });
 document.getElementById("t-tier").addEventListener("click", () => {
   PARAMS.tierMode = PARAMS.tierMode === "tier1" ? "all" : "tier1";
@@ -1726,15 +1798,15 @@ document.getElementById("t-echo").addEventListener("click", () => {
   updateAll();
 });
 document.getElementById("pre-frozen").addEventListener("click", () => {
-  PARAMS.k0 = 5.0; PARAMS.halfLifeDays = 14; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "tier1"; PARAMS.minRel = 0.0;
+  PARAMS.k0 = 5.0; PARAMS.halfLifeDays = 14; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "tier1"; PARAMS.minRel = 0.5;
   updateAll();
 });
 document.getElementById("pre-moderate").addEventListener("click", () => {
-  PARAMS.k0 = 1.0; PARAMS.halfLifeDays = 30; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "all"; PARAMS.minRel = 0.0;
+  PARAMS.k0 = 1.0; PARAMS.halfLifeDays = 30; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "all"; PARAMS.minRel = 0.5;
   updateAll();
 });
 document.getElementById("pre-raw").addEventListener("click", () => {
-  PARAMS.k0 = 0.2; PARAMS.halfLifeDays = 45; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "all"; PARAMS.minRel = 0.0;
+  PARAMS.k0 = 0.2; PARAMS.halfLifeDays = 45; PARAMS.echoMode = "noecho"; PARAMS.tierMode = "all"; PARAMS.minRel = 0.5;
   updateAll();
 });
 
@@ -1813,6 +1885,9 @@ function renderClaimList() {
   list.querySelectorAll(".claim-row").forEach(btn => {
     btn.addEventListener("click", () => {
       selectedId = btn.dataset.claimId;
+      const url = new URL(location.href);
+      url.searchParams.set("claim", selectedId);
+      history.replaceState(null, "", url);
       scrubTs = null;
       hoveredTweetId = null;
       tweetFilter = "active";
@@ -1823,12 +1898,18 @@ function renderClaimList() {
 }
 
 function buildDynamicCurve(claim) {
-  const tMin = Date.parse(claim.open_ts);
+  const tMin = Date.parse(claim.retrieval?.bins[0]?.start || claim.open_ts);
   const tMax = Date.parse(claim.t_star);
   const grid = [];
   const N = 32;
-  for (let i = 0; i <= N; i++) {
-    const tMs = tMin + (i / N) * (tMax - tMin);
+  const times = new Set(claim.checkpoints.map(cp => Date.parse(cp.t)));
+  for (let i = 0; i <= N; i++) times.add(tMin + (i / N) * (tMax - tMin));
+  for (const tw of claim.tweets) {
+    if (evidenceReason(tw, PARAMS)) continue;
+    const eligible = Date.parse(tw.created_at) + 3600000;
+    if (eligible > tMin && eligible <= tMax) { times.add(eligible - 1); times.add(eligible); }
+  }
+  for (const tMs of [...times].sort((a,b) => a-b)) {
     const sig = aggregateJS(claim.tweets, tMs, PARAMS);
     const sigAll = aggregateJS(claim.tweets, tMs, { ...PARAMS, echoMode: "all" });
     grid.push({ tMs, pTw: sig.p, pAll: sigAll.p, nAuthors: sig.nAuthors, nEff: sig.nEff });
@@ -1840,6 +1921,7 @@ function tweetExclusionReason(tw, cursorMs) {
   const twMs = Date.parse(tw.created_at);
   if (twMs > cursorMs - 3600 * 1000) return "after t − 1h";
   if (PARAMS.tierMode === "tier1" && tw.context_tier !== 1) return "tier 2 reply";
+  if (evidenceReason(tw, PARAMS)) return evidenceReason(tw, PARAMS);
   if (tw.rel < PARAMS.minRel) return "below rel floor";
   if (PARAMS.echoMode === "noecho" && tw.is_echo) return "market echo";
   if (PARAMS.echoMode === "echo" && !tw.is_echo) return "non-echo";
@@ -1908,8 +1990,11 @@ function renderInspector() {
   if (scrubTs == null || scrubTs < tMin || scrubTs > tMax) {
     scrubTs = Date.parse(c.headline.t);
   }
-  const pConsAt = consensusMarketAt(c, scrubTs);
+  const named = c.checkpoints.find(cp => Date.parse(cp.t) === scrubTs);
+  const pConsAt = named ? named.p_market : consensusMarketAt(c, scrubTs);
   const sigAt = aggregateJS(c.tweets, scrubTs, PARAMS);
+  const reasonAt = tw => tweetExclusionReason(tw, scrubTs) || (sigAt.usedIds.has(tw.tweet_id) ? null : "duplicate evidence");
+  const onTopic = tw => tw.rel >= 0.5 && Date.parse(tw.created_at) <= scrubTs - 3600000;
   const bConsAt = Math.pow(pConsAt - c.y, 2);
   const bTwAt = Math.pow(sigAt.p - c.y, 2);
   const bDiffAt = bConsAt - bTwAt;
@@ -1918,7 +2003,7 @@ function renderInspector() {
 
   // Per-venue live probabilities and Brier scores at scrubbed t
   const liveVenues = c.venues.map(v => {
-    const pAt = asOfVenueJS(v.curve, scrubTs);
+    const pAt = named ? named.venue_p[v.platform] : asOfVenueJS(v.curve, scrubTs);
     const bAt = pAt != null ? Math.pow(pAt - v.y, 2) : null;
     const bDeltaVsTw = bAt != null ? (bAt - bTwAt) : null;
     return { v, pAt, bAt, bDeltaVsTw };
@@ -1988,7 +2073,7 @@ function renderInspector() {
     const ms = Date.parse(tw.created_at);
     if (ms < tMin || ms > tMax) return "";
     const tx = xOf(ms), ty = yStance(tw.direction), midY = yStance(0);
-    const excl = tweetExclusionReason(tw, scrubTs);
+    const excl = reasonAt(tw);
     const isHl = tw.tweet_id === hoveredTweetId;
     const strokeCol = tw.is_echo ? "#B45309" : (tw.direction >= 0 ? "#157347" : "#B42318");
     const fillCol = tw.is_echo ? "#F8F6F1" : strokeCol;
@@ -2056,32 +2141,34 @@ function renderInspector() {
   `;
 
   // Filter & rank evidence stream (highest evidence contribution first so signal tweets surface immediately!)
-  const activeCount = c.tweets.filter(tw => !tweetExclusionReason(tw, scrubTs)).length;
+  const activeCount = sigAt.nUsed;
+  const reviewed = c.tweets.filter(tw => sigAt.usedIds.has(tw.tweet_id) && tw.headline_review);
   const echoCount = c.tweets.filter(tw => tw.is_echo).length;
-  const effFilter = (tweetFilter === "active" && activeCount === 0) ? "all" : tweetFilter;
+  const effFilter = tweetFilter;
   const twWeightAt = (tw) => {
-    const excl = tweetExclusionReason(tw, scrubTs);
+    const excl = reasonAt(tw);
     if (excl) return -1;
     const ageDays = Math.max(0, (scrubTs - Date.parse(tw.created_at)) / 86400000);
     const ev = tw.rel * (tw.act_weight || 0) * (1 - 0.5 * (tw.cond || 0));
     return ev * Math.pow(2, -ageDays / PARAMS.halfLifeDays);
   };
   const stream = c.tweets.filter(tw => {
-    const excl = tweetExclusionReason(tw, scrubTs);
+    const excl = reasonAt(tw);
     if (effFilter === "active") return !excl;
+    if (effFilter === "topic") return onTopic(tw);
     if (effFilter === "echo") return tw.is_echo;
-    if (effFilter === "yes") return tw.direction > 0.1;
-    if (effFilter === "no") return tw.direction < -0.1;
+    if (effFilter === "yes") return !excl && tw.direction > 0;
+    if (effFilter === "no") return !excl && tw.direction < 0;
     return true;
   }).sort((a, b) => (twWeightAt(b) - twWeightAt(a)) || (b.rel - a.rel));
 
   const mktNoun = c.n_exact >= 2 ? `the ${c.n_exact} exact-match markets` : (PLAT[c.anchor_platform]?.label || c.anchor_platform);
   const nearPrior = Math.abs(sigAt.p - 0.5) < 0.03;
-  const verdictHtml = sigAt.nAuthors === 0
-    ? `${daysLeft} days before settlement, no archive tweets passed the active filter, so Twitter sat at 50/50 while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong>.`
+  const verdictHtml = pConsAt == null ? `No venue quote was available by ${curDate}. The archive score was ${pct(sigAt.p)} from ${sigAt.nUsed} contributing posts.` : sigAt.nAuthors === 0
+    ? `${daysLeft} days before the price endpoint, no scored post contributed. The chart shows the 50% prior while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong>.`
     : nearPrior
-      ? `${daysLeft} days before settlement, ${esc(mktNoun)} priced this at <strong>${pct0(pConsAt)}</strong> while ${sigAt.nAuthors} people in the archive left Twitter right near 50/50 (<strong>${pct0(sigAt.p)}</strong>). It resolved <strong>${c.outcome}</strong>.`
-      : `${daysLeft} days before settlement, ${sigAt.nAuthors} people in the archive leaned <strong>${sigAt.p > 0.5 ? "YES" : "NO"} (${pct0(sigAt.p)})</strong> while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong> — against resolved <strong>${c.outcome}</strong>, ${bDiffAt > 0.005 ? `<strong style="color:var(--yes)">the archive tweets were closer</strong>` : bDiffAt < -0.005 ? `<strong style="color:var(--no)">markets were closer</strong>` : "they were virtually tied"}.`;
+      ? `${daysLeft} days before the price endpoint, ${esc(mktNoun)} priced this at <strong>${pct0(pConsAt)}</strong> while ${sigAt.nAuthors} people in the archive left Twitter right near 50/50 (<strong>${pct0(sigAt.p)}</strong>). It resolved <strong>${c.outcome}</strong>.`
+      : `${daysLeft} days before the price endpoint, ${sigAt.nAuthors} people in the archive leaned <strong>${sigAt.p > 0.5 ? "YES" : "NO"} (${pct0(sigAt.p)})</strong> while ${esc(mktNoun)} priced it at <strong>${pct0(pConsAt)}</strong> — against resolved <strong>${c.outcome}</strong>, ${bDiffAt > 0.005 ? `<strong style="color:var(--yes)">the archive tweets were closer</strong>` : bDiffAt < -0.005 ? `<strong style="color:var(--no)">markets were closer</strong>` : "they were virtually tied"}.`;
 
   const actLabel = (a) => ({
     own_forecast: "Forecast",
@@ -2100,19 +2187,25 @@ function renderInspector() {
   }[r] || r);
 
   const streamHtml = stream.length ? stream.map(tw => {
-    const excl = tweetExclusionReason(tw, scrubTs);
+    const excl = reasonAt(tw);
     const wPct = Math.abs(tw.direction) * 50;
     const left = tw.direction >= 0 ? 50 : 50 - wPct;
     const col = tw.direction >= 0 ? "var(--yes)" : "var(--no)";
     const tagParts = [
       esc(actLabel(tw.act)),
-      tw.context_tier === 1 ? "Standalone" : "Reply (no parent)",
+      esc(tw.channel) + " retrieval",
+      tw.context_tier === 1 ? "Context available" : "Missing context",
       `${Math.round(tw.rel * 100)}% relevant`,
     ];
+    if (tw.context_withheld) tagParts.push("Scored context unavailable in the current public release");
+    if (tw.has_media) tagParts.push("Text-only scoring of a media post");
+    if (tw.missing_quote) tagParts.push("Quote unavailable");
+    if (tw.missing_parent) tagParts.push("Parent unavailable");
+    if (tw.confirmation) tagParts.push("Second pass: " + esc(tw.confirmation.position) + " · " + esc(tw.confirmation.voice));
     if (tw.is_echo) tagParts.push(`<span class="echo-tag">Quotes market</span>`);
     if (excl) tagParts.push(`<span class="excl-tag">Excluded: ${esc(exclLabel(excl))}</span>`);
-    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><strong>-${tw.days_before}d</strong>${tw.created_at.slice(0, 10)}</div><div class="tw-body">${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text.slice(0, 160))}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p><div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div></div><div class="tw-gauge"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction >= 0 ? 'YES' : 'NO'}</span></div></div>`;
-  }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">No tweets match this filter. Try switching to <em>Standalone + replies</em> above or scrubbing time forward.</p>`;
+    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><strong>-${tw.days_before}d</strong>${tw.created_at.slice(0, 10)}</div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${tw.headline_review ? `<p class="tw-review"><strong>Independent AI review · ${esc(tw.headline_review.label)}</strong><br>${esc(tw.headline_review.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div></div><div class="tw-gauge"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction >= 0 ? 'YES' : 'NO'}</span></div></div>`;
+  }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">No posts match this filter at the selected time. “All scored” shows the full sample and why each post was excluded.</p>`;
 
   el.innerHTML = `
     <h2>${esc(cleanTitle(c.title))}</h2>
@@ -2123,13 +2216,14 @@ function renderInspector() {
       <span class="sep">·</span>
       <span style="color:${c.is_clean_post_cutoff ? 'var(--twitter)' : 'var(--echo)'}">${c.is_clean_post_cutoff ? 'Clean post-cutoff (≥ Oct 14, 2026)' : 'Pre-cutoff (before Oct 14, 2026)'}</span>
     </div>
-    <p class="prose-verdict">${verdictHtml}</p>
+    <p class="prose-verdict">${verdictHtml} The prior supplies ${pct(sigAt.priorShare)} of the score’s weight.</p>
 
     <div class="timeline-stage">
       <div class="scrub-readout">
-        <span class="clock" id="scrub-clock">As of ${curDate} (−${daysLeft}d before settlement)</span>
+        <span class="clock" id="scrub-clock">As of ${curDate} (−${daysLeft}d before the price endpoint)</span>
         <span class="v-hint">Drag chart to scrub time ←→</span>
       </div>
+      <div class="seg-group" aria-label="Named checkpoints">${c.checkpoints.map(cp => `<button class="seg ${named === cp ? "active" : ""}" data-checkpoint="${esc(cp.t)}">${esc(cp.label)}</button>`).join("")}</div>
       <svg id="timeline-svg" data-testid="timeline-svg" viewBox="0 0 ${W} ${H}">
         <defs>
           <pattern id="fut-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -2186,21 +2280,27 @@ function renderInspector() {
     </div>
 
     <div class="evidence-head">
-      <h3>Tweets Behind the Score (${activeCount} active of ${c.tweets.length} retrieved)</h3>
+      <h3>Tweet evidence · ${activeCount} contributing</h3>
       <div class="seg-group" id="tw-segs">
         <button class="seg ${effFilter === 'active' ? 'active' : ''}" data-tf="active">Active (${activeCount})</button>
-        <button class="seg ${effFilter === 'all' ? 'active' : ''}" data-tf="all">All (${c.tweets.length})</button>
+        <button class="seg ${effFilter === 'topic' ? 'active' : ''}" data-tf="topic">On topic (${c.tweets.filter(onTopic).length})</button>
+        <button class="seg ${effFilter === 'all' ? 'active' : ''}" data-tf="all">All scored (${c.tweets.length})</button>
         <button class="seg ${effFilter === 'yes' ? 'active' : ''}" data-tf="yes">YES</button>
         <button class="seg ${effFilter === 'no' ? 'active' : ''}" data-tf="no">NO</button>
         ${echoCount > 0 ? `<button class="seg ${effFilter === 'echo' ? 'active' : ''}" data-tf="echo">Market quotes (${echoCount})</button>` : ''}
       </div>
     </div>
+    ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap.</p><p>“Direct forecasts” is a model classification. It requires the first pass to identify an author prediction and independently assign the same contract side with at least 70% probability on both questions. The broader view includes first-pass forecasts and primary evidence. Both use a 50% relevance floor. </p><p>Required lexical groups: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
+    ${reviewed.length ? `<p>Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
     <div class="tweet-stream" id="tweet-stream">${streamHtml}</div>
   `;
 
   const streamEl = el.querySelector("#tweet-stream");
   if (streamEl && prevStreamScroll) streamEl.scrollTop = prevStreamScroll;
 
+  el.querySelectorAll("[data-checkpoint]").forEach(btn => {
+    btn.addEventListener("click", () => { scrubTs = Date.parse(btn.dataset.checkpoint); renderInspector(); });
+  });
   const svg = document.getElementById("timeline-svg");
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.target.classList.contains("tweet-dot")) return;
@@ -2211,6 +2311,7 @@ function renderInspector() {
   svg.querySelectorAll(".tweet-dot").forEach(dot => {
     dot.addEventListener("click", () => {
       hoveredTweetId = dot.dataset.tid;
+      tweetFilter = "all";
       renderInspector();
       const row = document.querySelector(`.tw-item[data-tid="${CSS.escape(dot.dataset.tid)}"]`);
       if (row) row.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -2289,7 +2390,7 @@ function evalPlatformSlice(platKey) {
 
 function renderAppendix() {
   const rows = [];
-  rows.push(breakdownRowHTML("All 35 questions", CLAIMS.map(evalClaimHeadline), false));
+  rows.push(breakdownRowHTML(`All ${CLAIMS.length} questions`, CLAIMS.map(evalClaimHeadline), false));
   rows.push(breakdownRowHTML("Multi-venue matched (2–3 markets)", CLAIMS.filter(c => c.n_venues >= 2).map(evalClaimHeadline), false));
   rows.push(breakdownRowHTML("Clean post-cutoff (≥ Oct 14, 2026)", CLAIMS.filter(c => c.is_clean_post_cutoff).map(evalClaimHeadline), false));
 
@@ -2315,11 +2416,11 @@ function renderAppendix() {
   const controlCopy = {
     physical_truncation: {
       name: "Future-data cutoff test",
-      desc: "Verifies deleting tweets posted after t produces the exact same score (zero look-ahead leak).",
+      desc: "Checks whether removing an injected future post from a small local fixture changes its score.",
     },
     negation_flip: {
       name: "Negation-symmetry test",
-      desc: "Checks whether asking the inverted claim yields opposite stance; mild acquiescence (>0.05) is why every tweet uses symmetric (d⁺ − d⁻)/2 scoring.",
+      desc: "Checks whether three posts receive opposite scores when the claim is reversed. The tolerance for the largest signed sum is 0.05.",
     },
   };
   const ct = document.querySelector("#table-controls tbody");
@@ -2338,10 +2439,10 @@ function renderAppendix() {
   const cs = S.corpus_stats;
   document.getElementById("caveats-list").innerHTML = `
     <li><strong>Not “all of Twitter”:</strong> Community Archive holds <strong>${cs.accounts.toLocaleString()}</strong> opted-in accounts (${cs.total_tweets.toLocaleString()} tweets through 2026-11-22), concentrated in TPOT, AI, tech, and rationalist networks.</li>
-    <li><strong>Pre-event cross-venue matching:</strong> Counterpart markets across Polymarket, Kalshi, and Manifold are verified by pinned <code>${esc(S.jev_model)}</code> using strictly pre-event question wording, deadlines, and rules (Outcome Firewall enforced). Inverted legs are flipped to canonical YES (<code>1 − p</code>); shifted-window benchmarks render dotted and are excluded from exact-match consensus.</li>
-    <li><strong>Balanced 30-day temporal sampling:</strong> Local ClickHouse retrieval queries each claim lifetime in 30-day bins and round-robins top-RRF tweets per bin so evidence spans the full timeline rather than clustering near resolution.</li>
+    <li><strong>Pre-event cross-venue matching:</strong> Counterpart markets across Polymarket, Kalshi, and Manifold are verified using the selected venue records and a pinned <code>${esc(S.jev_model)}</code> matching check. Inverted legs are flipped to canonical YES (<code>1 − p</code>); shifted-window benchmarks render dotted and are excluded from exact-match consensus.</li>
+    <li><strong>Search and sampling.</strong> Each named checkpoint closes a search window. The final 14 days receive double the allocation of an older window. Ranked lexical and semantic hits share a budget of up to 192 posts per claim in this run. Open the retrieval details under a claim to see its counts.</li>
     <li><strong>Missing reply context (toggle Tier 1 vs Tier 1+2 above):</strong> ${cs.reply_share_pct}% of non-RT tweets start with <code>@</code>, and only ${cs.reply_parent_present_pct}% keep an in-corpus parent pointer.</li>
-    <li><strong>Provably clean window &amp; zero future weights:</strong> Pinned <code>${esc(S.jev_model)}</code> shipped <code>2026-10-14</code> (${cs.clean_window_tweets.toLocaleString()} local tweets after that date). Snapshot likes, retweets, and 2026 follower counts are banned; every author gets at most one vote, and ${cs.market_aware_accounts_2026_pct}% of active 2026 accounts named a prediction market.</li>
+    <li><strong>Model release and historical weights.</strong> Pinned <code>${esc(S.jev_model)}</code> shipped <code>2026-10-14</code> (${cs.clean_window_tweets.toLocaleString()} local tweets after that date). Snapshot likes, retweets, and 2026 follower counts are banned; every author gets at most one vote, and ${cs.market_aware_accounts_2026_pct}% of active 2026 accounts named a prediction market.</li>
   `;
 }
 

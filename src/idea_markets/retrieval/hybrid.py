@@ -1,7 +1,7 @@
 """Rank within each open-time bin and attach only earlier, locally permitted context."""
 
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import timedelta
 from urllib.parse import urlsplit
 
@@ -12,6 +12,8 @@ from idea_markets.contracts import (
     verify_snowflake_timestamp,
 )
 
+from .query import build_query
+
 PLATFORM = re.compile(
     r"(?i:\b(?:polymarket|kalshi|manifold(?:\s*markets?|\.markets)|metaculus|predictit|betfair)\b|"
     r"\b(?:betting|market|bookmaker(?:'s)?) odds\b|\bodds (?:have |just )?(?:moved|shortened|lengthened)\b|"
@@ -19,10 +21,23 @@ PLATFORM = re.compile(
 )
 
 
+_VENUE_ACCOUNTS = {"manifoldmarkets", "kalshi", "polymarket", "metaculus", "predictit"}
+
+
+def _venue_link(url):
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower().removeprefix("www.")
+    if host in {"twitter.com", "x.com", "mobile.twitter.com"}:
+        handle = parsed.path.strip("/").split("/", 1)[0].casefold()
+        return handle in _VENUE_ACCOUNTS
+    return bool(PLATFORM.search(host))
+
+
 def explicit_echo(tweet):
     return bool(
         PLATFORM.search(tweet.full_text)
-        or any(PLATFORM.search(urlsplit(url).hostname or "") for url in tweet.expanded_urls)
+        or any(_venue_link(url) for url in tweet.expanded_urls)
+        or any(_venue_link(url) for url in re.findall(r"https?://[^\s<>]+", tweet.full_text))
     )
 
 
@@ -35,18 +50,16 @@ def rrf(*rankings):
 
 
 def copy_clusters(tweets):
-    """Connected components of shared expanded URLs, exact text or >=.85 word-set Jaccard."""
+    """Assign each post to its earliest matching lineage as of its publication.
+
+    A later bridge can join one previous group, but can never rewrite the two
+    earlier roots. This keeps every historical checkpoint stable when extended.
+    """
     roots, tokens, by_word, by_url, exact = {}, {}, defaultdict(set), {}, {}
-
-    def root(key):
-        while roots[key] != key:
-            roots[key] = roots[roots[key]]
-            key = roots[key]
-        return key
-
-    for row in sorted(tweets, key=lambda r: r.tweet_id):
+    order = {}
+    for row in sorted(tweets, key=lambda r: (r.created_at, r.tweet_id)):
         key = row.tweet_id
-        roots[key] = key
+        order[key] = len(order)
         words = re.findall(r"\w+", row.full_text.casefold())
         normalized = " ".join(words)
         matches = set()
@@ -62,10 +75,8 @@ def copy_clusters(tweets):
                     matches.add(other)
             for w in bag:
                 by_word[w].add(key)
-        for match in matches:
-            a, b = root(key), root(match)
-            roots[max(a, b)] = min(a, b)
-    return {key: root(key) for key in roots}
+        roots[key] = min((roots[m] for m in matches if m != key), key=order.get, default=key)
+    return roots
 
 
 def propagate_lineage(tweets, tiers):
@@ -97,6 +108,7 @@ def retrieve(
     limit=30,
     jump_times=(),
     archive_only=False,
+    diagnostics=None,
 ):
     """Pass known market jump instants for the 24h media sensitivity flag (past jumps only)."""
     for record in (claim, checkpoint):
@@ -122,21 +134,55 @@ def retrieve(
             )
         )
     )
+    query = build_query(claim)
+    claim_lexical = getattr(store, "claim_lexical", None)
+    bins = []
     jumps = tuple(jump_times)
     selected, context = {}, {}
     start = claim.open_ts
     while start <= cutoff:
         end = min(cutoff, start + bin_width - step)
-        lexical = store.lexical_ids(terms, start, end, limit)
+        if claim_lexical:
+            lexical, matches = claim_lexical(query, start, end, limit)
+        else:
+            lexical = store.lexical_ids(terms, start, end, limit)
+            matches = None
         rankings = [lexical]
+        neighbors = []
         if semantic is not None:
-            rankings.extend(
-                semantic.search(term, start, end, limit, export_ids=store.export_ids)
-                for term in terms
+            neighbors = semantic.search(
+                query.semantic_text, start, end, limit, export_ids=store.export_ids
             )
+            rankings.append(neighbors)
+        # Hydrate the bounded union before truncating. Semantic-only neighbors in the
+        # live store must have a local subject anchor before they can consume a slot.
         scores = rrf(*rankings)
-        # Apply the fused cutoff here, while the two UTC bounds still define one bin.
-        hits = store.hydrate(list(scores)[:limit], end, checkpoint)
+        pool = store.hydrate(list(scores), end, checkpoint)
+        hits = {}
+        lexical_set = set(lexical)
+        for key in scores:
+            row = pool.get(key)
+            if row is None:
+                continue
+            if (
+                claim_lexical
+                and key not in lexical_set
+                and not query.semantic_anchor(row.full_text)
+            ):
+                continue
+            hits[key] = row
+            if len(hits) == limit:
+                break
+        bins.append(
+            {
+                "start": start.isoformat(),
+                "end": end.isoformat(),
+                "lexical_matches": matches,
+                "lexical_returned": len(lexical),
+                "semantic_returned": len(neighbors),
+                "selected": len(hits),
+            }
+        )
         links = store.edges(hits, start, end)
         for key, row in hits.items():
             assert_no_outcome_fields(vars(row), "candidate")
@@ -205,4 +251,12 @@ def retrieve(
         row.echo_tier, row.copy_cluster_id = tiers[row.tweet_id], clusters[row.tweet_id]
     if check_snapshot:
         check_snapshot()
+    if diagnostics is not None:
+        diagnostics.update(
+            bins=bins,
+            lexical_matches=sum(b["lexical_matches"] for b in bins) if claim_lexical else None,
+            lexical_returned=sum(b["lexical_returned"] for b in bins),
+            semantic_returned=sum(b["semantic_returned"] for b in bins),
+            channels=dict(sorted(Counter(row.channel for row in result).items())),
+        )
     return sorted(result, key=lambda r: (r.created_at, r.tweet_id))

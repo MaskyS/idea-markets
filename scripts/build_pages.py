@@ -1,4 +1,5 @@
 """Build the static Explorer using tweet text from the current Community Archive release."""
+
 import hashlib
 import json
 import shutil
@@ -24,8 +25,18 @@ def download(manifest, name, directory):
     entry = manifest["files"][name]
     path = directory / entry["path"]
     subprocess.run(
-        ["curl", "--fail", "--silent", "--show-error", "--location", "--retry", "3",
-         manifest["publication"]["urls"][name] + "?download=" + path.name, "-o", str(path)],
+        [
+            "curl",
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--retry",
+            "3",
+            manifest["publication"]["urls"][name] + "?download=" + path.name,
+            "-o",
+            str(path),
+        ],
         check=True,
     )
     with path.open("rb") as stream:
@@ -44,19 +55,37 @@ def build(tweets, profiles, eligible):
         db.execute("SET memory_limit='2GB'")
         db.execute("CREATE TEMP TABLE wanted AS SELECT unnest(?) AS id", [ids])
         # Fetch only the referenced public posts and their immediate public parents.
-        db.execute("""
+        db.execute(
+            """
             CREATE TEMP TABLE selected AS
-            SELECT tweet_id, account_id, full_text, reply_to_tweet_id
+            SELECT tweet_id, account_id, full_text, reply_to_tweet_id, quoted_tweet_id
             FROM read_parquet(?) SEMI JOIN wanted ON tweet_id = wanted.id
-        """, [str(tweets)])
-        posts = {str(tid): (str(aid), body, str(parent)) for tid, aid, body, parent
-                 in db.execute("SELECT * FROM selected").fetchall()}
-        parents = {str(tid): (str(aid), body) for tid, aid, body in db.execute("""
+        """,
+            [str(tweets)],
+        )
+        posts = {
+            str(tid): (str(aid), body, str(parent), str(quote))
+            for tid, aid, body, parent, quote in db.execute("SELECT * FROM selected").fetchall()
+        }
+        parents = {
+            str(tid): (str(aid), body)
+            for tid, aid, body in db.execute(
+                """
             SELECT tweet_id, account_id, full_text FROM read_parquet(?)
-            WHERE tweet_id IN (SELECT reply_to_tweet_id FROM selected)
-        """, [str(tweets)]).fetchall()}
-        names = dict(db.execute("SELECT CAST(account_id AS VARCHAR), username FROM read_parquet(?)",
-                                [str(profiles)]).fetchall())
+            WHERE tweet_id IN (SELECT reply_to_tweet_id FROM selected UNION ALL SELECT quoted_tweet_id FROM selected)
+        """,
+                [str(tweets)],
+            ).fetchall()
+        }
+        names = dict(
+            db.execute(
+                "SELECT CAST(account_id AS VARCHAR), username FROM read_parquet(?)", [str(profiles)]
+            ).fetchall()
+        )
+    reviews = {
+        (r["claim_id"], r["tweet_id"], r["request_sha256"]): r
+        for r in json.loads((ROOT / "fixtures/archive/headline_review.json").read_text())
+    }
     withheld = 0
     for claim in data["claims"]:
         visible = []
@@ -65,15 +94,31 @@ def build(tweets, profiles, eligible):
             if not post or post[0] not in eligible or post[0] != tw["account_id"]:
                 withheld += 1
                 continue
-            author, body, parent_id = post
+            author, body, parent_id, quote_id = post
             parent = parents.get(parent_id)
             expected_parent = tw.pop("scored_parent_sha256", None)
             tw["parent_text"] = None
             if parent and parent[0] in eligible and expected_parent == text_hash(parent[1]):
                 tw["parent_text"] = parent[1]
-            tw["text"] = body if tw.pop("scored_text_sha256") == text_hash(body) else (
-                "The public text has changed since this post was scored."
+            quoted = parents.get(quote_id)
+            expected_quote = tw.pop("scored_quote_sha256", None)
+            tw["quoted_text"] = (
+                quoted[1]
+                if quoted and quoted[0] in eligible and expected_quote == text_hash(quoted[1])
+                else None
             )
+            tw["text"] = (
+                body
+                if tw.pop("scored_text_sha256") == text_hash(body)
+                else ("The public text has changed since this post was scored.")
+            )
+            tw["context_withheld"] = bool(
+                (expected_parent and not tw["parent_text"])
+                or (expected_quote and not tw["quoted_text"])
+            )
+            review = reviews.get((claim["id"], tw["tweet_id"], tw.get("request_sha256")))
+            if review:
+                tw["headline_review"] = {k: review[k] for k in ("label", "rationale")}
             tw["username"] = names.get(author)
             visible.append(tw)
         claim["tweets"] = visible
@@ -91,7 +136,10 @@ def text_hash(value):
 if __name__ == "__main__":
     release = read_json(LATEST)
     manifest = read_json(release["manifest_url"])
-    if manifest["export_id"] != release["export_id"] or manifest["publication"]["status"] != "published":
+    if (
+        manifest["export_id"] != release["export_id"]
+        or manifest["publication"]["status"] != "published"
+    ):
         raise ValueError("The public release manifest is unavailable or has changed")
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)

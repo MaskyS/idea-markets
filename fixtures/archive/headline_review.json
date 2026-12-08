@@ -1,0 +1,114 @@
+[
+  {
+    "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+    "tweet_id": "1757172939600834760",
+    "label": "author forecast",
+    "rationale": "The author expects Bitcoin to clear $100,000 by the end of 2024. The earlier reply confirms that the conversation concerns Bitcoin's price.",
+    "request_sha256": "386ec411cc3450e4320d4e33dac8052d6fd9df9ecc4168544349ae4b48627e8d"
+  },
+  {
+    "claim_id": "manifold:hKB9iD8knG4R2RuSyyCu",
+    "tweet_id": "1798506620458020975",
+    "label": "author forecast",
+    "rationale": "The author predicts Bitcoin will reach $350,000 during 2024. Reaching that target from below $100,000 would satisfy the market threshold.",
+    "request_sha256": "2a46a0f97de3f59d5cd01670dddce35daffd72f5e16dc2d2d3c252f9a299e7b9"
+  },
+  {
+    "claim_id": "polymarket:2412744",
+    "tweet_id": "2061568991949381850",
+    "label": "related evidence",
+    "rationale": "The author expects a $3 trillion IPO valuation when investors buy in. The contract uses market capitalization at the end of the first trading day, which can differ from the offering valuation.",
+    "request_sha256": "dffc987d048943b13ccfe7087d8d4d6b73665c0596db9dcded9fb0d24dd6a027"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1797351113387094237",
+    "label": "other or insufficient",
+    "rationale": "The author describes how Trump would be doing in a different political history. The post leaves the winner under actual 2024 conditions unspecified.",
+    "request_sha256": "6066ad4995c9baf2638b91165924aa837ecb0e87bd228bc4bd77193a1b550a76"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1813096808677319004",
+    "label": "author forecast",
+    "rationale": "The author says Trump has probably won the 2024 election, subject to a major surprise. In July this expresses a forecast of the election result.",
+    "request_sha256": "1db53e6b7fcbe49bb67020c2954b06ace6a554bf862efcd4544877046ab194cb"
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1849661043674431806",
+    "label": "author forecast",
+    "rationale": "The author predicts Trump will lose the upcoming election and gives a turnout reason for that view.",
+    "request_sha256": "80a005f68ff8d640c9039b837df72158da22380530b45fa15ed03d496c305e1d"
+  },
+  {
+    "claim_id": "polymarket:253727",
+    "tweet_id": "1815616561467785405",
+    "label": "related evidence",
+    "rationale": "The author predicts a Harris landslide. The post leaves the measure of victory unspecified. The contract asks specifically who gets the most votes nationwide.",
+    "request_sha256": "49f2ddd5f1b71ccea2ce6ab879bbd609435e4b564bae102a6070152311884966"
+  },
+  {
+    "claim_id": "polymarket:537692",
+    "tweet_id": "1948473077555495248",
+    "label": "related evidence",
+    "rationale": "The post gives an early-August release date. The same author replied seconds later with a Verge headline reporting the August launch plan, leaving the independence of this forecast uncertain.",
+    "request_sha256": "4742a28788bfe12a5c4c3ebb78fda28d79c42ae4eb671968fc42cd4c7f634065"
+  },
+  {
+    "claim_id": "polymarket:562793",
+    "tweet_id": "2099882752023605653",
+    "label": "related evidence",
+    "rationale": "Democratic control of both chambers appears inside a possible scenario about an AI bill. The author does not directly predict Senate control.",
+    "request_sha256": "dc390918ebc24eac6cdda987e90f813a28ea5a70311f44729ff34eb9e6bf2b39"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "1993699221162090804",
+    "label": "related evidence",
+    "rationale": "The author reports that the chances of a Democratic House have risen. The text supplies neither a personal prediction nor the source of the odds.",
+    "request_sha256": "0992ebf313baa523a003e92e137efcf71789366cb8bdf8a5d962038ca0ba73f0"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2032833626359177469",
+    "label": "related evidence",
+    "rationale": "The post gives an exact House probability alongside a link. The available text leaves open whether the estimate is the author's or comes from the linked material.",
+    "request_sha256": "8545b8b56ca258e1c57cadbd870ff89e3114765abb84b52ca620943b3a2f0435"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2051400471798063255",
+    "label": "author forecast",
+    "rationale": "The author expects a Democratic House majority after the election and describes what that majority would do.",
+    "request_sha256": "8063a36eaf66241f9260be793ab926f28e2dda7d7dd6fd80d5ad34b586b2c36e"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2067099663786787037",
+    "label": "author forecast",
+    "rationale": "The author treats Democrats retaking the House as the expected outcome while predicting a subsequent dispute over subpoenas.",
+    "request_sha256": "35a8c1cc1314d74df4e81ca8ae258b5c30ff389fe5d06ccff53f2a93cf153d9e"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2071604421818020182",
+    "label": "author forecast",
+    "rationale": "The author directly predicts a Democratic House win during the 2026 election cycle.",
+    "request_sha256": "b1d074ea48436e4eabc44db29c02cc9636d8d07a08e6a0aa5090be122800cb05"
+  },
+  {
+    "claim_id": "polymarket:562802",
+    "tweet_id": "2105701774745289032",
+    "label": "related evidence",
+    "rationale": "The House probability is presented under a named persona in a thread of persona-based predictions. The text leaves the author's own probability uncertain.",
+    "request_sha256": "1927f47660aecf8511459acaf8360dcee3d3d2806a4d87b4459a1ab4c65494a8"
+  },
+  {
+    "claim_id": "polymarket:601826",
+    "tweet_id": "2106867314838933509",
+    "label": "author forecast",
+    "rationale": "The author explicitly expects a runoff and a Bolsonaro victory in the Brazilian election, stating this as their own view.",
+    "request_sha256": "d01bb44c7cbc8b75c7d2d1357540728d51c5a89f07f8ff5dc303c2cdb7f44c53"
+  }
+]
