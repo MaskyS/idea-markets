@@ -2143,6 +2143,10 @@ function renderInspector() {
   // Filter & rank evidence stream (highest evidence contribution first so signal tweets surface immediately!)
   const activeCount = sigAt.nUsed;
   const reviewed = c.tweets.filter(tw => sigAt.usedIds.has(tw.tweet_id) && tw.headline_review);
+  const missingContext = tw => tw.context_tier === 2 && !evidenceReason(tw, PARAMS)
+    && tw.rel >= PARAMS.minRel && Date.parse(tw.created_at) <= scrubTs - 3600000
+    && (PARAMS.echoMode === "all" || (PARAMS.echoMode === "echo") === Boolean(tw.is_echo));
+  const missingCount = c.tweets.filter(missingContext).length;
   const echoCount = c.tweets.filter(tw => tw.is_echo).length;
   const effFilter = tweetFilter;
   const twWeightAt = (tw) => {
@@ -2155,6 +2159,7 @@ function renderInspector() {
   const stream = c.tweets.filter(tw => {
     const excl = reasonAt(tw);
     if (effFilter === "active") return !excl;
+    if (effFilter === "missing") return missingContext(tw);
     if (effFilter === "topic") return onTopic(tw);
     if (effFilter === "echo") return tw.is_echo;
     if (effFilter === "yes") return !excl && tw.direction > 0;
@@ -2283,6 +2288,7 @@ function renderInspector() {
       <h3>Tweet evidence · ${activeCount} contributing</h3>
       <div class="seg-group" id="tw-segs">
         <button class="seg ${effFilter === 'active' ? 'active' : ''}" data-tf="active">Active (${activeCount})</button>
+        ${missingCount ? `<button class="seg ${effFilter === 'missing' ? 'active' : ''}" data-tf="missing">Missing context (${missingCount})</button>` : ""}
         <button class="seg ${effFilter === 'topic' ? 'active' : ''}" data-tf="topic">On topic (${c.tweets.filter(onTopic).length})</button>
         <button class="seg ${effFilter === 'all' ? 'active' : ''}" data-tf="all">All scored (${c.tweets.length})</button>
         <button class="seg ${effFilter === 'yes' ? 'active' : ''}" data-tf="yes">YES</button>
@@ -2292,6 +2298,7 @@ function renderInspector() {
     </div>
     ${c.retrieval ? `<details class="retrieval-info"><summary>How these posts were found</summary><p>Full search window: ${c.retrieval.bins.reduce((n,b) => n + (b.lexical_matches || 0), 0)} lexical matches and ${c.retrieval.bins.reduce((n,b) => n + (b.semantic_returned || 0), 0)} in-window semantic neighbors before merging. ${Object.entries(c.retrieval.channels_scored).map(([channel,count]) => esc(channel) + " " + count).join(" · ")} scored. The two sources can overlap.</p><p>“Direct forecasts” is a model classification. It requires the first pass to identify an author prediction and independently assign the same contract side with at least 70% probability on both questions. The broader view includes first-pass forecasts and primary evidence. Both use a 50% relevance floor. </p><p>Required lexical groups: ${c.retrieval.query.concepts.slice(0, c.retrieval.query.required_count).map(g => g.map(esc).join(" / ")).join(" AND ")}.${c.retrieval.query.alternative_required ? " Alternative: " + c.retrieval.query.alternative_required.map(g => g.map(esc).join(" / ")).join(" AND ") + "." : ""}</p><p>Semantic query: ${esc(c.retrieval.query.semantic_text)}. Score budget: ${c.retrieval.score_budget}. Search covers ${esc(c.retrieval.bins[0]?.start.slice(0,10) || "—")} through ${esc(c.retrieval.bins.at(-1)?.end.slice(0,10) || "—")} UTC. Windows close one hour before each named checkpoint. Between checkpoints the chart replays the selected sample.</p><p>Contract scored: ${esc(c.claim_scored)} ${esc(c.native_yes_condition || "")}</p></details>` : ""}
     ${reviewed.length ? `<p>Independent AI review identified ${reviewed.filter(t => t.headline_review.label === "author forecast").length} direct author forecasts among ${reviewed.length} reviewed contributors at this setting. Each reviewed post includes the reasoning below.</p>` : ""}
+    ${effFilter === "missing" ? `<p>These posts passed the selected model checks but are missing a parent or quoted post. Use “Allow missing context” under scoring assumptions to see their effect on the estimate.</p>` : ""}
     <div class="tweet-stream" id="tweet-stream">${streamHtml}</div>
   `;
 
