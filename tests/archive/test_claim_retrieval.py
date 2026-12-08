@@ -211,3 +211,32 @@ def test_semantic_only_hits_need_local_subject_before_fused_cutoff():
     rows = retrieve(claim, cp, store, Search(), limit=2, diagnostics=info)
     assert [row.tweet_id for row in rows] == [on_topic]
     assert info["channels"] == {"semantic": 1} and info["semantic_returned"] == 2
+
+
+def test_platform_ban_matches_sale_legislation_and_rejects_unrelated_actions():
+    q = plan("Will TikTok be banned this year?")
+    assert q.platform_restriction
+    for text in (
+        "Byte Dance is facing a forced sale.",
+        "Tik-Tok sued to overturn the legislation.",
+        "I'm afraid they are banning TikTok.",
+    ):
+        assert all(re.search(p, text) for p in q.patterns[: q.required_count])
+    for text in (
+        "I predict this app will be acquired.",
+        "TikTok showed me a new dance today.",
+    ):
+        assert not all(re.search(p, text) for p in q.patterns[: q.required_count])
+        assert not re.search(q.priority_pattern, text)
+    assert not re.search(q.priority_pattern, "H.R. 7521 now goes to the Senate.")
+    assert re.search(q.priority_pattern, "I guess TikTok is gonna be banned now.")
+    assert not plan("Will TikTok release its new streaming app?").platform_restriction
+
+
+def test_named_platform_rules_transfer_without_tiktok_statute():
+    q = plan("Will WeChat be banned in the US?")
+    assert q.platform_restriction
+    assert re.search(q.priority_pattern, "WeChat probably will not be banned.")
+    assert q.semantic_anchor("Weixin may stay online despite the deadline.")
+    assert not q.semantic_anchor("I posted a movie on WeChat.")
+    assert not re.search(q.priority_pattern, "HR 7521 is in Congress.")

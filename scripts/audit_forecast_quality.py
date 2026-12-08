@@ -136,7 +136,7 @@ def lock(args):
     print(key_hash, len(selected), Counter(r["stratum"] for r in selected))
 
 
-def compare(snapshot, fixtures):
+def compare(snapshot, fixtures, *, allow_selection_change=False):
     snapshot_rows = {(c["id"], t["tweet_id"]): t for c in snapshot for t in c["tweets"]}
     checkpoint_ids = {
         (c["id"], t["tweet_id"])
@@ -159,15 +159,26 @@ def compare(snapshot, fixtures):
         any_checkpoint = {g: Counter() for g in matrix}
         headline = {g: Counter() for g in matrix}
         misses, false_calls, filtered = [], [], []
+        not_retrieved, changed_inputs = [], []
         for case in panel["cases"]:
-            tweet = snapshot_rows[identity(case)]
+            gold = case["review"] if case["review"] in ("yes", "no") else "abstain"
+            tweet = snapshot_rows.get(identity(case))
+            if tweet is None:
+                if not allow_selection_change:
+                    raise ValueError(f"Locked candidate was not retrieved: {identity(case)}")
+                not_retrieved.append(case["ref"])
+                any_checkpoint[gold]["abstain"] += 1
+                headline[gold]["abstain"] += 1
+                continue
             if tweet["request_sha256"] != case["request_sha256"]:
-                raise ValueError(f"First-pass input changed for {identity(case)}")
+                if not allow_selection_change:
+                    raise ValueError(f"First-pass input changed for {identity(case)}")
+                changed_inputs.append(case["ref"])
+                continue
             if not tweet["direct_exclusion"] and not (
                 -1 <= tweet["direction"] < 0 or 0 < tweet["direction"] <= 1
             ):
                 raise ValueError(f"Accepted post has no valid direction for {identity(case)}")
-            gold = case["review"] if case["review"] in ("yes", "no") else "abstain"
             called = (
                 "abstain"
                 if tweet["direct_exclusion"]
@@ -194,6 +205,8 @@ def compare(snapshot, fixtures):
             json.dumps(
                 {
                     "panel": path.stem,
+                    "not_retrieved": not_retrieved,
+                    "changed_inputs_unevaluated": changed_inputs,
                     "classifier_matrix": matrix,
                     "any_checkpoint_matrix": any_checkpoint,
                     "headline_matrix": headline,
@@ -212,6 +225,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--compare", type=Path, help="Compare a score-only snapshot with each locked panel"
     )
+    parser.add_argument(
+        "--allow-selection-change",
+        action="store_true",
+        help="Report missing candidates and unevaluable changed inputs separately",
+    )
     args = parser.parse_args()
     if args.compare:
         compare(
@@ -221,6 +239,7 @@ if __name__ == "__main__":
                 FIXTURE.with_name("forecast_stress.json"),
                 FIXTURE.with_name("forecast_negative.json"),
             ],
+            allow_selection_change=args.allow_selection_change,
         )
     else:
         args.claims = hydrated(args.html)

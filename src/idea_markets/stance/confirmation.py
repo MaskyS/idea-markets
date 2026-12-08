@@ -3,6 +3,8 @@
 import re
 from datetime import datetime
 
+from idea_markets.stance import policy
+
 VERSION = "jev-direct-forecast-v2"
 
 QUESTIONS = {
@@ -300,6 +302,10 @@ def state_for(native_question, stance_state):
         ),
         "instructions": INSTRUCTIONS,
     }
+    if interpretation := policy.implementation_reading(native_question, state["native_yes"]):
+        state["policy_implementation"] = interpretation
+        if reading := policy.clause_reading(state["tweet"]):
+            state["policy_clause_reading"] = reading
     limitation = textual_limitation(native_question, stance_state)
     if limitation:
         state["textual_limitation"] = limitation

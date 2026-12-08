@@ -11,6 +11,7 @@ from urllib.request import urlopen
 import duckdb
 
 from idea_markets.report.explorer import render_explorer_html
+from idea_markets.report.search_matches import audit_filename, render_matches
 
 ROOT = Path(__file__).resolve().parents[1]
 LATEST = "https://fabxmporizzqflnftavs.supabase.co/storage/v1/object/public/community-archive-public-export/latest.json"
@@ -49,11 +50,15 @@ def download(manifest, name, directory):
 def build(tweets, profiles, eligible):
     data = json.loads((ROOT / "site/snapshot.json").read_text())
     rows = [tw for claim in data["claims"] for tw in claim["tweets"]]
-    ids = list({tw["tweet_id"] for tw in rows})
+    ids = {tw["tweet_id"] for tw in rows}
+    for claim in data["claims"]:
+        for phase in ("before", "after"):
+            audit = claim.get("search_audit", {}).get(phase, {})
+            ids.update(record["tweet_id"] for record in audit.get("sample", []))
     with duckdb.connect() as db:
         db.execute("SET threads=2")
         db.execute("SET memory_limit='2GB'")
-        db.execute("CREATE TEMP TABLE wanted AS SELECT unnest(?) AS id", [ids])
+        db.execute("CREATE TEMP TABLE wanted AS SELECT unnest(?) AS id", [sorted(ids)])
         # Fetch only the referenced public posts and their immediate public parents.
         db.execute(
             """
@@ -125,6 +130,15 @@ def build(tweets, profiles, eligible):
     output = ROOT / "_site"
     output.mkdir(exist_ok=True)
     shutil.copytree(ROOT / "site/fonts", output / "fonts", dirs_exist_ok=True)
+    shutil.copyfile(ROOT / "site/social-preview.png", output / "social-preview.png")
+    for claim in data["claims"]:
+        audit = claim.get("search_audit")
+        if audit:
+            page = audit_filename(claim["id"])
+            (output / page).write_text(render_matches(claim, posts, names, eligible))
+            # The landing page needs only the totals and a link to the inspected sample.
+            claim["search_audit"] = {"page": page, "matches": audit["before"]["matches"],
+                                     "scored": audit["before"]["scored"], "later": audit["after"]["matches"]}
     (output / "index.html").write_text(render_explorer_html(data), encoding="utf-8")
     print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
 

@@ -6,6 +6,12 @@ from dataclasses import dataclass
 
 from .climate import CLIMATE_CONTEXT_PATTERN
 from .election import election_position_pattern
+from .platform_restriction import (
+    POLICY_CONTEXT,
+    REGULATED_PLATFORMS,
+    RESTRICTION_EVENTS,
+    platform_position_pattern,
+)
 from .price_targets import price_target_pattern
 
 # Each tuple contains interchangeable spellings for one subject or event. An alias
@@ -285,6 +291,7 @@ class ClaimQuery:
     named_model_mentions: bool = False
     subject_mentions: bool = False
     priority_pattern: str | None = None
+    platform_restriction: bool = False
 
     def describe(self):
         description = {
@@ -296,6 +303,8 @@ class ClaimQuery:
             description["named_model_mentions"] = True
         if self.subject_mentions:
             description["subject_mentions"] = True
+        if self.platform_restriction:
+            description["platform_restriction"] = True
         if self.priority_pattern:
             description["priority_pattern"] = self.priority_pattern
         if self.alternative:
@@ -319,6 +328,8 @@ class ClaimQuery:
             return True
         if not _matches(text, self.concepts[0]):
             return False
+        if self.platform_restriction:
+            return _matches(text, RESTRICTION_EVENTS) or _matches(text, POLICY_CONTEXT)
         if self.concepts[0][0] == "global temperature" and self.required_count >= 3:
             return _matches(text, self.concepts[2]) and (
                 _matches(text, self.concepts[1])
@@ -356,6 +367,13 @@ def build_query(claim):
         title = f"{side[2]} ({side[1]})"
     title = title.replace("–", "-").replace("’", "'")
     subjects = [g for g in SUBJECTS if _matches(title, g)]
+    restriction_names = None
+    if _matches(title, ("ban", "banned", "bans", "banning", "outlawed", "divestiture")):
+        restriction_names = next(
+            (names for names in REGULATED_PLATFORMS if _matches(title, names)), None
+        )
+        if restriction_names:
+            subjects = [restriction_names, *(g for g in subjects if g[0] != restriction_names[0])]
     if _matches(
         title,
         (
@@ -434,6 +452,10 @@ def build_query(claim):
             for g in events
         ]
     other = next((g for g in (*events, *subjects, *remaining) if g != subject), None)
+    platform_restriction = restriction_names is not None and subject == restriction_names
+    if platform_restriction:
+        events = [RESTRICTION_EVENTS, *(g for g in events if "ban" not in g)]
+        other = RESTRICTION_EVENTS
     groups = [subject] + ([other] if other else [])
     if subject[0] == "global temperature":
         # Temperature comparisons also occur in physics, computing and medicine.
@@ -484,5 +506,8 @@ def build_query(claim):
         subject_mentions,
         CLIMATE_CONTEXT_PATTERN
         if subject[0] == "global temperature"
+        else platform_position_pattern(subject)
+        if platform_restriction
         else election_position_pattern(title) or price_target_pattern(title),
+        platform_restriction=platform_restriction,
     )

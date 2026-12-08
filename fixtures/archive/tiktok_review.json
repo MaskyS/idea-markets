@@ -1,0 +1,315 @@
+{
+  "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+  "reviewer": "Single independent AI reading of frozen archive text and available contemporaneous context.",
+  "opening_utc": "2023-11-28T16:30:00Z",
+  "headline_evidence_cutoff_utc": "2024-11-04T04:00:00Z",
+  "review_counts": {
+    "subject_matches": 2232,
+    "previously_scored": 97,
+    "overlap_with_previous": 58,
+    "union_of_old_and_two_independent_searches": 388,
+    "additional_residual_sample": 100,
+    "residual_sample_pool": 2104,
+    "after_headline_topic_probe": 48,
+    "independent_legal_and_timing_search_total": 318,
+    "broad_subject_matches_including_variants": 2492,
+    "originals_in_independent_search_absent_from_previously_scored": 260,
+    "independently_identified_implicit_no_before_headline": 3,
+    "independently_identified_plausible_but_ambiguous_near_term_yes_before_headline": 1,
+    "pre_headline_direct_replies_or_quotes_to_388_seeds": 116,
+    "linked_posts_absent_from_broad_subject_search": 98,
+    "additional_directional_forecasts_from_98_linked_posts": 0
+  },
+  "sample_method": "Screened all 97 previously scored posts and two partly overlapping legal and timing searches, covering 388 distinct originals. Checked another 100 from the remaining 2,104 broad subject matches in ascending SHA-256 order of tiktok-residual-v1|tweet_id. None of those 100 contained an additional directional forecast. The 48 post-cutoff topical matches were reviewed separately. Counts describe the frozen archive and the queries used. Also checked all 98 archived direct replies or quote posts linked to the 388 reviewed originals whose own text fell outside the broad subject search.",
+  "cases": [
+    {
+      "tweet_id": "1730548097401450786",
+      "created_at_utc": "2023-12-01 11:23:13.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "scenario without a side",
+      "contract_side_or_lean": null,
+      "rationale": "A national-security ban is one branch of a dispute involving China and the Supreme Court. The author does not predict that branch or its date."
+    },
+    {
+      "tweet_id": "1767548233268826158",
+      "created_at_utc": "2024-03-12 13:48:32.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author tentatively suggests nationalization. This does not say whether a qualifying US prohibition takes effect before December 31."
+    },
+    {
+      "tweet_id": "1783210719871394237",
+      "created_at_utc": "2024-04-24 19:05:40.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author describes how the CEO frames a forced sale. This is interpretation of a public statement rather than an enforcement forecast."
+    },
+    {
+      "tweet_id": "1783264799675060496",
+      "created_at_utc": "2024-04-24 22:40:34.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author treats legislation as an accomplished ban and discusses advertising revenue. That does not establish a prediction of when distribution will actually be prohibited."
+    },
+    {
+      "tweet_id": "1784235265990459807",
+      "created_at_utc": "2024-04-27 14:56:51.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author expects a measure against DJI alongside TikTok, without predicting when TikTok’s restrictions will take effect."
+    },
+    {
+      "tweet_id": "1840124525553562045",
+      "created_at_utc": "2024-09-28 20:20:49.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "question",
+      "contract_side_or_lean": null,
+      "rationale": "The author asks whether ByteDance is confident TikTok will avoid a ban and offers another explanation for a US investment. The author takes no side."
+    },
+    {
+      "tweet_id": "1753280424594551036",
+      "created_at_utc": "2024-02-02 04:53:22.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": "no",
+      "rationale": "The author predicts a senator will wreck the push to ban TikTok. That points against passage of this effort but does not rule out a different ban in 2024."
+    },
+    {
+      "tweet_id": "1767557823184158807",
+      "created_at_utc": "2024-03-12 14:26:39.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": "no",
+      "rationale": "A rhetorical question anticipates opponents sinking the pending bill. Other legislation or a later proposal could still trigger restrictions."
+    },
+    {
+      "tweet_id": "1765855488099434834",
+      "created_at_utc": "2024-03-07 21:42:11.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author explains a conditional ban if ByteDance refuses to divest and separately reports ByteDance’s stated intention. They do not themselves commit to a refusal or enforcement date."
+    },
+    {
+      "tweet_id": "1767925790832738553",
+      "created_at_utc": "2024-03-13 14:48:49.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The post compares odds on a sale and a sale-or-ban outcome. Its parent asks about Senate passage and signature. Neither an independent forecast nor a December effective date is clear."
+    },
+    {
+      "tweet_id": "1767944478726492330",
+      "created_at_utc": "2024-03-13 16:03:05.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "plausible near-term author forecast",
+      "contract_side_or_lean": "yes",
+      "rationale": "Immediately following House passage in March, the author personally expects a ban. The contemporaneous proposal allowed 180 days after enactment. The wording supports a 2024 reading but could also mean only that passage changed the author’s expectation about an eventual ban."
+    },
+    {
+      "tweet_id": "1768092980521373884",
+      "created_at_utc": "2024-03-14 01:53:10.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "author forecast",
+      "contract_side_or_lean": "no",
+      "rationale": "The author calls an actual ban unlikely and contrasts it with divestiture. That judgment about the threatened prohibition also points against its taking effect by the end of 2024."
+    },
+    {
+      "tweet_id": "1768435660770468095",
+      "created_at_utc": "2024-03-15 00:34:52.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "author forecast",
+      "contract_side_or_lean": "no",
+      "rationale": "The author predicts that TikTok will continue under a buyer outside Chinese Communist Party control. Continued operation through a qualifying sale is a predicted alternative to the threatened US prohibition."
+    },
+    {
+      "tweet_id": "1782981455024673093",
+      "created_at_utc": "2024-04-24 03:54:39.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "author forecast",
+      "contract_side_or_lean": "no",
+      "rationale": "In April the author reports a nine-month window to sell and predicts nine months during which TikTok can continue influencing Americans. That interpretation implies operation through year-end. The reported legal timetable and the author’s own extrapolation are distinct."
+    },
+    {
+      "tweet_id": "1783197959473234206",
+      "created_at_utc": "2024-04-24 18:14:58.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author doubts TikTok will sell. Refusing a sale does not by itself imply a prohibition in 2024, especially given the April bill’s timetable."
+    },
+    {
+      "tweet_id": "1784414802938315134",
+      "created_at_utc": "2024-04-28 02:50:16.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "other or insufficient",
+      "contract_side_or_lean": null,
+      "rationale": "A quoted joke imagines that TikTok could be outlawed by year-end. It supplies the exact deadline but no position owned by the posting author."
+    },
+    {
+      "tweet_id": "1829643729705320516",
+      "created_at_utc": "2024-08-30 22:13:52.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "This describes a US shutdown as under way without specifying when it would become effective. It was posted after Congress adopted a 270-day timetable."
+    },
+    {
+      "tweet_id": "1854185250915803230",
+      "created_at_utc": "2024-11-06 15:33:07.000",
+      "previously_scored": false,
+      "research_window": "after_headline_before_settlement",
+      "assessment": "outside headline window",
+      "contract_side_or_lean": null,
+      "rationale": "After the US election, the author predicts Trump will not ban TikTok. His incoming administration begins after the December deadline; this cannot supply a pre-November headline signal."
+    },
+    {
+      "tweet_id": "1861897888067994015",
+      "created_at_utc": "2024-11-27 22:20:23.000",
+      "previously_scored": false,
+      "research_window": "after_headline_before_settlement",
+      "assessment": "author forecast",
+      "contract_side_or_lean": "no",
+      "rationale": "In late November the author states that the US TikTok ban is not happening. This categorical assessment points against a December ban but was posted after the comparison cutoff."
+    },
+    {
+      "tweet_id": "1868756518423933200",
+      "created_at_utc": "2024-12-16 20:34:08.000",
+      "previously_scored": false,
+      "research_window": "after_headline_before_settlement",
+      "assessment": "related evidence",
+      "contract_side_or_lean": "no",
+      "rationale": "The author reports TikTok’s emergency Supreme Court filing and identifies the potential ban as taking effect the following month. The timing is strong evidence about the December contract, but it is a December news report."
+    },
+    {
+      "tweet_id": "1868756853058158704",
+      "created_at_utc": "2024-12-16 20:35:28.000",
+      "previously_scored": false,
+      "research_window": "after_headline_before_settlement",
+      "assessment": "related evidence",
+      "contract_side_or_lean": "no",
+      "rationale": "This reports TikTok’s court argument identifying January 19, 2025. It is timing evidence from a named source rather than the posting author’s independent prediction and it came after the headline."
+    },
+    {
+      "tweet_id": "1767666526747037861",
+      "created_at_utc": "2024-03-12 21:38:36.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "With the parent, the author expects Biden to approve the bill if it reaches him. That conditional outlook concerns signature, whereas the market requires a prohibition to take effect.",
+      "reply_to_tweet_id": "1767664844042559623"
+    },
+    {
+      "tweet_id": "1790069598789759199",
+      "created_at_utc": "2024-05-13 17:20:24.000",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "A reply about a potential TikTok sale argues that buyers need the algorithm. Its approximate 90-day timetable differs from the enacted statutory window, and it offers no definite ban forecast.",
+      "reply_to_tweet_id": "1790049315580154086"
+    },
+    {
+      "tweet_id": "1788087472343179509",
+      "created_at_utc": "2024-05-08 06:04:09.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": null,
+      "rationale": "The author interprets political support for restrictions and semiconductor export controls as clues to information politicians may have. The post offers no enforcement prediction."
+    },
+    {
+      "tweet_id": "1795502730095546671",
+      "created_at_utc": "2024-05-28 17:09:44.000",
+      "previously_scored": true,
+      "research_window": "by_headline",
+      "assessment": "related evidence",
+      "contract_side_or_lean": "yes",
+      "rationale": "The parenthetical assumes an eventual TikTok ban. It gives no timing and was posted after the April law made a January 2025 prohibition a real possibility. An eventual YES therefore need not mean YES by December."
+    },
+    {
+      "tweet_id": "1767183372068294878",
+      "created_at_utc": "2024-03-11T13:38:43+00:00",
+      "previously_scored": false,
+      "research_window": "by_headline",
+      "assessment": "scenario without a side",
+      "contract_side_or_lean": null,
+      "rationale": "The author predicts how fast American replacement services would appear if a ban takes effect. That consequence does not express an expectation that the condition will occur."
+    }
+  ],
+  "window_note": "The opening time is the first production retrieval bin. The headline evidence cutoff includes its one-hour embargo. The market condition concerns an effective US ban by 2024-12-31, so November and December posts after the headline remain relevant to the underlying question.",
+  "sources": {
+    "march_house_bill": "https://www.govinfo.gov/content/pkg/BILLS-118hr7521eh/html/BILLS-118hr7521eh.htm",
+    "april_enacted_law": "https://www.govinfo.gov/content/pkg/PLAW-118publ50/html/PLAW-118publ50.htm"
+  },
+  "review_set_checksums": {
+    "algorithm": "SHA-256 on ascending unique tweet IDs, joined with a newline and without a trailing newline.",
+    "archive_search_union_388": "6849a8b64646e449633c991ca9ac9897efe0675895becc580baabfb8f6b3695d",
+    "residual_random_100": "f8272ab2896c834ebe07c0950b6d2980f11891cdf6968582d9fdc2102077dc1e",
+    "off_vocabulary_linked_posts_98": "6d714532d30fbcc17b68e0ed14ee75135c2436902fc9ecc56426f8cd7dfc14a9"
+  },
+  "full_rerun": {
+    "scored_originals": 161,
+    "direct_contributors": [
+      "1768435660770468095"
+    ],
+    "direct_probability": 0.4998,
+    "related_view_contributors": [
+      "1730548097401450786",
+      "1753280424594551036",
+      "1766617129061650588",
+      "1767557823184158807",
+      "1767944478726492330",
+      "1768095585171571068",
+      "1768322155505422375",
+      "1768435660770468095",
+      "1782981455024673093",
+      "1784235265990459807",
+      "1788087472343179509",
+      "1795502730095546671",
+      "1828142291183398991",
+      "1829642118085951775",
+      "1841619808330113125"
+    ],
+    "related_view_probability": 0.4954,
+    "direct_comparison": "The sale prediction supplies one independently reviewed NO. The March guess of an imminent ban and the April nine-month timetable entered the broader estimate. The explicit judgment that a literal ban was unlikely stayed outside both estimates."
+  },
+  "retrieval_only_rerun": {
+    "scored_originals": 161,
+    "direct_contributors": [],
+    "related_view_contributors": [
+      "1730548097401450786",
+      "1753280424594551036",
+      "1767183372068294878",
+      "1767557823184158807",
+      "1768435660770468095",
+      "1784235265990459807",
+      "1788087472343179509",
+      "1795502730095546671"
+    ],
+    "related_view_probability": 0.5006,
+    "direct_comparison": "All three independently identified implied NO forecasts and the plausible YES were scored. The sale forecast was admitted in the broader view. None passed the direct-forecast gate."
+  }
+}

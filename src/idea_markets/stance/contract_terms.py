@@ -9,7 +9,7 @@ summarize the conditions most relevant to coding posts, not the entire legal con
 
 REVIEWED_YES_CONDITIONS = {
     "kalshi:TIKTOKBAN-24DEC31": (
-        "The TikTok ban must take effect under the December 2024 deadline. A prohibition on "
+        "The US federal TikTok ban must take effect under the December 2024 deadline. A prohibition on "
         "transactions with ByteDance/TikTok or on maintaining or distributing TikTok qualifies."
     ),
     "polymarket:253727": (

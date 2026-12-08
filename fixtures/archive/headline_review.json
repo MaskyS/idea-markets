@@ -369,5 +369,19 @@
     "request_sha256": "5b40c59d0a9a8e3e53254a61f243ca3cbe6b79ea4342d810305c3ed8eb179435",
     "label": "author forecast",
     "rationale": "The author gives a Republican House win virtually no chance in the expected electoral environment, while acknowledging separate uncertainty about Senate races."
+  },
+  {
+    "claim_id": "polymarket:253591",
+    "tweet_id": "1746906689050390924",
+    "label": "author forecast",
+    "rationale": "In January 2024 the author personally expects Trump to become the next president. The upcoming US election and their predicted winner are clear.",
+    "request_sha256": "391976c9dc0510c6cde9beddc97f257ba25c1e9ecfeca680347085d6e9f327b1"
+  },
+  {
+    "claim_id": "kalshi:TIKTOKBAN-24DEC31",
+    "tweet_id": "1768435660770468095",
+    "label": "author forecast",
+    "rationale": "The author expects TikTok to keep operating through a sale to an owner outside Chinese Communist Party control. That is a personal prediction against an effective US ban, including by year-end.",
+    "request_sha256": "7c31e617e38b1c37cc7ceebb2327e66e0fca7da980caf8234ee111693fe1d77e"
   }
 ]

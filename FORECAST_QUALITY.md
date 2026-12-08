@@ -10,6 +10,8 @@ The old classifier could agree twice on YES or NO while attributing the position
 
 Previously, an initial odds-attribution score could eliminate a post even when its forecast and direction passed both checks. The revised scorer distinguishes a sourced probability from a price, return or allocation. It reviews the attribution before propagating exposure to replies and quoted posts. An ambiguous source still receives the conservative treatment. [Scorer](src/idea_markets/stance/jev.py) · [Confirmation questions](src/idea_markets/stance/confirmation.py) · [Pooling and exclusions](src/idea_markets/signal/aggregator.py)
 
+The fixed-candidate experiment below is frozen at [commit 6025bb7](https://github.com/MaskyS/idea-markets/tree/6025bb7). The [subsequent retrieval audit](TIKTOK_AUDIT.md) changes the candidate pool and reports the current website counts.
+
 ## Comparable runs
 
 Both runs use the same 35 resolved contracts, 2,222 claim–post pairs and 171 checkpoints. The candidate IDs, first-pass request digests, scored text and context digests, venues, prices and checkpoint dates matched. This isolates changes after retrieval. It leaves open how many genuine forecasts keyword and semantic retrieval missed outside this candidate set. The held-out reviews use contract wording, post time and available context, with market outcomes and model decisions hidden. Review labels come from an AI reviewer. [Earlier snapshot](https://github.com/MaskyS/idea-markets/tree/53673d6) · [Search coverage for all 35 questions](RETRIEVAL_AUDIT.md)
@@ -70,7 +72,8 @@ From the repository root, print the independent panel matrices and compare with 
 ```sh
 git show 53673d6:site/snapshot.json > /tmp/idea-markets-before.json
 uv run --locked python scripts/audit_forecast_quality.py --compare /tmp/idea-markets-before.json
-uv run --locked python scripts/audit_forecast_quality.py --compare site/snapshot.json
+git show 6025bb7:site/snapshot.json > /tmp/idea-markets-replay.json
+uv run --locked python scripts/audit_forecast_quality.py --compare /tmp/idea-markets-replay.json
 ```
 
 Open a fresh Explorer page with Playwright CLI and compare its calculations with the exported Python results. The check covers 513 probabilities, 342 sets of contributor IDs and their author counts across all 171 checkpoints.

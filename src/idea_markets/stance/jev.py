@@ -28,7 +28,7 @@ from idea_markets.signal.aggregator import (
     direct_exclusion,
     explorer_exclusion,
 )
-from idea_markets.stance import confirmation
+from idea_markets.stance import confirmation, policy
 from idea_markets.stance.calendar import forward_dates
 from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
 
@@ -158,6 +158,12 @@ def state_for(claim, row, variant="original", entities=()):
         "written in response to the market question. For example, ranking companies' products "
         "says nothing about which company will IPO first."
     )
+    if interpretation := policy.implementation_reading(
+        claim.native_question or claim.canonical_question, state.get("native_yes_condition", "")
+    ):
+        state["policy_implementation"] = interpretation
+        if reading := policy.clause_reading(state["tweet"]):
+            state["policy_clause_reading"] = reading
     # For a record-price market the absolute strike often appears only in the
     # venue rules, while ordinary forecasts state a dollar target per coin.
     if re.search(r"\ball[ -]time[ -]high\b", claim.canonical_question, re.IGNORECASE) and re.search(
@@ -314,6 +320,8 @@ class JevScorer:
         version = confirmation.VERSION if confirm else VERSION
         if legacy:
             questions, version = confirmation.LEGACY_QUESTIONS, confirmation.LEGACY_VERSION
+        if not legacy and "policy_implementation" in state:
+            questions = policy.questions_for(questions)
         key = sha256_canonical([PINNED_JEV_MODEL, version, questions, state])
         directory = self.cache / "confirmation" if confirm else self.cache
         directory.mkdir(exist_ok=True)

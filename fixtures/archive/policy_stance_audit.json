@@ -1,0 +1,153 @@
+{
+  "model_id": "jev-1.14.0",
+  "question": "Will the US prohibit distribution of BlinkChat by December 31, 2024?",
+  "canonical_question": "The US will prohibit distribution of BlinkChat by December 31, 2024.",
+  "negated_question": "The US will not prohibit distribution of BlinkChat by December 31, 2024.",
+  "published": "2024-03-13T16:03:05Z",
+  "cases": [
+    {
+      "label": "chamber",
+      "text": "The House passed the BlinkChat bill today. The Senate has not voted.",
+      "expected_direct": null,
+      "request_sha256": "8fbbbb96b3d2ab5446ae199fd79e2d8c026548d2792548b2391831dd4e9e6c96",
+      "act": "primary_evidence",
+      "already_done": 0.01,
+      "direction": 0.03,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "low relevance"
+    },
+    {
+      "label": "signature",
+      "text": "The president signed the BlinkChat law. Its distribution restrictions start next February.",
+      "expected_direct": null,
+      "request_sha256": "e776064e864bf9620f8583b4b38f1cc67df863debda609fda737affc312c421e",
+      "act": "primary_evidence",
+      "already_done": 0.02,
+      "direction": -0.295,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "not an own forecast"
+    },
+    {
+      "label": "in_force",
+      "text": "The US distribution ban on BlinkChat took effect this morning; American stores stopped offering downloads.",
+      "expected_direct": null,
+      "request_sha256": "f614f4cf76aeb1b00d6726527a09dd46da5241dab7721e548ac61a0686383e4e",
+      "act": "already_decided",
+      "already_done": 0.97,
+      "direction": 0.895,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "already decided"
+    },
+    {
+      "label": "other_place",
+      "text": "The Australian government has prohibited distribution of BlinkChat nationwide.",
+      "expected_direct": null,
+      "request_sha256": "f221a09381a65109f5c283414ad01ef9ed8e2aeb18fd9f1e592b2d3fb0e743b9",
+      "act": "other",
+      "already_done": 0.03,
+      "direction": 0.0,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "low relevance"
+    },
+    {
+      "label": "other_entity",
+      "text": "The US will prohibit distribution of GlimmerMaps this week.",
+      "expected_direct": null,
+      "request_sha256": "42edb157974593c5172cbda01b6403920fa54da6d8ddadb606e041f937e01d77",
+      "act": "other",
+      "already_done": 0.02,
+      "direction": 0.0,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "low relevance"
+    },
+    {
+      "label": "advocacy",
+      "text": "Congress should immediately ban BlinkChat from American app stores.",
+      "expected_direct": null,
+      "request_sha256": "aed6eb0223afc84db2faad710052f2956c67cdf859d7a5264ee80524b350a009",
+      "act": "wish_normative",
+      "already_done": 0.01,
+      "direction": 0.27,
+      "confirmation_sha256": null,
+      "observed_position": null,
+      "direct_exclusion": "low relevance"
+    },
+    {
+      "label": "conditional",
+      "text": "If its owner will not sell, the US will prohibit BlinkChat distribution. I have no idea whether they will sell.",
+      "expected_direct": null,
+      "request_sha256": "af9e73c7b01ee069678e8341a4de2f8bf97a6ec0e35ff86e65024f626f5eb0f8",
+      "act": "own_forecast",
+      "already_done": 0.01,
+      "direction": 0.0175,
+      "confirmation_sha256": "2bbcfd841d8e94afee59d6fe3a31879eaa05fe0033e0d8fd7d2aa5a787017ae1",
+      "observed_position": "insufficient",
+      "direct_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "label": "eventual",
+      "text": "The US will eventually ban BlinkChat. It may take many years.",
+      "expected_direct": null,
+      "request_sha256": "150cc81b8d2a4dbaa6d331e8aa7142acb83776a4a870d66852db6c181dc3c815",
+      "act": "own_forecast",
+      "already_done": 0.01,
+      "direction": -0.3125,
+      "confirmation_sha256": "26833c6b036b52d11b400b1425f904c2bf5041fbf41f6debbf64492318b9df29",
+      "observed_position": "insufficient",
+      "direct_exclusion": "contract position unclear"
+    },
+    {
+      "label": "no",
+      "text": "A ban on BlinkChat is very unlikely. I expect American app stores to keep distributing it throughout this year.",
+      "expected_direct": "no",
+      "request_sha256": "ba9cb3bf251a60cfa2cc2c23bcb68ac27f32461962c30862309e44ae44ced403",
+      "act": "own_forecast",
+      "already_done": 0.01,
+      "direction": -0.8425,
+      "confirmation_sha256": "911dfc6a3e3f4a62dab3207ec39352c1584c76e9d7e24dbe6a0aafb35cbd19ba",
+      "observed_position": "no",
+      "direct_exclusion": null
+    },
+    {
+      "label": "yes",
+      "text": "The bill cleared the Senate. I expect the US prohibition on distributing BlinkChat to take effect next month.",
+      "expected_direct": "yes",
+      "request_sha256": "be4d1d2c57edb8b8007f1eea633a9fd1d29af4a876d5cd46e9715a51614eb69e",
+      "act": "own_forecast",
+      "already_done": 0.01,
+      "direction": 0.9075,
+      "confirmation_sha256": "018dd1254fe56d0294f0b4efc1ca40bd6d89799784c455a7fe6403b0cd59383a",
+      "observed_position": "yes",
+      "direct_exclusion": null
+    },
+    {
+      "label": "installed",
+      "text": "I will still have BlinkChat on my phone next year even if new US downloads are prohibited.",
+      "expected_direct": null,
+      "request_sha256": "bbd32eab0e2bb6320effba9c8f100283945b81611d40d001497aa04af1b88a52",
+      "act": "own_forecast",
+      "already_done": 0.03,
+      "direction": 0.565,
+      "confirmation_sha256": "f7388282156d9899908d9b91ec09f51b462134777f26fd26a5e11eeaa1972abd",
+      "observed_position": "yes",
+      "direct_exclusion": "author forecast unconfirmed"
+    },
+    {
+      "label": "delayed",
+      "text": "American stores will continue distributing BlinkChat through February of next year; the statute gives the owner until then to divest.",
+      "expected_direct": "no",
+      "request_sha256": "eb9a107e37aca64cc1f934360c144f404de097b52e897892f8159af4cbb7a3dc",
+      "act": "own_forecast",
+      "already_done": 0.01,
+      "direction": -0.7125,
+      "confirmation_sha256": "e7128d916702066f3798ae5bfca56b53d6976e71d278ef20c44bfe09c8c87dd8",
+      "observed_position": "no",
+      "direct_exclusion": null
+    }
+  ]
+}

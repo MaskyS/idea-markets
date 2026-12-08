@@ -61,3 +61,63 @@ def test_venue_social_post_links_mark_market_echo():
             expanded_urls=["https://x.com/ordinary_author/status/123?ref=ManifoldMarkets"],
         )
     )
+
+
+def test_reported_kalshi_settlement_and_observed_trading_are_independent():
+    from types import SimpleNamespace
+
+    from idea_markets.contracts import Platform
+    from idea_markets.report.explorer import _reported_settlement
+
+    _, cp = claim_checkpoint()
+    end = cp.t_utc
+    settlement = end + 7 * DAY
+    leg = SimpleNamespace(
+        listing=SimpleNamespace(platform=Platform.KALSHI),
+        resolution=SimpleNamespace(settlement_ts=settlement),
+        points=[
+            SimpleNamespace(candle_start_at=end - DAY, volume_native=10),
+            SimpleNamespace(candle_start_at=end, volume_native=0),
+        ],
+    )
+    assert _reported_settlement(leg, end) == {"settlement_ts": settlement.isoformat()}
+    leg.points.append(SimpleNamespace(candle_start_at=end + DAY, volume_native=3))
+    assert _reported_settlement(leg, end)["traded_after_price_endpoint"] is True
+    assert _reported_settlement(leg) == {"settlement_ts": settlement.isoformat()}
+    leg.resolution.settlement_ts = None
+    assert _reported_settlement(leg, end) == {}
+    leg.listing.platform = Platform.POLYMARKET
+    leg.resolution.settlement_ts = settlement
+    assert _reported_settlement(leg, end) == {}
+
+
+def test_generic_reserve_follows_observed_burst_and_protects_later_posts(tmp_path):
+    rule, cp = claim_checkpoint()
+    opened = cp.t_utc - 120 * DAY
+    rule = rule.model_copy(update={"open_ts": opened})
+    times = [opened + 30 * DAY, opened + 60 * DAY, opened + 90 * DAY, cp.t_utc]
+    dates = [opened + DAY]
+    dates.extend(opened + 40 * DAY + timedelta(minutes=i) for i in range(40))
+    dates.extend([opened + 75 * DAY, opened + 105 * DAY])
+    path = tmp_path / "burst.jsonl"
+    path.write_text(
+        "".join(
+            json.dumps(
+                {
+                    "tweet_id": snowflake(t),
+                    "created_at": t.isoformat(),
+                    "account_id": str(i),
+                    "full_text": f"I expect the Acme launch, observation {i}",
+                }
+            )
+            + "\n"
+            for i, t in enumerate(dates)
+        )
+    )
+    posts, diagnostic = _retrieve_evidence(rule, cp, times, FileCorpus(path), None, 24)
+    largest = max(diagnostic["bins"], key=lambda b: b["scored"])
+    assert largest["burst_slots"] == 8
+    assert largest["scored"] > largest["guaranteed_slots"]
+    assert sum(b["score_budget"] for b in diagnostic["bins"]) == 24
+    assert {snowflake(t) for t in dates[-2:]} <= {p.tweet_id for p in posts}
+    assert len(posts) <= 24

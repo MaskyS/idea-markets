@@ -33,6 +33,25 @@ WINDOW = """created_at BETWEEN parseDateTime64BestEffort({start:String}, 6, 'UTC
 EXPORT_ORIGINAL = "retweeted_tweet_id IS NULL AND NOT startsWith(full_text, 'RT @')"
 
 
+def _lexical_predicate(query):
+    patterns = query.patterns
+    params = {f"group{i}": pattern for i, pattern in enumerate(patterns)}
+    checks = [f"match(full_text, {{group{i}:String}})" for i in range(len(patterns))]
+    required = " AND ".join(checks[: query.required_count])
+    if query.alternative_patterns:
+        alternative = []
+        for i, pattern in enumerate(query.alternative_patterns):
+            params[f"alt{i}"] = pattern
+            alternative.append(f"match(full_text, {{alt{i}:String}})")
+        required = "(" + required + ") OR (" + " AND ".join(alternative) + ")"
+    priority = None
+    if query.priority_pattern:
+        priority = "match(full_text, unhex({priority:String}))"
+        params["priority"] = query.priority_pattern.encode("utf-8").hex()
+        required = f"({required}) OR {priority}"
+    return params, checks, required, priority
+
+
 class ClickHouse:
     """Use with a fixed local snapshot for the duration of a study run."""
 
@@ -100,24 +119,12 @@ class ClickHouse:
 
     def claim_lexical(self, query, start, end, limit):
         """Require the subject and event, then rank by additional qualifiers within this bin."""
-        patterns = query.patterns
-        params = {f"group{i}": pattern for i, pattern in enumerate(patterns)}
-        checks = [f"match(full_text, {{group{i}:String}})" for i in range(len(patterns))]
-        required = " AND ".join(checks[: query.required_count])
-        if query.alternative_patterns:
-            alternative = []
-            for i, pattern in enumerate(query.alternative_patterns):
-                params[f"alt{i}"] = pattern
-                alternative.append(f"match(full_text, {{alt{i}:String}})")
-            required = "(" + required + ") OR (" + " AND ".join(alternative) + ")"
+        params, checks, required, priority = _lexical_predicate(query)
         score = " + ".join("toUInt16(" + check + ")" for check in checks)
         order = f"({score}) DESC, cityHash64(tweet_id), tweet_id"
         if query.priority_pattern:
             # Interleave exact-contract directional language with the ordinary search.
             # Ranking each lane first also works if either one has fewer than half the slots.
-            priority = "match(full_text, unhex({priority:String}))"
-            params["priority"] = query.priority_pattern.encode("utf-8").hex()
-            required = f"({required}) OR {priority}"
             rank = f"row_number() OVER (PARTITION BY {priority} ORDER BY {order})"
             order = f"intDiv({rank}-1, if({priority}, 1, 3)), {priority} DESC, {rank}"
         rows = self._rows(
@@ -134,6 +141,32 @@ class ClickHouse:
             k=limit,
         )
         return [r["tweet_id"] for r in rows], int(rows[0]["total_matches"]) if rows else 0
+
+    def audit_lexical_window(self, query, start, end, scored_ids, limit=384):
+        """Count the production lexical predicate and select a stable sample for inspection."""
+        params, _, required, _ = _lexical_predicate(query)
+        rows = self._rows(
+            f"""
+            SELECT tweet_id, account_id, created_at, lower(hex(SHA256(full_text))) AS sha256,
+                   count() OVER () AS total, sum(was_scored) OVER () AS scored
+            FROM (
+                SELECT tweet_id, account_id, created_at, full_text,
+                       tweet_id IN (SELECT arrayJoin(JSONExtract({{ids:String}}, 'Array(String)')))
+                           AS was_scored
+                FROM tweets_serving PREWHERE is_retweet=0 AND {WINDOW}
+                WHERE {required}
+            )
+            ORDER BY SHA256(toString(tweet_id)), tweet_id LIMIT {{limit:UInt32}}""",
+            **params, start=utc(start), end=utc(end), ids=list(scored_ids), limit=limit,
+        )
+        return {
+            "matches": int(rows[0]["total"]) if rows else 0,
+            "scored": int(rows[0]["scored"]) if rows else 0,
+            "sample": [
+                {key: str(row[key]) for key in ("tweet_id", "account_id", "created_at", "sha256")}
+                for row in rows
+            ],
+        }
 
     def subject_coverage(self, query, start, end, scored_ids):
         """Count scoped subject-word matches independently of sampling and model judgments."""
