@@ -1,9 +1,11 @@
-"""Study-wide overview fragment for the Community Archive x prediction-market explorer.
+"""Study page body: the headline comparison and the charts that break it down.
 
-Renders the frozen-default T−7d paired comparison as escaped HTML: a title, a summary
-written from the pipeline's synthesis block, two chart cards that ``HERO_JS`` draws with
-Observable Plot from the same block, and the domain and venue breakdown. Public names:
-``OVERVIEW_CSS``, ``HERO_JS`` and ``render_study_overview``.
+``render_study_overview`` returns the body as escaped HTML: the title, dateline and summary,
+then chart cards whose text comes from the pipeline's ``study_results`` blocks. The charts
+themselves are drawn by ``HERO_JS`` (``assets/study.js``) with Observable Plot, from the
+``<script type="application/json" id="study-data">`` element the page shell embeds. A block
+the pipeline did not supply leaves its card out. Public names: ``OVERVIEW_CSS``, ``HERO_JS``,
+``render_study_overview`` and ``study_date``.
 """
 
 from __future__ import annotations
@@ -12,24 +14,14 @@ import math
 from collections.abc import Mapping
 from datetime import UTC, datetime
 from html import escape
+from pathlib import Path
 from typing import Any
 
-__all__ = ["HERO_JS", "OVERVIEW_CSS", "render_study_overview"]
+__all__ = ["HERO_JS", "OVERVIEW_CSS", "render_study_overview", "study_date"]
 
-TIE_EPS = 1e-10
 VENUE_LABELS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
 VENUE_ORDER = ("polymarket", "kalshi", "manifold")
-COUNT_KEYS = (
-    "n",
-    "archive_closer",
-    "market_closer",
-    "ties",
-    "no_signal",
-    "archive_correct",
-    "market_correct",
-    "archive_undecided",
-    "market_undecided",
-)
+MINUS = "−"
 
 
 # ---------------------------------------------------------------- value hygiene
@@ -58,38 +50,11 @@ def _num(value: Any) -> float | None:
     return v if math.isfinite(v) else None
 
 
-def _stats(raw: Any) -> dict[str, Any]:
-    r = _map(raw)
-    out: dict[str, Any] = {k: _int(r.get(k)) for k in COUNT_KEYS}
-    out["archive_brier"] = _num(r.get("archive_brier"))
-    out["market_brier"] = _num(r.get("market_brier"))
-    return out
-
-
-def _paired(s: Mapping[str, Any]) -> bool:
-    return (
-        bool(s.get("n"))
-        and s.get("archive_brier") is not None
-        and s.get("market_brier") is not None
-    )
-
-
 # ---------------------------------------------------------------- formatting
 
 
 def _q(n: int) -> str:
     return f"{n} question" if n == 1 else f"{n} questions"
-
-
-def _na(v: int | None) -> str:
-    return "n/a" if v is None else str(v)
-
-
-def _gap(d: float) -> str:
-    a = abs(d)
-    if a <= TIE_EPS:
-        return "0"
-    return "<0.001" if a < 0.0005 else f"{a:.3f}"
 
 
 def _join(items: list[str]) -> str:
@@ -98,120 +63,14 @@ def _join(items: list[str]) -> str:
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
-# ---------------------------------------------------------------- breakdown table
+def _whole_pct(p: float) -> str:
+    return f"{round(p * 100)}%"
 
 
-def _ordered(raw: Mapping[str, Any], order: list[str]) -> list[str]:
-    keys = [k for k in order if k in raw]
-    return keys + sorted(str(k) for k in raw if k not in keys)
-
-
-def _trow(label_html: str, s: Mapping[str, Any], gmax: float) -> str:
-    a, m = s["archive_brier"], s["market_brier"]
-    gap = a - m
-    w = f"{min(100.0, abs(gap) / gmax * 100):.1f}%"
-    left = right = "0%"
-    if abs(gap) <= TIE_EPS:
-        txt = "Same"
-    elif gap > 0:
-        right, txt = w, f"Market by {_gap(gap)}"
-    else:
-        left, txt = w, f"Tweets by {_gap(gap)}"
-    closer = f"{_na(s['archive_closer'])} / {_na(s['ties'])} / {_na(s['market_closer'])}"
-    return (
-        f'<tr><th scope="row">{label_html}</th><td class="so-r">{s["n"]}</td>'
-        f'<td class="so-r">{m:.3f}</td><td class="so-r">{a:.3f}</td>'
-        f'<td><span class="so-db" aria-hidden="true"><span class="so-db-l"><span class="so-c-a" '
-        f'style="width:{left}"></span></span><span class="so-db-r"><span class="so-c-m" '
-        f'style="width:{right}"></span></span></span><span class="so-db-t">{txt}</span></td>'
-        f'<td class="so-r">{closer}</td></tr>'
-    )
-
-
-def _breakdown(res: Mapping[str, Any], summ: Mapping[str, Any], h: Mapping[str, Any]) -> str:
-    dom_raw, ven_raw = _map(res.get("domains")), _map(res.get("venues"))
-    labels: dict[str, str] = {}
-    for d in summ.get("domains") or []:
-        d = _map(d)
-        if d.get("key") is not None:
-            labels[str(d["key"])] = str(d.get("label") or d["key"])
-
-    def keys(raw: Mapping[str, Any], expected: list[str]) -> list[str]:
-        # Expected groups absent from a non-empty result map are listed as left out, not dropped.
-        return _ordered(raw, expected)
-
-    groups = [
-        (
-            "domain",
-            "Domains",
-            "one domain per question",
-            [(k, labels.get(k, k), _stats(dom_raw.get(k))) for k in keys(dom_raw, list(labels))],
-        ),
-        (
-            "venue",
-            "Venues",
-            "questions can appear under several venues",
-            [
-                (k, VENUE_LABELS.get(k, k), _stats(ven_raw.get(k)))
-                for k in keys(ven_raw, list(VENUE_ORDER))
-            ],
-        ),
-    ]
-    shown = [s for *_, rows in groups for _, _, s in rows if _paired(s)]
-    if not shown:
-        return ""
-    gmax = max(
-        [0.02] + [abs(s["archive_brier"] - s["market_brier"]) for s in shown + [h] if _paired(s)]
-    )
-
-    body: list[str] = []
-    if _paired(h):
-        body.append(
-            "<tbody>"
-            + _trow(
-                '<a href="#questions" data-study-sample="week">All paired questions</a>', h, gmax
-            )
-            + "</tbody>"
-        )
-    empty: list[str] = []
-    for kind, title, note, rows in groups:
-        live = [(k, lab, s) for k, lab, s in rows if _paired(s)]
-        empty += [f"{_e(lab)} ({kind})" for k, lab, s in rows if not _paired(s)]
-        if not live:
-            continue
-        trs = "".join(
-            _trow(
-                f'<a href="#questions" data-study-sample="week" data-study-{kind}="{_e(k)}" '
-                f'aria-label="Explore {_e(lab)} questions">{_e(lab)}</a>',
-                s,
-                gmax,
-            )
-            for k, lab, s in live
-        )
-        body.append(
-            f'<tbody><tr class="so-gh"><th colspan="6" scope="rowgroup">{title} '
-            f"<span>{note}</span></th></tr>{trs}</tbody>"
-        )
-
-    empty_html = (
-        f'<p class="so-note">No paired scores a week out for {_join(empty)}.</p>' if empty else ""
-    )
-    return (
-        '<section class="so-break" aria-labelledby="so-break-h">'
-        '<h2 id="so-break-h">By domain and venue</h2>'
-        '<p class="so-cap">Each domain compares the tweet consensus with the average market price. '
-        "Each venue uses its own price for contracts with the same settled outcome. "
-        "Select a group to inspect its questions.</p>"
-        '<div class="so-tablewrap" role="region" aria-labelledby="so-break-h" tabindex="0">'
-        '<table class="so-table"><thead><tr><th scope="col">Group</th>'
-        '<th scope="col" class="so-r">Questions</th><th scope="col" class="so-r">Market</th>'
-        '<th scope="col" class="so-r">Tweet consensus</th><th scope="col">Lower mean error</th>'
-        '<th scope="col" class="so-r">Closer: tweets / tied / market</th></tr></thead>'
-        f"{''.join(body)}</table></div>{empty_html}</section>"
-    )
-
-
-# ---------------------------------------------------------------- about
+def _points(x: float) -> str:
+    """Percentage points, with a true minus sign."""
+    v = round(x * 100)
+    return f"{MINUS}{-v}" if v < 0 else str(v)
 
 
 def study_date(value: Any) -> str:
@@ -226,28 +85,14 @@ def study_date(value: Any) -> str:
     return f"{day:%B} {day.day}, {day.year}"
 
 
-def _about(res: Mapping[str, Any], summary: Mapping[str, Any]) -> str:
-    subset = _stats(res.get("post_release"))
-    headline = _stats(res.get("headline"))
-    n, total = subset.get("n"), headline.get("n")
-    if not total or n is None:
-        return ""
-    release = study_date(summary.get("jev_release_utc"))
-    when = f" on {release}" if release else ""
-    note = (
-        f"{n} of {total} seven-day comparisons fall on or after the stance scorer's release{when}. "
-        f"The other {total - n} predate it."
+def _card(key: str, title: str, sub: str, body: str) -> str:
+    return (
+        f'<section class="so-card" id="so-{key}" aria-labelledby="so-{key}-h">'
+        f'<h2 id="so-{key}-h">{title}</h2><p class="so-sub">{sub}</p>{body}</section>'
     )
-    if _paired(subset):
-        note += (
-            f" Mean error in the later sample was {subset['market_brier']:.3f} for markets "
-            f"and {subset['archive_brier']:.3f} for the tweet consensus."
-        )
-    return f'<details class="so-about"><summary>After the scorer was released</summary><p>{note}</p></details>'
 
 
-def _whole_pct(p: float) -> str:
-    return f"{round(p * 100)}%"
+# ---------------------------------------------------------------- hero
 
 
 def _hero(res: Mapping[str, Any], summ: Mapping[str, Any]) -> str:
@@ -262,7 +107,8 @@ def _hero(res: Mapping[str, Any], summ: Mapping[str, Any]) -> str:
     dateline_html = " · ".join(_e(part) for part in dateline if part)
     head = [
         '<header class="so-head">',
-        f'<h1 id="so-title">Tweets and prediction markets on {n} resolved {"question" if n == 1 else "questions"}</h1>'
+        f'<h1 id="so-title">Tweets and prediction markets on {n} resolved '
+        f"{'question' if n == 1 else 'questions'}</h1>"
         if n
         else '<h1 id="so-title">Tweets and prediction markets</h1>',
         f'<p class="so-dateline">{dateline_html}</p>' if dateline_html else "",
@@ -272,7 +118,7 @@ def _hero(res: Mapping[str, Any], summ: Mapping[str, Any]) -> str:
     if not n or market is None or tweets is None:
         head.append(
             '<p class="so-lede">No question had both a market price and a tweet consensus '
-            "seven days before its study endpoint.</p></header>"
+            "a week before its outcome became clear.</p></header>"
         )
         return "".join(head)
     quiet = _int(syn.get("no_contributing_posts")) or 0
@@ -285,254 +131,335 @@ def _hero(res: Mapping[str, Any], summ: Mapping[str, Any]) -> str:
         lede += f" On {_q(quiet)}, no post counted toward it."
     head += [f'<p class="so-lede">{lede}</p>', "</header>"]
 
+    rows = _card(
+        "rows",
+        "Chance given to what actually happened, a week before it became clear",
+        "Each dot is one question",
+        '<div class="so-chart" id="hero-rows"></div>',
+    )
+    scatter = _card(
+        "scatter",
+        "Question by question: which source leaned the right way",
+        "Chance each source gave to what actually happened · dot size: people whose posts "
+        "counted · hollow: no post counted",
+        '<div class="so-split"><div class="so-chart so-main" id="hero-scatter"></div>'
+        f'<div class="so-aside">{_scatter_aside(syn, n)}</div></div>',
+    )
+    post = _int(_map(res.get("post_release")).get("n"))
+    caveat = ""
+    if post is not None and n - post > 0:
+        caveat = (
+            f'<p class="so-caveat">For {n - post} of the {_q(n)}, the comparison date falls '
+            "before the release of the AI model that read the posts, so the model may have "
+            "learned some outcomes in training.</p>"
+        )
+    links = (
+        f'<p class="so-links"><a href="questions.html">Browse all {_q(n)}</a>'
+        '<a href="method.html">How we measured</a></p>'
+    )
+    return "".join(head) + rows + scatter + caveat + links
+
+
+def _scatter_aside(syn: Mapping[str, Any], n: int) -> str:
     closer = _int(syn.get("archive_closer")) or 0
-    wrong = _int(syn.get("archive_closer_market_wrong_side")) or 0
-    if closer and wrong == closer:
-        wrong_txt = (
+    if not closer:
+        return ""
+    wrong = _int(syn.get("archive_closer_market_wrong_side"))
+    text = f"The tweet consensus came closer on {closer} of the {_q(n)}."
+    if wrong is not None and wrong == closer:
+        text += (
             f" In all {closer}, the market leaned the wrong way."
             if closer > 1
             else " The market leaned the wrong way."
         )
-    elif closer:
-        wrong_txt = f" In {wrong} of them, the market leaned the wrong way."
-    else:
-        wrong_txt = ""
-    cards = [
-        '<section class="so-card" aria-labelledby="so-rows-h">',
-        '<h2 id="so-rows-h">Each dot is one question</h2>',
-        (
-            '<p class="so-sub">How much chance each source gave to what actually happened, '
-            "a week before it became clear</p>"
-        ),
-        '<div class="so-chart" id="hero-rows"></div></section>',
-        '<section class="so-card" aria-labelledby="so-scatter-h">',
-        '<h2 id="so-scatter-h">Question by question: which source leaned the right way</h2>',
-        (
-            '<p class="so-sub">Chance each source gave to what actually happened · dot size: people whose '
-            "posts counted · hollow: no post counted</p>"
-        ),
-        '<div class="so-scatter"><div class="so-chart" id="hero-scatter"></div><div class="so-aside">',
-        (
-            "<p>Further right, the market put more chance on what actually happened. "
-            "Higher up, the tweet consensus did.</p>"
-        ),
-        f"<p>Above the dashed line: the {_q(closer)} where the tweet consensus came closer.{wrong_txt}</p>"
-        if closer
-        else "",
-        "</div></div></section>",
-    ]
-    post = _int(_stats(res.get("post_release")).get("n"))
-    caveat = ""
-    if post is not None and n - post > 0:
-        caveat = (
-            f'<p class="so-caveat">For {n - post} of the {_q(n)}, the comparison date falls before '
-            "the scoring model's release, so it could have learned some outcomes in training.</p>"
+    elif wrong:
+        text += f" In {wrong} of them, the market leaned the wrong way."
+    parts = [f"<p>{text}</p>"]
+    with_posts = _int(syn.get("archive_closer_with_posts"))
+    without = _int(syn.get("archive_closer_without_posts"))
+    if with_posts is not None and without is not None and with_posts + without == closer:
+        if without == 0:
+            parts.append(f"<p>Posts counted toward the tweet consensus on all {closer}.</p>")
+        elif with_posts == 0:
+            parts.append(
+                f"<p>On all {closer}, no post counted: the tweet consensus sat at 50%.</p>"
+            )
+        else:
+            parts.append(
+                f"<p>On {without} of them, no post counted: the tweet consensus sat at 50%. "
+                f"Posts counted on the other {with_posts}.</p>"
+            )
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------- compared with 50%
+
+
+def _estimate(raw: Any) -> tuple[float | None, float | None, float | None, str]:
+    r = _map(raw)
+    return _num(r.get("value")), _num(r.get("lo")), _num(r.get("hi")), str(r.get("reason") or "")
+
+
+def _skill_gap(
+    market: float | None,
+    archive: float | None,
+    diff: tuple[float | None, float | None, float | None, str],
+) -> str:
+    """Name the source that is ahead and the size of its lead, with the 95% interval."""
+    value, lo, hi, reason = diff
+    if market is None or archive is None or market == archive:
+        return _e(reason) if reason else ""
+    if value is None and (lo is None or hi is None):
+        return _e(reason) if reason else ""
+    reference = value if value is not None else (lo + hi) / 2  # type: ignore[operator]
+    # The pipeline states the difference one way round; its sign tells which.
+    archive_minus_market = (reference >= 0) == (archive > market)
+    archive_ahead = archive > market
+    sign = 1 if archive_minus_market == archive_ahead else -1
+    leader = "The tweet consensus" if archive_ahead else "Markets"
+    text = leader + " ahead"
+    if value is not None:
+        text += f" by {_points(sign * value)} points"
+    if lo is not None and hi is not None:
+        low, high = sorted((sign * lo, sign * hi))
+        text += f"; 95% interval {_points(low)} to {_points(high)} points"
+        if low <= 0:
+            text += ", which includes no difference"
+    return text + "."
+
+
+def _skill(res: Mapping[str, Any]) -> str:
+    raw = res.get("skill")
+    if not isinstance(raw, Mapping):
+        return ""
+    market, archive = _estimate(raw.get("market")), _estimate(raw.get("archive"))
+    diff = _estimate(raw.get("difference"))
+    notes = [
+        f"<p>{name}: {_e(reason)}</p>"
+        for name, (value, _, _, reason) in (
+            ("Prediction markets", market),
+            ("Tweet consensus", archive),
         )
-    links = (
-        f'<p class="so-links"><a href="#questions">Browse all {_q(n)}</a>'
-        '<a href="#caveats">How we measured</a></p>'
+        if value is None and reason
+    ]
+    chart = market[0] is not None or archive[0] is not None
+    if not chart and raw.get("reason"):
+        notes.insert(0, f"<p>{_e(raw['reason'])}</p>")
+    if not chart and not notes:
+        return ""
+    gap = _skill_gap(market[0], archive[0], diff)
+    if gap:
+        notes.insert(0, f"<p>{gap}</p>")
+    body = (
+        '<div class="so-split">'
+        + ('<div class="so-chart so-main" id="study-skill"></div>' if chart else "")
+        + f'<div class="so-aside">{"".join(notes)}</div></div>'
     )
-    return "".join(head + cards) + caveat + links
+    return _card(
+        "skill",
+        "Compared with always guessing 50%",
+        "How much smaller each source's error was than that of someone who always says 50%, "
+        "a week before the outcome became clear · lines: 95% intervals",
+        body,
+    )
+
+
+# ---------------------------------------------------------------- over time
+
+
+def _over_time(res: Mapping[str, Any]) -> str:
+    rows = [
+        r
+        for r in (res.get("by_checkpoint") or [])
+        if isinstance(r, Mapping)
+        and _num(r.get("market_mean_p_outcome")) is not None
+        and _num(r.get("archive_mean_p_outcome")) is not None
+    ]
+    if len(rows) < 2:
+        return ""
+    return _card(
+        "time",
+        "Accuracy over time",
+        "Average chance each source gave to what actually happened, at points between each "
+        "market's opening and the outcome becoming clear",
+        '<div class="so-chart" id="study-time"></div>',
+    )
+
+
+# ---------------------------------------------------------------- calibration
+
+
+def _calibration(res: Mapping[str, Any]) -> str:
+    cal = _map(res.get("calibration"))
+    panels = []
+    for key, name in (("market", "Prediction markets"), ("archive", "Tweet consensus")):
+        bins = [
+            b
+            for b in (cal.get(key) or [])
+            if isinstance(b, Mapping)
+            and _int(b.get("n"))
+            and _num(b.get("mean_forecast")) is not None
+            and _num(b.get("observed_rate")) is not None
+        ]
+        if bins:
+            panels.append(
+                f'<div class="so-panel"><h3>{name}</h3>'
+                f'<div class="so-chart" id="study-cal-{key}"></div></div>'
+            )
+    if not panels:
+        return ""
+    return _card(
+        "calibration",
+        "Chance of YES given, and how often YES happened",
+        "Questions grouped by the chance of YES each source gave · dot size and number: "
+        "questions in the group · grey bar: where a forecaster whose chances were exactly "
+        "right would land 9 times in 10",
+        f'<div class="so-panels">{"".join(panels)}</div>',
+    )
+
+
+# ---------------------------------------------------------------- topics and venues
+
+
+def _tc_better(entry: Mapping[str, Any]) -> float | None:
+    """Positive when the tweet consensus did better than markets in this group."""
+    mb, ab = _num(entry.get("market_brier")), _num(entry.get("archive_brier"))
+    if mb is not None and ab is not None:
+        return mb - ab
+    mc, ac = _num(entry.get("market_mean_p_outcome")), _num(entry.get("archive_mean_p_outcome"))
+    if mc is not None and ac is not None:
+        return ac - mc
+    return None
+
+
+def _group_entries(res: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    entries = [_map(v) for v in _map(res.get("domains")).values()]
+    entries += [_map(v) for v in _map(res.get("venues")).values()]
+    return [e for e in entries if _int(e.get("n"))]
+
+
+def _measure(entries: list[Mapping[str, Any]]) -> str | None:
+    """Chance on what happened when every group has it, else mean error, else nothing."""
+    keys = {
+        "chance": ("market_mean_p_outcome", "archive_mean_p_outcome"),
+        "error": ("market_brier", "archive_brier"),
+    }
+    for name, pair in keys.items():
+        if entries and all(_num(e.get(k)) is not None for e in entries for k in pair):
+            return name
+    return None
+
+
+def _diff_sign(entries: list[Mapping[str, Any]]) -> int:
+    """+1 if diff_lo/diff_hi are stated so that positive favours the tweet consensus, -1 if
+    the other way round, 0 when no group carries an interval."""
+    vote, seen = 0.0, False
+    for e in entries:
+        lo, hi, better = _num(e.get("diff_lo")), _num(e.get("diff_hi")), _tc_better(e)
+        if lo is None or hi is None:
+            continue
+        seen = True
+        if better is not None:
+            vote += math.copysign(1, (lo + hi) / 2) * math.copysign(1, better) if better else 0
+    if not seen:
+        return 0
+    return 1 if vote >= 0 else -1
+
+
+def _groups(res: Mapping[str, Any]) -> str:
+    entries = _group_entries(res)
+    measure = _measure(entries)
+    if measure is None:
+        return ""
+    sign = _diff_sign(entries)
+    sub = (
+        "Average chance each source gave to what actually happened, a week before the "
+        "outcome became clear"
+        if measure == "chance"
+        else "Average error of each source a week before the outcome became clear; further "
+        "right is closer"
+    ) + " · faded: fewer than 5 questions"
+    if sign:
+        sub += " · right: the gap between them, with its 95% interval"
+    return _card(
+        "groups",
+        "By topic and venue",
+        sub,
+        f'<div class="so-chart so-groups" id="study-groups" data-measure="{measure}" '
+        f'data-diff-sign="{sign or ""}"></div>',
+    )
+
+
+# ---------------------------------------------------------------- page body
 
 
 def render_study_overview(results: dict, summary: dict) -> str:
-    """Return the study overview as an HTML fragment (one h1, escaped data; charts drawn by HERO_JS)."""
+    """Return the Study page body: one h1, escaped text, chart hosts for ``HERO_JS``."""
     res, summ = _map(results), _map(summary)
-    h = _stats(res.get("headline"))
     return "".join(
         [
-            '<section class="so" id="study-overview" aria-labelledby="so-title">',
+            '<div class="so" id="study-overview">',
             _hero(res, summ),
-            _breakdown(res, summ, h),
-            _about(res, summ),
-            "</section>",
+            _skill(res),
+            _over_time(res),
+            _calibration(res),
+            _groups(res),
+            "</div>",
         ]
     )
 
 
 OVERVIEW_CSS = r"""
-.so { padding: 0 0 1.5rem; color: var(--ink); }
-.so-head { max-width: 72ch; padding: 2.25rem 0 0; }
+.so { color: var(--ink); padding: 0 0 48px; }
+.so-head { max-width: 72ch; padding: 40px 0 0; }
 .so h1 {
-  font-family: var(--serif); font-weight: 600; font-size: clamp(1.6rem, 1.25rem + 1.3vw, 2.15rem);
-  line-height: 1.15; letter-spacing: -.015em; margin: 0 0 .45rem; text-wrap: balance;
+  font-family: var(--serif); font-weight: 600; font-size: var(--fs-2xl); line-height: 1.15;
+  letter-spacing: -.01em; margin: 0 0 8px;
 }
-.so-dateline { font-size: .875rem; line-height: 1.5; color: var(--ink-3); margin: 0 0 1.25rem; }
-.so-lede {
-  font-size: clamp(1.05rem, 1rem + .25vw, 1.2rem); line-height: 1.55; margin: 0 0 1.75rem;
-  max-width: 64ch; text-wrap: pretty;
-}
-.so-lede strong { font-weight: 700; font-variant-numeric: tabular-nums; }
-.so-lede .so-tc { color: var(--twitter); }
+.so-dateline { font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-3); margin: 0 0 20px; }
+.so-lede { font-size: var(--fs-lg); line-height: 1.5; margin: 0 0 32px; max-width: 60ch; }
+.so-lede strong { font-weight: 700; }
+.so-tc { color: var(--tc); }
 
 /* Chart cards */
-.so-card { border: 1px solid var(--rule); border-radius: 8px; padding: 1.5rem 1.5rem 1.1rem; margin: 0 0 1.5rem; }
-.so-card h2 { font-family: var(--sans); font-size: 1rem; font-weight: 700; line-height: 1.35; margin: 0; }
-.so-sub { font-size: .875rem; line-height: 1.45; color: var(--ink-3); margin: .25rem 0 .9rem; }
+.so-card { border: 1px solid var(--rule); border-radius: var(--radius); padding: 24px 24px 20px; margin: 0 0 24px; }
+.so-card h2 { font-size: var(--fs-md); font-weight: 700; line-height: 1.35; margin: 0; }
+.so-sub { font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-3); margin: 4px 0 16px; max-width: 75ch; }
+.so-chart { min-width: 0; }
 .so-chart svg { overflow: visible; }
-.so-rowlabel { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 600; margin: .6rem 0 0; }
+.so-chart a text { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.so-chart a:hover text { fill: var(--ink); }
+.so-rowlabel { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); font-weight: 600; margin: 8px 0 0; }
 .so-swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.so-ends { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-3); padding: .1rem .6rem 0; }
-.so-scatter { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-start; }
-.so-scatter .so-chart { flex: 1 1 520px; min-width: 0; max-width: 720px; }
-.so-aside { flex: 1 1 220px; max-width: 300px; font-size: .875rem; line-height: 1.55; color: var(--ink-2); padding-top: 2.25rem; }
-.so-aside p { margin: 0 0 .75rem; }
-.so-caveat { font-size: .875rem; line-height: 1.5; color: var(--ink-2); max-width: 82ch; margin: 0 0 1rem; }
-.so-links { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; margin: 0 0 2rem; font-weight: 600; font-size: .9375rem; }
+.so-ends {
+  display: grid; grid-template-columns: 1fr auto 1fr; font-size: var(--fs-xs); color: var(--ink-3);
+  padding: 2px 10px 0;
+}
+.so-ends span:last-child { text-align: right; }
+.so-split { display: flex; flex-wrap: wrap; gap: 16px 40px; align-items: flex-start; }
+.so-split .so-main { flex: 1 1 520px; max-width: 760px; }
+.so-aside { flex: 1 1 240px; max-width: 340px; font-size: var(--fs-md); line-height: 1.55; color: var(--ink-2); padding-top: 24px; }
+.so-aside p { margin: 0 0 12px; }
+.so-panels { display: flex; flex-wrap: wrap; gap: 24px 48px; }
+.so-panel { flex: 1 1 300px; max-width: 460px; min-width: 0; }
+.so-panel h3 { font-size: var(--fs-sm); font-weight: 700; margin: 0 0 4px; }
+.so-groups { display: flex; gap: 24px; }
+.so-groups > div:first-child { flex: 1 1 auto; min-width: 0; }
+.so-groups > div + div { flex: none; }
+
+.so-caveat { font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); max-width: 75ch; margin: 0 0 16px; }
+.so-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0 0 40px; font-weight: 600; }
 .so-links a::after { content: " \2192"; }
 
-/* Breakdown table */
-.so h2 { font-family: var(--sans); font-size: 1.125rem; font-weight: 700; line-height: 1.3; margin: 0 0 .3rem; }
-.so-cap { font-size: max(.8rem, 12px); line-height: 1.45; color: var(--ink-3); margin: 0 0 .75rem; max-width: 64ch; }
-.so-note { font-size: max(.8rem, 12px); line-height: 1.45; color: var(--ink-2); margin: .7rem 0 0; max-width: 64ch; }
-.so-break { padding-top: 1.25rem; border-top: 1px solid var(--rule); }
-.so-tablewrap { overflow-x: auto; }
-.so-tablewrap:focus-visible { outline: 2px solid var(--twitter); outline-offset: 2px; }
-.so-table {
-  width: 100%; min-width: 33rem; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums;
-  border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink);
-}
-.so-table th, .so-table td { padding: .38rem .45rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
-.so-table thead th { font-size: max(.8rem, 12px); font-weight: 600; color: var(--ink-2); border-bottom-color: var(--rule-strong); }
-.so-table tbody th { font-weight: 500; position: sticky; left: 0; background: var(--paper); }
-.so-table td.so-r, .so-table th.so-r { text-align: right; white-space: nowrap; }
-.so-gh th { padding-top: .75rem; font-weight: 600; color: var(--ink); border-bottom-color: var(--rule-strong); }
-.so-gh span { font-weight: 400; color: var(--ink-3); font-size: max(.8rem, 12px); }
-.so-db { display: inline-flex; width: 6.5rem; height: 8px; vertical-align: middle; margin-right: .5rem; }
-.so-db-l, .so-db-r { flex: 1 1 0; display: flex; }
-.so-db-l { justify-content: flex-end; border-right: 1px solid var(--ink-3); }
-.so-db-t { font-size: .76rem; white-space: nowrap; }
-.so-c-a { background: var(--twitter); }
-.so-c-m { background: var(--ink); }
-.so-about { margin-top: 1rem; font-size: max(.8rem, 12px); line-height: 1.45; color: var(--ink-3); max-width: 78ch; }
-.so-about summary { color: var(--ink-2); font: 600 .86rem var(--sans); cursor: pointer; }
-.so-about p { margin: .45rem 0 0; }
-
 @media (max-width: 640px) {
-  .so-head { padding-top: 1.5rem; }
-  .so-card { padding: 1rem .75rem .75rem; }
+  .so-head { padding-top: 24px; }
+  .so h1 { font-size: var(--fs-xl); }
+  .so-lede { font-size: var(--fs-md); }
+  .so-card { padding: 16px 12px 12px; }
   .so-aside { padding-top: 0; max-width: none; }
   .so-links { flex-direction: column; }
 }
 """
 
-# Draws the two hero charts from DATA.study_results.synthesis with Observable Plot.
-# Every figure comes from the pipeline; the script only lays it out.
-HERO_JS = r"""
-(() => {
-  const rowsHost = document.getElementById("hero-rows");
-  const scatterHost = document.getElementById("hero-scatter");
-  const syn = DATA.study_results && DATA.study_results.synthesis;
-  if (!rowsHost || !scatterHost || !syn || !syn.n || !window.Plot || !window.d3) return;
-  const css = getComputedStyle(document.documentElement);
-  const INK = css.getPropertyValue("--ink").trim() || "#18181B";
-  const TC = css.getPropertyValue("--twitter").trim() || "#0F5C54";
-  const GUIDE = css.getPropertyValue("--rule-strong").trim() || "#A1A1AA";
-  const MUTED = css.getPropertyValue("--ink-3").trim() || "#566780";
-  const rows = syn.per_question;
-  const pct = (x) => `${Math.round(x * 100)}%`;
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const tip = (d) => `${d.title || ""}\n${d.domain_label} · resolved ${d.y ? "YES" : "NO"}\n` +
-    `Market ${pct(d.p_outcome_market)} · Tweet consensus ${pct(d.p_outcome_archive)} on what happened\n` +
-    `${plural(d.n_authors, "person's posts", "people's posts")} counted`;
-
-  function drawRows(width) {
-    const phone = width < 600;
-    const style = { fontFamily: "var(--sans)", fontSize: phone ? "11px" : "12px", color: MUTED };
-    const r = phone ? 2.4 : 3;
-    const step = 2 * r + 0.8;
-    const row = (label, key, avg, color, hollowQuiet) => {
-      const lab = document.createElement("div");
-      lab.className = "so-rowlabel";
-      lab.innerHTML = `<span class="so-swatch" style="background:${color}"></span>`;
-      lab.append(label);
-      rowsHost.append(lab);
-      // Tall enough for the densest stack of dots: identical values pile into one column.
-      const inner = width - 20;
-      const bins = d3.rollup(rows, (v) => v.length, (d) => Math.round((d[key] * inner) / step));
-      const height = Math.max(phone ? 120 : 110, d3.max(bins.values()) * step + 66);
-      rowsHost.append(Plot.plot({
-        width, height, marginLeft: 10, marginRight: 10, marginTop: 30, marginBottom: 28, style,
-        ariaLabel: `${label}: average ${pct(avg)} on what actually happened`,
-        x: { domain: [0, 1], tickFormat: pct, ticks: phone ? 5 : 10, label: null },
-        marks: [
-          Plot.ruleX([0.5], { stroke: GUIDE, strokeDasharray: "3,3" }),
-          Plot.dot(rows, Plot.dodgeY({ anchor: "middle", padding: 0.8 }, {
-            x: key, r,
-            fill: (d) => (hollowQuiet && d.n_authors === 0 ? "white" : color),
-            stroke: (d) => (hollowQuiet && d.n_authors === 0 ? color : "white"),
-            strokeWidth: (d) => (hollowQuiet && d.n_authors === 0 ? 1.2 : 0.8),
-            title: tip, tip: true,
-          })),
-          Plot.ruleX([avg], { stroke: color, strokeWidth: 2 }),
-          Plot.text([avg], { x: (d) => d, frameAnchor: "top", dy: -18, dx: 6, textAnchor: "start",
-            text: (d) => `average ${pct(d)}`, fill: color, fontWeight: 700 }),
-        ],
-      }));
-    };
-    row(`Prediction markets · all ${plural(syn.n, "question", "questions")}`,
-      "p_outcome_market", syn.mean_p_outcome.market, INK, false);
-    row(`Tweet consensus · all ${plural(syn.n, "question", "questions")} · hollow: no post counted (${syn.no_contributing_posts})`,
-      "p_outcome_archive", syn.mean_p_outcome.archive, TC, true);
-    const ends = document.createElement("div");
-    ends.className = "so-ends";
-    ends.innerHTML = "<span>← confidently wrong</span><span>coin flip</span><span>confidently right →</span>";
-    rowsHost.append(ends);
-  }
-
-  function drawScatter(width) {
-    const phone = width < 600;
-    const style = { fontFamily: "var(--sans)", fontSize: phone ? "11px" : "12px", color: MUTED };
-    const q = syn.quadrants;
-    const band = syn.archive_outcome_probability_range;
-    const br = phone ? "\n" : " ";
-    const corner = (x, y, t, anchor, line) => ({ x, y, t, anchor, line });
-    const corners = [
-      corner(0.98, 0.98, `Both leaned the${br}right way · ${q.both}`, "end", "top"),
-      corner(0.98, 0.02, `Only the${br}market · ${q.market_only}`, "end", "bottom"),
-      corner(0.02, 0.98, `Only the tweet${br}consensus · ${q.archive_only}`, "start", "top"),
-      corner(0.02, 0.02, `Neither favored the${br}eventual outcome · ${q.neither}`, "start", "bottom"),
-    ];
-    const cornerMark = (anchor, line) => Plot.text(corners.filter((c) => c.anchor === anchor && c.line === line),
-      { x: "x", y: "y", text: "t", textAnchor: anchor, lineAnchor: line, fontWeight: 700, fill: INK });
-    const marks = [
-      Plot.ruleX([0.5], { stroke: GUIDE }),
-      Plot.ruleY([0.5], { stroke: GUIDE }),
-      Plot.line([[0, 0], [1, 1]], { stroke: GUIDE, strokeDasharray: "4,4" }),
-      phone ? null : Plot.text([{}], { x: 0.2, y: 0.2, dx: -6, dy: -10, rotate: -36,
-        text: () => "tweet consensus closer above this line", fill: MUTED }),
-      Plot.dot(rows, {
-        x: "p_outcome_market", y: "p_outcome_archive", r: (d) => Math.max(d.n_authors, 0.0001),
-        fill: (d) => (d.n_authors > 0 ? INK : "white"), fillOpacity: 0.78, stroke: INK, strokeWidth: 0.9,
-        title: tip, tip: true,
-      }),
-      cornerMark("end", "top"), cornerMark("end", "bottom"), cornerMark("start", "top"), cornerMark("start", "bottom"),
-    ];
-    if (band && band.min != null && band.max != null) {
-      marks.unshift(
-        Plot.rect([band], { x1: 0, x2: 1, y1: "min", y2: "max", fill: TC, fillOpacity: 0.08 }),
-        Plot.text([band], { x: phone ? 0.02 : 0.25, y: "max", dy: -8, textAnchor: phone ? "start" : "middle",
-          text: (b) => `The tweet consensus never left this band (${pct(b.min)}–${pct(b.max)})`, fill: TC, fontWeight: 600 }),
-      );
-    }
-    scatterHost.append(Plot.plot({
-      width, height: Math.round(width * (phone ? 0.95 : 0.74)), marginLeft: 44, marginBottom: 44, marginTop: 30, marginRight: 14, style,
-      ariaLabel: "Scatter of each question: market chance on the outcome against tweet consensus chance",
-      x: { domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], tickFormat: pct, label: "Market →", labelAnchor: "right", labelOffset: 36 },
-      y: { domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], tickFormat: pct, label: "↑ Tweet consensus", labelAnchor: "top", labelOffset: 40 },
-      r: { type: "sqrt", domain: [0, 10], range: [2.2, phone ? 8 : 11] },
-      marks,
-    }));
-  }
-
-  let lastRows = 0, lastScatter = 0;
-  function render() {
-    const wr = Math.floor(rowsHost.clientWidth), ws = Math.floor(scatterHost.clientWidth);
-    if (wr && wr !== lastRows) { rowsHost.replaceChildren(); drawRows(wr); lastRows = wr; }
-    if (ws && ws !== lastScatter) { scatterHost.replaceChildren(); drawScatter(Math.min(ws, 720)); lastScatter = ws; }
-  }
-  render();
-  let pending = 0;
-  new ResizeObserver(() => { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); }).observe(rowsHost);
-})();
-"""
+# Draws every chart on the page from #study-data with Observable Plot (see assets/study.js).
+HERO_JS = (Path(__file__).parent / "assets" / "study.js").read_text(encoding="utf-8")
