@@ -106,10 +106,14 @@ Colour encodes the source and nothing else:
 - `tokens.TOKENS_CSS` is included once per page, first.
 - Page renderers return fragments plus their CSS and JS. `report/pages.py` wraps them in the
   shell and writes the files.
-- `study_overview.render_study_overview(results, summary)` returns the Study page body. It
+- `study_overview.render_study_overview(results, summary, open_snapshot=None)` returns the Study page body. It
   exports `OVERVIEW_CSS` and `HERO_JS`.
 - `shared_explorer.render_questions_parts(payload)` returns
-  `{"html", "css", "js", "data_json"}` for the Questions page.
+  `{"html", "css", "js", "data_json"}` for the Questions page. Every price the dated readout
+  shows is an exact as-of value computed in Python at a landing date: each whole day since
+  the market opened, the checked dates and the clear and resolution events. Hover, clicks
+  and keys snap to landing dates; the drawn line may be thinned, but the readout never reads
+  from it.
 - `open_questions.render_open_questions(snapshot)` returns the Open questions body. It exports
   `OPEN_QUESTIONS_CSS`.
 - `method.render_method(results, summary, controls=, open_snapshot=)` returns the Method page
