@@ -61,7 +61,7 @@ def _heading(body: str) -> str | None:
     return text or None
 
 
-def _study(public, results, summary) -> str:
+def _study(public, results, summary, open_snapshot=None) -> str:
     from idea_markets.report.study_overview import HERO_JS, OVERVIEW_CSS, render_study_overview
 
     n = _count(public)
@@ -69,7 +69,7 @@ def _study(public, results, summary) -> str:
         "window.DATA = window.DATA || "
         'JSON.parse(document.getElementById("study-data").textContent);\n'
     )
-    body = render_study_overview(results, summary)
+    body = render_study_overview(results, summary, open_snapshot=open_snapshot)
     return page(
         title=_heading(body) or f"Tweets and prediction markets on {n} resolved questions",
         description=(
@@ -257,7 +257,7 @@ def write_site(
             shutil.copyfile(assets / "social-preview.png", output / "social-preview.png")
     results, summary = public["study_results"], public["summary"]
     pages = {
-        "index.html": _study(public, results, summary),
+        "index.html": _study(public, results, summary, open_snapshot),
         "questions.html": _questions(public, summary),
         "open.html": _open(open_snapshot, summary),
         "method.html": _method(public, results, summary, open_snapshot),

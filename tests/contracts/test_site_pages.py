@@ -108,7 +108,7 @@ def stubs(monkeypatch):
     monkeypatch.setattr(
         study_overview,
         "render_study_overview",
-        lambda results, summary: f"<h1>Study of {results['headline']['n']}</h1>",
+        lambda results, summary, **_: f"<h1>Study of {results['headline']['n']}</h1>",
     )
     monkeypatch.setattr(study_overview, "OVERVIEW_CSS", ".so{}")
     monkeypatch.setattr(study_overview, "HERO_JS", "void DATA;")
