@@ -5,6 +5,11 @@ places ``data_json`` in ``<script type="application/json" id="questions-data">``
 ``vendor/d3.min.js`` and ``vendor/plot.umd.min.js``, then runs ``js``.
 ``render_explorer_html`` wraps the same parts in a bare page for tests and local previews.
 
+The page has two states on one URL. Without ``?q=`` it lists every question, one row each with
+a timeline of the market prices and the tweet consensus. With ``?q=<id>`` it shows that
+question. The list rows are written here, so the page reads without the script; the script
+draws the timelines, filters and sorts the rows, and renders the question view.
+
 Every figure the page states comes from the pipeline: the study synthesis for the list, and each
 scored checkpoint for the question view. This module only reshapes those figures, works out
 each post's share of the tweet consensus with the published settings, and samples venue prices
@@ -22,13 +27,16 @@ from functools import cache
 from html import escape
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
+from idea_markets.report.search_matches import audit_filename
 from idea_markets.report.study_results import TIE_EPS, with_study_results
 from idea_markets.report.tokens import TOKENS_CSS
 
 __all__ = [
     "DATA_ELEMENT_ID",
     "QUESTIONS_CSS",
+    "question_titles",
     "questions_data",
     "render_explorer_html",
     "render_questions_parts",
@@ -39,6 +47,9 @@ ISSUES_URL = "https://github.com/MaskyS/idea-markets/issues/new"
 _ASSETS = Path(__file__).with_name("assets")
 
 PLATFORMS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
+# Official marks beside venue names (site/logos, see its TERMS.md). Kalshi publishes only a
+# wordmark, which would repeat the name beside it, so Kalshi is named in plain text.
+LOGOS = {"polymarket": "logos/polymarket.svg", "manifold": "logos/manifold.svg"}
 DOMAIN_LABELS = {
     "ai_ml": "AI and models",
     "tech_startups": "Tech companies",
@@ -50,20 +61,29 @@ DOMAIN_LABELS = {
     "internet_culture": "Internet culture",
     "entertainment": "Entertainment",
 }
+# Scored dates: (label in full, label beside a date, label on the chart's time axis).
+# Labels the study does not name here (for example weekly checks) are shown as written.
 STOP_LABELS = {
-    "25% life": "25% of the market's life",
-    "50% life": "50% of the market's life",
-    "75% life": "75% of the market's life",
-    "90% life": "90% of the market's life",
-    "T-7d": "A week before the outcome became clear",
+    "25% life": ("25% of the way to the outcome", "25% of the way", "25%"),
+    "50% life": ("50% of the way to the outcome", "50% of the way", "50%"),
+    "75% life": ("75% of the way to the outcome", "75% of the way", "75%"),
+    "90% life": ("90% of the way to the outcome", "90% of the way", "90%"),
+    "T-7d": ("A week before the outcome became clear", "a week before", "Week before"),
 }
+HEADLINE_LABEL = "T-7d"
 SORTS = (
-    ("discussed", "Most discussed"),
+    ("discussed", "Most people posting"),
     ("gap", "Biggest gap"),
     ("tc", "Tweet consensus closer first"),
-    ("market", "Market closer first"),
-    ("resolved", "Resolution date, newest first"),
+    ("market", "Markets closer first"),
+    ("resolved", "Resolved most recently"),
     ("az", "A–Z"),
+)
+OUTCOMES = (("all", "All outcomes"), ("YES", "Resolved YES"), ("NO", "Resolved NO"))
+_AUDIT_LINKS = (
+    ("primary", "How posts were found"),
+    ("election", "Posts found for this election"),
+    ("supplemental", "Posts found for this name"),
 )
 
 # Published tweet-consensus settings (the Explorer's frozen defaults).
@@ -214,6 +234,63 @@ def _venue_url(venue: dict[str, Any]) -> str | None:
     if platform == "kalshi" and native:
         return f"https://kalshi.com/markets/{native.split('-')[0].lower()}"
     return None
+
+
+@cache
+def question_titles() -> dict[str, str]:
+    """Editorial titles by question id: plain questions with a year and no venue shorthand."""
+    path = _ASSETS / "question_titles.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def _title(claim: dict[str, Any]) -> str:
+    return question_titles().get(str(claim.get("id"))) or _clean_title(claim.get("title"))
+
+
+def _stop_labels(label: Any) -> tuple[str, str, str, bool]:
+    """(full label, label beside a date, time-axis label, whether the study names it)."""
+    if label in STOP_LABELS:
+        return (*STOP_LABELS[label], True)
+    text = re.sub(r"\s+", " ", str(label or "")).strip() or "Checked"
+    return text[:1].upper() + text[1:], text[:1].lower() + text[1:], "", False
+
+
+_MIRROR_REASONS = (
+    ("Manifold directly references the original market", "links to the {anchor} market"),
+    ("The Manifold mirror names this original Kalshi contract", "copies the Kalshi market"),
+    ("Manifold explicitly clones the linked Polymarket contract", "copies the Polymarket market"),
+    (
+        "The Manifold market explicitly adopts the original Polymarket",
+        "copies the Polymarket market",
+    ),
+    ("Manifold explicitly follows the linked Polymarket", "copies the Polymarket market"),
+)
+
+
+def _plain_reason(reason: str, anchor: str) -> str:
+    """Why a venue counts as the same question, with the mirror boilerplate in plain words."""
+    for prefix, says in _MIRROR_REASONS:
+        if reason.startswith(prefix):
+            return f"Manifold's question {says.format(anchor=anchor)} and settles the same way."
+    return reason
+
+
+def _audit_links(claim: dict[str, Any]) -> list[dict[str, str]]:
+    """Links to the question's search audit pages, when the build wrote them."""
+    audit = claim.get("search_audit")
+    if not isinstance(audit, dict):
+        return []
+    links = []
+    for channel, label in _AUDIT_LINKS:
+        window = audit if channel == "primary" else audit.get(channel)
+        if not isinstance(window, dict):
+            continue
+        page = window.get("page")
+        if not page and "before" in window:
+            page = audit_filename(str(claim["id"]), channel=channel)
+        if page:
+            links.append({"href": str(page), "label": label})
+    return links
 
 
 # ---------------------------------------------------------------- tweet consensus inputs
@@ -454,9 +531,12 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
                         "parent": (
                             str(post["parent_text"]).strip() if post.get("parent_text") else None
                         ),
+                        "c": 0,
                     }
                 )
             reason, share = status.get(tid, ("Not scored", 0.0))
+            if reason is None:
+                posts[index[tid]]["c"] = 1  # Counted on at least one scored date.
             rows.append(
                 [
                     index[tid],
@@ -466,11 +546,15 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
                 ]
             )
         market, consensus = _prob(cp.get("p_market")), _prob(cp.get("p_tw_noecho"))
+        label, short, axis, named = _stop_labels(cp.get("label"))
         stops.append(
             {
                 "m": minute(at),
-                "label": STOP_LABELS.get(cp.get("label"), str(cp.get("label") or "")),
-                "headline": cp.get("label") == "T-7d",
+                "label": label,
+                "short": short,
+                "axis": axis,
+                "named": named,
+                "headline": cp.get("label") == HEADLINE_LABEL,
                 "pm": market,
                 "pt": consensus,
                 "n": int(cp.get("n_authors") or 0),
@@ -480,20 +564,25 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
                 "rows": rows,
             }
         )
+    venues = claim.get("venues", [])
+    anchor = next((v for v in venues if v.get("grade") == "anchor"), None)
+    anchor_label = PLATFORMS.get((anchor or {}).get("platform"), "original")
     markets = []
-    for venue in claim.get("venues", []):
+    for venue in venues:
         grade = venue.get("grade")
         platform = venue.get("platform")
+        reason = str(venue.get("match_reason") or "") if grade != "anchor" else ""
         markets.append(
             {
                 "platform": platform,
                 "label": PLATFORMS.get(platform, venue.get("platform_label") or platform),
+                "logo": LOGOS.get(platform),
                 "url": _venue_url(venue),
-                "question": venue.get("question"),
+                "question": _clean_title(venue.get("question")) or None,
                 "exact": bool(venue.get("is_exact")),
                 "rules": "same" if grade in ("anchor", "A_exact", "A_invertible") else "similar",
                 "reversed": venue.get("polarity") == -1,
-                "reason": venue.get("match_reason") if grade != "anchor" else "",
+                "reason": _plain_reason(reason, anchor_label),
                 "outcome": venue.get("outcome"),
                 "agrees": venue.get("outcome_consistent", True),
                 "volume": _volume(venue),
@@ -510,7 +599,8 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
         people = row.get("n_authors")
     return {
         "id": claim.get("id"),
-        "title": _clean_title(claim.get("title")),
+        "title": _title(claim),
+        "native": _clean_title(claim.get("title")),
         "domain": claim.get("domain"),
         "dlabel": _domain_label(claim.get("domain", ""), claim.get("domain_label")),
         "platforms": [p for p in PLATFORMS if p in (claim.get("platforms") or [])],
@@ -519,6 +609,7 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
         "rank": claim.get("cohort_rank"),
         "condition": claim.get("reviewed_yes_condition") or "",
         "after_release": bool(claim.get("is_clean_post_cutoff")),
+        "audit": _audit_links(claim),
         "t0": t0,
         "end": minute(t1),
         "clear": minute(_ms(claim.get("t_star")) or t1),
@@ -543,7 +634,7 @@ def questions_data(payload: dict[str, Any]) -> dict[str, Any]:
     questions = []
     for claim in payload.get("claims", []):
         scored = any(
-            cp.get("label") == "T-7d"
+            cp.get("label") == HEADLINE_LABEL
             and cp.get("p_market") is not None
             and cp.get("p_tw_noecho") is not None
             for cp in claim.get("checkpoints", [])
@@ -575,6 +666,10 @@ def questions_data(payload: dict[str, Any]) -> dict[str, Any]:
             {"key": key, "label": label, "n": sum(key in q["platforms"] for q in questions)}
             for key, label in PLATFORMS.items()
         ],
+        "outcomes": [
+            {"key": key, "label": label, "n": sum(key in ("all", q["outcome"]) for q in questions)}
+            for key, label in OUTCOMES
+        ],
         "questions": questions,
     }
 
@@ -582,7 +677,7 @@ def questions_data(payload: dict[str, Any]) -> dict[str, Any]:
 # ---------------------------------------------------------------- page parts
 
 
-def _options(data: dict[str, Any]) -> tuple[str, str, str]:
+def _options(data: dict[str, Any]) -> dict[str, str]:
     total = len(data["questions"])
     domain = [f'<option value="all">All topics ({total})</option>'] + [
         f'<option value="{escape(str(d["key"]))}">{escape(d["label"])} ({d["n"]})</option>'
@@ -593,8 +688,68 @@ def _options(data: dict[str, Any]) -> tuple[str, str, str]:
         for v in data["venues"]
         if v["n"]
     ]
+    outcome = [
+        f'<option value="{o["key"]}">{o["label"]} ({o["n"]})</option>' for o in data["outcomes"]
+    ]
     sort = [f'<option value="{key}">{label}</option>' for key, label in SORTS]
-    return "".join(domain), "".join(venue), "".join(sort)
+    return {
+        "__DOMAIN_OPTIONS__": "".join(domain),
+        "__VENUE_OPTIONS__": "".join(venue),
+        "__OUTCOME_OPTIONS__": "".join(outcome),
+        "__SORT_OPTIONS__": "".join(sort),
+    }
+
+
+def _month_day_year(at_ms: int) -> str:
+    day = datetime.fromtimestamp(at_ms / 1000, UTC)
+    return f"{day:%b} {day.day}, {day.year}"
+
+
+def _venue_names(q: dict[str, Any]) -> str:
+    names = []
+    for key in q["platforms"]:
+        logo = LOGOS.get(key)
+        mark = (
+            f'<img class="qr-logo" src="{logo}" alt="" width="14" height="14" loading="lazy" />'
+            if logo
+            else ""
+        )
+        names.append(f'<span class="qr-venue">{mark}{escape(PLATFORMS[key])}</span>')
+    return "".join(names)
+
+
+def _row(q: dict[str, Any]) -> str:
+    """One list row. The script adds the timeline into ``.qr-spark``."""
+    href = "?" + urlencode({"q": q["id"]})
+    resolved = _month_day_year(q["t0"] + q["resolved"] * 60_000)
+    people = "—" if q["n"] is None else str(q["n"])
+    said = (
+        ""
+        if q["n"] is None
+        else " person's post counted"
+        if q["n"] == 1
+        else " people's posts counted"
+    )
+    outcome = q["outcome"]
+    return (
+        f'<li class="qr" data-id="{escape(str(q["id"]))}">'
+        f'<a class="qr-link" href="{escape(href)}">'
+        f'<span class="qr-text"><span class="qr-title">{escape(q["title"])}</span>'
+        f'<span class="qr-meta"><span>{escape(q["dlabel"])}</span>{_venue_names(q)}'
+        f"<span>Resolved {resolved}</span></span></span>"
+        f'<span class="qr-spark"><span class="qr-out is-{outcome.lower()}">'
+        f'<span class="sr-only">Resolved </span>{outcome}</span></span>'
+        f'<span class="qr-n">{people}<span class="sr-only">{said}</span></span>'
+        "</a></li>"
+    )
+
+
+def _default_order(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Most people posting first, as the script sorts by default."""
+    return sorted(
+        questions,
+        key=lambda q: (-(q["n"] if q["n"] is not None else -1), q["rank"] or 1e9),
+    )
 
 
 @cache
@@ -606,18 +761,16 @@ def render_questions_parts(payload: dict[str, Any]) -> dict[str, str]:
     """Return the Questions page body, CSS, JS and the JSON its script reads."""
     data = questions_data(payload)
     n = len(data["questions"])
-    domain, venue, sort = _options(data)
     lede = (
         f"Prediction-market prices next to the tweet consensus for {n} "
         + ("question" if n == 1 else "questions")
         + " that have resolved."
     )
-    html = (
-        _BODY.replace("__LEDE__", escape(lede))
-        .replace("__DOMAIN_OPTIONS__", domain)
-        .replace("__VENUE_OPTIONS__", venue)
-        .replace("__SORT_OPTIONS__", sort)
+    html = _BODY.replace("__LEDE__", escape(lede)).replace(
+        "__ROWS__", "".join(_row(q) for q in _default_order(data["questions"]))
     )
+    for key, options in _options(data).items():
+        html = html.replace(key, options)
     data_json = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     return {
         "html": html,
@@ -639,8 +792,8 @@ def render_explorer_html(payload: dict[str, Any], *, open_snapshot: dict | None 
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8" />\n'
         '<meta name="viewport" content="width=device-width,initial-scale=1" />\n'
-        '<link rel="icon" href="data:," />\n<title>Resolved questions · Prediction markets</title>\n'
-        f"<style>{TOKENS_CSS}\n.page {{ max-width: 1440px; margin: 0 auto; padding: 1.5rem 1.75rem 4rem; }}\n"
+        '<link rel="icon" href="data:," />\n<title>Questions · Prediction markets</title>\n'
+        f"<style>{TOKENS_CSS}\n.page {{ max-width: 1280px; margin: 0 auto; padding: 0 2rem 4rem; }}\n"
         f".page-footer {{ margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); "
         f"font-size: var(--fs-xs); color: var(--ink-3); }}\n{parts['css']}</style>\n</head>\n<body>\n"
         f'<main class="page">{parts["html"]}\n<footer class="page-footer">{scorer}</footer></main>\n'
@@ -655,45 +808,38 @@ def _scorer_line(payload: dict[str, Any]) -> str:
     summary = payload.get("summary") or {}
     model = escape(str(summary.get("jev_model") or "unspecified"))
     release = _long_date(summary.get("jev_release_utc"))
-    return f"Posts scored by <code>{model}</code>" + (f", released {release}" if release else "")
+    return f"Posts read by the AI model <code>{model}</code>" + (
+        f", released {release}" if release else ""
+    )
 
 
 _BODY = r"""
 <div class="qx" id="questions">
-  <header class="qx-head">
-    <h1>Resolved questions</h1>
-    <p class="qx-lede">__LEDE__</p>
-  </header>
-  <div class="qx-body">
-    <aside class="qx-rail" aria-label="Question list">
-      <div class="qx-filters">
-        <label class="qx-search">
-          <span class="sr-only">Search questions</span>
-          <input type="search" id="qx-search" placeholder="Search questions" autocomplete="off" spellcheck="false" />
-        </label>
-        <div class="qx-selects">
-          <label><span>Topic</span><select id="qx-domain">__DOMAIN_OPTIONS__</select></label>
-          <label><span>Venue</span><select id="qx-venue">__VENUE_OPTIONS__</select></label>
-          <label><span>Sort</span><select id="qx-sort">__SORT_OPTIONS__</select></label>
-        </div>
-      </div>
-      <div class="qx-list-head">
-        <span class="qx-head-text">
-          <span class="qx-count" id="qx-count" aria-live="polite"></span>
-          <span class="qx-axis-note">Chance each gave to what actually happened, a week before it became clear</span>
-        </span>
-        <span class="qx-axis" aria-hidden="true">
-          <span class="qx-key"><span class="qx-dot is-market"></span>Market</span>
-          <span class="qx-key"><span class="qx-dot is-tc"></span>Tweet consensus</span>
-          <span class="qx-ticks"><span>0%</span><span>50%</span><span>100%</span></span>
-        </span>
-        <span class="qx-people" aria-hidden="true">People counted</span>
-      </div>
-      <ol class="qx-list" id="qx-list" role="listbox" aria-label="Questions"></ol>
-      <p class="qx-empty" id="qx-empty" hidden>No questions match. <button type="button" id="qx-clear">Clear filters</button></p>
-    </aside>
-    <article class="qv" id="qx-view" aria-labelledby="qv-title"></article>
-  </div>
+  <section class="qx-index" id="qx-index" aria-labelledby="qx-h1">
+    <header class="pg-head qx-head">
+      <h1 id="qx-h1">Questions</h1>
+      <p class="pg-lede">__LEDE__</p>
+    </header>
+    <form class="qx-filters" id="qx-filters" role="search" aria-label="Find questions">
+      <label class="qx-search"><span>Search</span>
+        <input type="search" id="qx-search" placeholder="A name, topic or word" autocomplete="off" spellcheck="false" />
+      </label>
+      <label><span>Topic</span><select id="qx-domain">__DOMAIN_OPTIONS__</select></label>
+      <label><span>Venue</span><select id="qx-venue">__VENUE_OPTIONS__</select></label>
+      <label><span>Outcome</span><select id="qx-outcome">__OUTCOME_OPTIONS__</select></label>
+      <label><span>Sort</span><select id="qx-sort">__SORT_OPTIONS__</select></label>
+    </form>
+    <div class="qx-list-head">
+      <span class="qx-key" aria-hidden="true"><span><i class="k-line k-v1"></i>Polymarket</span><span><i class="k-line k-v2"></i>Kalshi</span><span><i class="k-line k-v3"></i>Manifold</span><span><i class="k-line k-tc"></i>Tweet consensus</span><span><i class="k-line k-tc is-dashed"></i>No post counted</span><span><i class="k-tick"></i>Post that counted</span><span><i class="k-tick is-other"></i>Other post read</span><span><i class="k-hair"></i>A week before the outcome became clear</span><span><i class="k-dia"></i>Outcome</span></span>
+      <span class="qx-count" id="qx-count" aria-live="polite"></span>
+      <span class="qx-axis" aria-hidden="true">Chance of YES, from opening to outcome</span>
+      <span class="qx-people" aria-hidden="true" title="People whose posts counted toward the tweet consensus a week before the outcome became clear">People</span>
+    </div>
+    <ol class="qx-list" id="qx-list">__ROWS__</ol>
+    <p class="qx-empty" id="qx-empty" hidden>No questions match. <button type="button" id="qx-clear">Clear filters</button></p>
+  </section>
+  <article class="qv" id="qx-view" aria-labelledby="qv-title" hidden></article>
+  <p class="sr-only" id="qx-live" aria-live="polite"></p>
 </div>
 """
 
@@ -701,86 +847,155 @@ _BODY = r"""
 QUESTIONS_CSS = r"""
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .qx { color: var(--ink); }
-.qx-head { max-width: 72ch; margin: 0 0 1.5rem; }
-.qx-head h1 { font-family: var(--serif); font-weight: 600; font-size: var(--fs-xl); line-height: 1.2; letter-spacing: -.01em; margin: 0 0 .4rem; }
-.qx-lede { margin: 0; color: var(--ink-2); }
-.qx-body { display: grid; grid-template-columns: minmax(380px, 460px) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.qx[data-view="question"] .qx-index { display: none; }
+:where(.qx) :where(button, select, input) { font: inherit; }
 
 /* Question list */
-.qx-rail { position: sticky; top: 1rem; display: flex; flex-direction: column; max-height: calc(100vh - 2rem); min-height: 420px; }
-.qx-filters { display: grid; gap: .5rem; padding-bottom: .75rem; }
-.qx-search input {
-  width: 100%; font: inherit; font-size: var(--fs-sm); color: var(--ink); padding: .5rem .75rem;
+.qx-head { padding-bottom: 1.25rem; }
+.qx-filters {
+  display: grid; grid-template-columns: minmax(14rem, 1.6fr) repeat(4, minmax(0, 1fr)); gap: .75rem;
+  margin: 0 0 1.75rem; align-items: end;
+}
+.qx-filters label { display: grid; gap: .2rem; font-size: var(--fs-xs); color: var(--ink-3); min-width: 0; }
+.qx-filters input, .qx-filters select {
+  width: 100%; font-size: var(--fs-sm); color: var(--ink); height: 2.25rem; padding: 0 .65rem;
   border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper);
 }
-.qx-search input::placeholder { color: var(--ink-3); }
-.qx-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-.qx-selects label { display: grid; gap: .15rem; font-size: var(--fs-xs); color: var(--ink-3); }
-.qx-selects select {
-  width: 100%; font: inherit; font-size: var(--fs-sm); color: var(--ink); padding: .35rem .4rem;
-  border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper);
+.qx-filters input::placeholder { color: var(--ink-3); }
+.qx-filters select { padding-right: .3rem; }
+.qx-list-head, .qr-link {
+  display: grid; grid-template-columns: minmax(0, 1fr) 292px 4.5rem; column-gap: 2rem; align-items: center;
 }
-.qx-list-head {
-  display: grid; grid-template-columns: minmax(0, 1fr) 112px 3rem; column-gap: .75rem; align-items: end;
-  padding: .5rem .5rem .4rem; border-bottom: 1px solid var(--ink); font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-3);
+.qx-list-head { align-items: end; padding: 0 .5rem .45rem; border-bottom: 1px solid var(--ink); font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-3); }
+.qx-key {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; margin-bottom: .9rem;
+  color: var(--ink-2);
 }
-.qx-head-text { display: grid; gap: .25rem; max-width: 26ch; }
+.qx-key > span { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.qx-key i { display: inline-block; flex: none; }
+.k-line { width: 16px; height: 1.5px; }
+.k-v1 { background: var(--venue-1); }
+.k-v2 { background: var(--venue-2); }
+.k-v3 { background: var(--venue-3); }
+.k-tc { height: 2.5px; background: var(--tc); }
+.k-tc.is-dashed { background: repeating-linear-gradient(90deg, var(--tc) 0 4px, transparent 4px 6.5px); }
+.k-tick { width: 1px; height: 10px; background: var(--tc); }
+.k-tick.is-other { height: 6px; background: #D4D4D8; align-self: flex-end; margin-bottom: 4px; }
+.k-hair { width: 1px; height: 12px; background: #D4D4D8; }
+.k-dia { width: 7px; height: 7px; background: var(--ink); transform: rotate(45deg); margin: 0 1px; }
 .qx-count { font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
-.qx-axis { display: grid; gap: .1rem; }
-.qx-key { display: flex; align-items: center; gap: .35rem; color: var(--ink-2); white-space: nowrap; }
-.qx-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
-.qx-dot.is-market { background: var(--market); }
-.qx-dot.is-tc { background: var(--tc); }
-.qx-ticks { display: flex; justify-content: space-between; margin-top: .2rem; }
 .qx-people { text-align: right; }
-.qx-list { position: relative; list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
-.qr {
-  display: grid; grid-template-columns: minmax(0, 1fr) 112px 3rem; column-gap: .75rem; align-items: center;
-  padding: .45rem .5rem; border-bottom: 1px solid var(--rule); cursor: pointer;
-}
-.qr:hover { background: var(--hover); }
-.qr[aria-selected="true"] { background: var(--tc-tint); }
-.qr:focus-visible { outline: 2px solid var(--tc); outline-offset: -2px; }
-.qr-text { min-width: 0; display: grid; }
-.qr-title { font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.qr-meta { font-size: var(--fs-xs); color: var(--ink-3); }
-.qr-strip { width: 112px; height: 16px; display: block; }
-.qr-n { text-align: right; font-size: var(--fs-sm); color: var(--ink-2); }
-.qx-empty { font-size: var(--fs-sm); color: var(--ink-2); padding: 1rem .5rem; margin: 0; }
-.qx-empty button, .qv-seg button, .qv-more, .qv-stops button { font: inherit; }
+.qx-list { list-style: none; margin: 0; padding: 0; }
+.qr { border-bottom: 1px solid var(--rule); }
+.qr-link { padding: .6rem .5rem; color: var(--ink); text-decoration: none; }
+.qr-link:hover { background: var(--hover); color: var(--ink); }
+.qr-link:focus-visible { outline: 2px solid var(--tc); outline-offset: -2px; }
+.qr.is-last .qr-link { background: var(--tint); }
+.qr-text { min-width: 0; display: grid; gap: .2rem; }
+.qr-title { font-size: 15px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qr-meta { display: flex; flex-wrap: wrap; align-items: center; column-gap: .55rem; font-size: var(--fs-xs); color: var(--ink-3); }
+.qr-meta > span + span::before { content: "·"; margin-right: .55rem; color: var(--ink-3); }
+.qr-venue img { margin-right: .25rem; vertical-align: -2px; }
+.qr-spark { position: relative; width: 292px; height: 52px; }
+.qr-spark .qr-svg { position: absolute; left: 0; top: 0; }
+.qr-out { position: absolute; left: 263px; font-size: var(--fs-xs); font-weight: 700; line-height: 14px; letter-spacing: .02em; color: var(--ink); }
+.qr-out.is-yes { top: -2px; }
+.qr-out.is-no { top: 32px; }
+.qr-n { text-align: right; font-size: var(--fs-md); font-weight: 600; color: var(--ink-2); }
+.qx-empty { font-size: var(--fs-sm); color: var(--ink-2); padding: 1.25rem .5rem; margin: 0; }
 .qx-empty button { color: var(--ink); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Question view */
-.qv { min-width: 0; }
-.qv h2 { font-family: var(--sans); font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; margin: 0; max-width: 60ch; }
-.qv h2:focus { outline: none; }
-.qv h3 { font-size: var(--fs-md); font-weight: 700; line-height: 1.35; margin: 0; }
-.qv-meta { margin: .3rem 0 1rem; font-size: var(--fs-sm); color: var(--ink-3); }
-.qv-res { margin: 0 0 1.5rem; padding: 1rem 1.25rem; background: var(--tint); border-radius: var(--radius); display: grid; gap: .75rem; }
-.qv-res dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: .25rem 2rem; justify-content: start; }
-.qv-res dt { font-size: var(--fs-xs); color: var(--ink-3); }
-.qv-res dd { margin: 0; font-size: var(--fs-sm); }
-.qv-res .qv-rule { margin: 0; font-size: var(--fs-sm); max-width: 75ch; }
-.qv-res .qv-rule strong { font-weight: 600; }
-.qv-res code { font-family: var(--mono); font-size: var(--fs-xs); }
-.qv-res .qv-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-2); max-width: 90ch; }
-.qv-sentence { font-size: var(--fs-md); line-height: 1.5; margin: 0 0 .75rem; max-width: 75ch; min-height: 3em; }
-.qv-sentence strong { font-weight: 700; }
-.qv-sentence .is-tc { color: var(--tc); }
+.qv { min-width: 0; padding-bottom: 1rem; }
+.qv-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: 1.25rem 0 1rem; font-size: var(--fs-sm); }
+.qv-nav a, .qv-nav span { display: inline-flex; align-items: center; gap: .2rem; }
+.qv-nav a { color: var(--ink-2); text-decoration: none; }
+.qv-nav a:hover { color: var(--ink); text-decoration: underline; }
+.qv-nav .qv-steps { gap: 1rem; }
+.qv-step.is-off { visibility: hidden; }
+.qv-pos { color: var(--ink-3); }
+.qv-head { margin: 0 0 1.25rem; }
+.qv-title-row { max-width: 62rem; text-wrap: balance; }
+.qv-head h1 {
+  font-family: var(--serif); font-weight: 600; font-size: var(--fs-xl); line-height: 1.2; letter-spacing: -.01em;
+  display: inline; margin: 0 .5rem 0 0;
+}
+.qv-head h1:focus { outline: none; }
+.qv-badge {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .2rem .7rem .2rem .6rem; white-space: nowrap;
+  border: 1.5px solid var(--ink); border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; color: var(--ink);
+  vertical-align: .3em; line-height: 1.4;
+}
+.qv-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; margin: .65rem 0 0; font-size: var(--fs-sm); color: var(--ink-3); }
+.qv-sep { color: var(--ink-3); }
+.qv-meta-venue { display: inline-flex; align-items: center; }
+.qv-meta-venue .qv-logo { margin-right: .3rem; }
+.qv-meta a { color: var(--ink-2); }
+.qv-rules-toggle {
+  display: inline-flex; align-items: center; gap: .15rem; padding: 0; border: 0; background: none; cursor: pointer;
+  color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+}
+.qv-rules-toggle svg { transition: transform .15s ease-out; }
+.qv-rules-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.qv-rules { margin: .75rem 0 0; padding: .8rem 1rem; background: var(--tint); border-radius: var(--radius); max-width: 78ch; }
+.qv-rules p { margin: 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.qv-rules strong { color: var(--ink); font-weight: 600; }
 
-.qv-chart { position: relative; margin: 0 0 .5rem; border-radius: var(--radius); }
+.qv-readout {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 2rem; padding: .7rem 0; margin: 0 0 .25rem;
+  border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: var(--fs-sm); color: var(--ink-2);
+}
+.qv-asof { display: inline-flex; align-items: center; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--paper); }
+.qv-asof-step { display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; background: none; color: var(--ink-2); cursor: pointer; border-radius: var(--radius); }
+.qv-asof-step:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+.qv-asof-step:disabled { color: var(--rule-strong); cursor: default; }
+.qv-asof-date { min-width: 15.5rem; padding: 0 .4rem; text-align: center; color: var(--ink-3); white-space: nowrap; }
+.qv-asof-date strong { color: var(--ink); font-weight: 600; }
+.qv-read { display: inline-flex; align-items: baseline; gap: .3rem; white-space: nowrap; }
+.qv-read strong { font-size: var(--fs-lg); font-weight: 700; color: var(--ink); line-height: 1.2; }
+.qv-read.is-tc, .qv-read.is-tc strong { color: var(--tc); }
+.qv-read-sub { font-size: var(--fs-xs); }
+.qv-read.is-out { align-items: center; gap: .4rem; color: var(--ink); }
+.qv-read.is-out strong { font-size: var(--fs-md); }
+
+.qv-chart { position: relative; margin: .5rem 0 2.5rem; border-radius: var(--radius); }
 .qv-chart:focus-visible { outline: 2px solid var(--tc); outline-offset: 4px; }
 .qv-chart svg { display: block; overflow: visible; font-family: var(--sans); }
 .qv-chart text { font-family: var(--sans); }
 .qv-main svg { cursor: crosshair; touch-action: pan-y; }
 .qv-ov .qv-future { fill: var(--paper); fill-opacity: .72; pointer-events: none; }
 .qv-ov .qv-cross { stroke: var(--ink); stroke-width: 1; pointer-events: none; }
-.qv-ov text { font-size: var(--fs-xs); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.qv-ov text, .qv-ev text, .qv-lane-note { font-size: var(--fs-xs); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.qv-ev text { fill: var(--ink-3); }
 .qv-ov .qv-date { font-weight: 600; fill: var(--ink); }
-.qv-ov .qv-label { font-weight: 600; fill: var(--ink-2); }
-.qv-ov .qv-label.is-tc { fill: var(--tc); }
+.qv-ov .qv-end { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.qv-guides path { fill: none; stroke-width: 1; }
+.qv-label .qv-label-name { font-weight: 600; }
+.qv-label .qv-label-value { font-size: var(--fs-sm); font-weight: 700; }
+.qv-label.is-out .qv-label-name { font-size: var(--fs-sm); font-weight: 700; }
+.qv-lane-note { fill: var(--ink-3); }
 .qv-lane-dot { cursor: pointer; }
 .qv-lane-dot.is-hl { stroke: var(--ink) !important; stroke-width: 2px !important; }
+.qv-events { position: relative; height: 46px; }
+.qv-events-label { position: absolute; left: 0; top: 0; width: calc(var(--qv-left, 76px) - 10px); text-align: right; font-size: var(--fs-xs); font-weight: 600; line-height: 14px; color: var(--ink-2); }
+.qv-stop {
+  position: absolute; top: -2px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 2px 3px; border: 0; background: none; cursor: pointer; font-size: var(--fs-xs); line-height: 14px; color: var(--ink-3);
+}
+.qv-stop i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tc); background: var(--paper); }
+.qv-stop.is-current i { background: var(--tc-tint); }
+.qv-stop[aria-pressed="true"] i { background: var(--tc); }
+.qv-stop span { white-space: nowrap; }
+.qv-stop.is-row2 span { margin-top: 14px; }
+.qv-stop.is-headline span { color: var(--ink); font-weight: 600; }
+.qv-stop:hover span, .qv-stop:hover { color: var(--ink); }
+.qv-stop:hover i { border-width: 2px; }
+.qv-stop:focus-visible { outline: 2px solid var(--tc); outline-offset: 0; border-radius: 4px; }
+.qv-flag {
+  position: absolute; top: -1px; display: inline-flex; align-items: flex-start; gap: .3rem; max-width: 160px;
+  font-size: var(--fs-xs); line-height: 1.3; color: var(--flag); cursor: help;
+}
+.qv-flag svg { flex: none; margin-top: 2px; }
 .qv-tip {
   position: absolute; z-index: 2; pointer-events: none; max-width: 280px; padding: .45rem .6rem;
   background: var(--paper); border: 1px solid var(--rule-strong); border-radius: var(--radius);
@@ -788,40 +1003,32 @@ QUESTIONS_CSS = r"""
 }
 .qv-tip strong { color: var(--ink); font-weight: 600; }
 
-.qv-stops { margin: 1rem 0 2rem; }
-.qv-stops h3 { margin-bottom: .15rem; }
-.qv-stops .qv-sub { margin: 0 0 .6rem; font-size: var(--fs-xs); color: var(--ink-3); }
-.qv-stop-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; }
-.qv-stops button {
-  display: grid; gap: .2rem; text-align: left; padding: .55rem .65rem .6rem; color: var(--ink);
-  background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); cursor: pointer;
-}
-.qv-stops button:hover { border-color: var(--rule-strong); }
-.qv-stops button[aria-pressed="true"] { border-color: var(--tc); background: var(--tc-tint); }
-.qv-stops button.is-current:not([aria-pressed="true"]) { border-color: var(--rule-strong); }
-.qs-date { font-size: var(--fs-sm); font-weight: 600; }
-.qs-label { font-size: var(--fs-xs); color: var(--ink-3); min-height: 2.6em; }
-.qs-strip { width: 100%; height: 14px; display: block; }
-.qs-vals { display: grid; font-size: var(--fs-xs); color: var(--ink-2); }
-.qs-vals .is-tc { color: var(--tc); }
-
-.qv-section { margin: 0 0 2rem; }
-.qv-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .5rem; }
+.qv-section { margin: 0 0 2.5rem; }
+.qv-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: .6rem; }
+.qv-section-head h2 { font-family: var(--sans); font-size: var(--fs-md); font-weight: 700; line-height: 1.35; margin: 0; }
+.qv-section-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; font-size: var(--fs-sm); }
+.qv-audit { color: var(--ink-2); }
 .qv-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-.qv-table th { text-align: left; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-3); padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
-.qv-table td { padding: .55rem .6rem .55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.qv-table th { text-align: left; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-3); padding: .4rem .9rem .4rem 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+.qv-table td { padding: .6rem .9rem .6rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .qv-table .num { text-align: right; white-space: nowrap; }
-.qv-table tr.is-tc td { color: var(--tc); }
-.qv-table tr.is-tc td.qv-plain { color: var(--ink-2); }
-.qv-venue { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; white-space: nowrap; }
-.qv-venue svg { flex: none; }
-.qv-table details summary { cursor: pointer; color: var(--ink-2); }
-.qv-table details p { margin: .35rem 0 0; font-size: var(--fs-xs); color: var(--ink-2); max-width: 60ch; }
+.qv-table th:last-child, .qv-table td:last-child { padding-right: 0; }
+.qv-plain { color: var(--ink-2); }
+.qv-venue-cell { white-space: nowrap; }
+.qv-venue { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; }
+.qv-venue a { color: inherit; }
+.qv-logo { display: block; flex: none; }
+.qv-glyph { flex: none; }
+.qv-native { color: var(--ink-2); max-width: 40ch; }
+.qv-rules-cell { color: var(--ink-2); }
+.qv-price { display: inline-flex; align-items: center; justify-content: flex-end; gap: .4rem; font-weight: 600; color: var(--ink); }
+.qv-venues tr.is-tc td, .qv-venues tr.is-tc .qv-price { color: var(--tc); }
+.qv-table details summary { cursor: pointer; }
+.qv-table details p { margin: .35rem 0 0; font-size: var(--fs-xs); color: var(--ink-2); max-width: 46ch; white-space: normal; }
 .qv-seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--radius); overflow: hidden; }
 .qv-seg button { padding: .3rem .7rem; font-size: var(--fs-xs); font-weight: 600; color: var(--ink-2); background: var(--paper); border: 0; cursor: pointer; }
 .qv-seg button + button { border-left: 1px solid var(--rule-strong); }
 .qv-seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-.qv-posts td { font-size: var(--fs-sm); }
 .qv-posts tr.is-hl td { background: var(--tc-tint); }
 .qv-posts .pt-date { white-space: nowrap; color: var(--ink-2); width: 7.5rem; }
 .qv-posts .pt-user { white-space: nowrap; max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
@@ -830,19 +1037,27 @@ QUESTIONS_CSS = r"""
 .qv-bar.is-weight i { background: var(--tc); }
 .qv-bar b { font-weight: 600; min-width: 2.2rem; }
 .pt-reason { display: block; font-size: var(--fs-xs); color: var(--ink-2); min-width: 9rem; max-width: 12rem; }
-.pt-text p { margin: 0; max-width: 70ch; white-space: pre-line; overflow-wrap: anywhere; }
+.pt-text p { margin: 0; max-width: 62ch; white-space: pre-line; overflow-wrap: anywhere; }
 .pt-text .is-clamped { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pt-text .pt-parent { font-size: var(--fs-xs); color: var(--ink-3); margin-bottom: .3rem; }
-.pt-actions { display: flex; gap: 1rem; margin-top: .25rem; font-size: var(--fs-xs); }
+.pt-actions { display: flex; gap: 1rem; margin-top: .25rem; font-size: var(--fs-xs); min-height: 1.2em; }
 .pt-actions a { color: var(--ink-3); }
+.pt-report { opacity: 0; transition: opacity .15s ease-out; }
+.qv-posts tr:hover .pt-report, .qv-posts tr:focus-within .pt-report { opacity: 1; }
+@media (hover: none) { .pt-report { opacity: 1; } }
 .qv-more { padding: 0; border: 0; background: none; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: var(--fs-xs); }
 .qv-empty-note { font-size: var(--fs-sm); color: var(--ink-2); margin: .5rem 0 0; }
 
 @media (max-width: 900px) {
-  .qx-body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .qx-rail { position: static; max-height: none; min-height: 0; }
-  .qx-list { max-height: 60vh; }
-  .qv-res dl { grid-template-columns: minmax(0, 1fr); }
+  .qx-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qx-filters .qx-search { grid-column: 1 / -1; }
+  .qx-list-head, .qr-link { grid-template-columns: minmax(0, 1fr) 3rem; column-gap: 1rem; }
+  .qx-axis { display: none; }
+  .qr-spark { grid-column: 1; grid-row: 2; margin-top: .4rem; }
+  .qr-n { grid-column: 2; grid-row: 1; }
+  .qv-asof-date { min-width: 0; }
   .qv-table { display: block; overflow-x: auto; }
+  .qv-table td.pt-text { min-width: 18rem; }
+  .qv-table td.qv-native { min-width: 12rem; }
 }
 """
