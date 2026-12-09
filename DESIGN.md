@@ -37,8 +37,13 @@ Every page uses one shell:
 Colour encodes the source and nothing else:
 - Markets are ink (`--market`).
 - The tweet consensus is teal (`--tc`, tint `--tc-tint`).
-- Venues are told apart by **shape and label**: Polymarket ●, Kalshi ▲, Manifold ■.
-  `--venue-1..3` greys only separate lines, and every line is labelled directly.
+- Venues each have a brand-adjacent hue, a shape and a label: Polymarket blue ●
+  (`--venue-1`), Kalshi green ▲ (`--venue-2`), Manifold violet ■ (`--venue-3`). The shades
+  are dark enough for text on white. Line-end labels and venue names take the venue's
+  colour. The owner chose these over a colour-blind-safe palette, so shape and label stay
+  mandatory alongside colour.
+- Small official venue logos may sit beside venue names in tables and lists, never inside
+  charts, and only within each venue's brand terms.
 - Outcomes are written out ("Resolved YES"). Never green and red.
 - "Closer" and "better" verdicts are words with neutral weight, not colours.
 - Status is a small drawn icon plus text. `--flag` may accent a flagged item.

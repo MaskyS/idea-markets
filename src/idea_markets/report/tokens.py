@@ -48,10 +48,11 @@ TOKENS_CSS = (
   --market: var(--ink);
   --tc: #0F5C54;
   --tc-tint: #E6F0EE;
-  /* Individual venues are told apart by shape and label; these greys only separate lines. */
-  --venue-1: #18181B;
-  --venue-2: #52525B;
-  --venue-3: #8A8A93;
+  /* Venues: brand-adjacent hues (dark enough for text on white), plus shape and label.
+     Polymarket blue, Kalshi green, Manifold violet. */
+  --venue-1: #1D4ED8;
+  --venue-2: #15803D;
+  --venue-3: #6D28D9;
   /* Status is an icon plus text; this colour only accents a flagged item. */
   --flag: #9A3412;
 
