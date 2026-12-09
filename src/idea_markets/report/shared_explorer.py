@@ -42,7 +42,12 @@ def _compact_claim_for_html(claim: dict[str, Any]) -> dict[str, Any]:
 
 def render_explorer_html(payload: dict[str, Any], *, open_snapshot: dict | None = None) -> str:
     """Render the study overview and question explorer as a local HTML file."""
-    from idea_markets.report.study_overview import OVERVIEW_CSS, render_study_overview, study_date
+    from idea_markets.report.study_overview import (
+        HERO_JS,
+        OVERVIEW_CSS,
+        render_study_overview,
+        study_date,
+    )
 
     payload = with_study_results(payload)
     summary = payload["summary"]
@@ -66,6 +71,7 @@ def render_explorer_html(payload: dict[str, Any], *, open_snapshot: dict | None 
         .replace("__OPEN_QUESTIONS__", open_section)
         .replace("__SCORER__", footer)
         .replace("__STUDY_OVERVIEW__", overview)
+        .replace("__HERO_JS__", HERO_JS)
         .replace("__EXPLORER_DATA__", safe_json)
     )
 
@@ -78,13 +84,26 @@ _HTML_TEMPLATE = r"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <title>Are Community Archive Tweets Earlier or More Accurate Than Prediction Markets?</title>
 <style>
+  /* Community Archive's faces: Petrona for titles, Manrope for text and figures. */
   @font-face {
-    font-family: "Newsreader"; font-style: normal; font-weight: 400 700; font-display: swap;
-    src: url("fonts/newsreader-latin.woff2") format("woff2");
+    font-family: "Petrona"; font-style: normal; font-weight: 600; font-display: swap;
+    src: url("fonts/petrona-600-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
   }
   @font-face {
-    font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
-    src: url("fonts/ibm-plex-sans-latin.woff2") format("woff2");
+    font-family: "Petrona"; font-style: normal; font-weight: 600; font-display: swap;
+    src: url("fonts/petrona-600-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap;
+    src: url("fonts/manrope-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+  @font-face {
+    font-family: "Manrope"; font-style: normal; font-weight: 200 800; font-display: swap;
+    src: url("fonts/manrope-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
   }
   @font-face {
     font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;
@@ -96,15 +115,16 @@ _HTML_TEMPLATE = r"""<!doctype html>
   }
 
   :root {
-    --paper: #F8F6F1;
-    --paper-tint: #F1EDE4;
-    --paper-hover: #ECE7DC;
+    /* White page and neutral greys from Community Archive's design system. */
+    --paper: #FFFFFF;
+    --paper-tint: #F4F7FA;
+    --paper-hover: #F4F4F5;
     --paper-active: #E5EFEA;
-    --ink: #171715;
-    --ink-2: #44413B;
-    --ink-3: #635E55;
-    --rule: #DDD7CB;
-    --rule-strong: #B8B0A0;
+    --ink: #18181B;
+    --ink-2: #3F3F46;
+    --ink-3: #566780;
+    --rule: #E4E4E7;
+    --rule-strong: #A1A1AA;
     --poly: #1D4ED8;
     --kalshi: #C2410C;
     --manifold: #7C3AED;
@@ -112,8 +132,8 @@ _HTML_TEMPLATE = r"""<!doctype html>
     --yes: #157347;
     --no: #B42318;
     --echo: #B45309;
-    --serif: "Newsreader", Georgia, serif;
-    --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --serif: "Petrona", Georgia, serif;
+    --sans: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
 
@@ -2136,6 +2156,9 @@ document.getElementById("claim-list").addEventListener("keydown", (e) => {
 
 updateAll();
 </script>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/plot.umd.min.js"></script>
+<script>__HERO_JS__</script>
 </body>
 </html>
 """

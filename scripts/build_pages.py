@@ -198,6 +198,7 @@ def build(tweets, profiles, eligible):
     output = ROOT / "_site"
     output.mkdir(exist_ok=True)
     shutil.copytree(ROOT / "site/fonts", output / "fonts", dirs_exist_ok=True)
+    shutil.copytree(ROOT / "site/vendor", output / "vendor", dirs_exist_ok=True)
     shutil.copyfile(ROOT / "site/social-preview.png", output / "social-preview.png")
     for claim in data["claims"]:
         audit = claim.get("search_audit")
