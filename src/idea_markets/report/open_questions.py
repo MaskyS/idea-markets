@@ -1,12 +1,13 @@
 """The Open questions page: current venue prices beside the tweet consensus for unsettled questions.
 
 Static, escaped HTML with no scripts. Market quotes and the tweet consensus come from different
-dates and are never subtracted. Questions with a tweet consensus come first; the rest sit behind
-one disclosure. Venue prices sit in fixed columns (Polymarket, Kalshi, Manifold) so they scan
-down a column. Each question opens onto a venue table (price with its bid–ask range, recent
-prices drawn as a small line, closing date, 24-hour trading) and the tweet consensus with how
-recent its newest counted post is. Public names: ``OPEN_QUESTIONS_CSS``,
-``render_open_questions`` and ``price_basis_note``.
+dates and are never subtracted. Questions with the same rules on every venue come first, then
+similar questions whose rules differ. Within each group, questions with a tweet consensus come
+first and the rest sit behind one disclosure. Venue prices sit in fixed columns (Polymarket,
+Kalshi, Manifold) so they scan down a column. Each question opens onto a venue table (price with
+its bid–ask range, recent prices drawn as a small line, closing date, 24-hour trading) and the
+tweet consensus with how recent its newest counted post is. Public names:
+``OPEN_QUESTIONS_CSS``, ``render_open_questions`` and ``price_basis_note``.
 """
 
 from __future__ import annotations
@@ -672,34 +673,70 @@ def _rows(items: list[tuple[Mapping[str, Any], bool]], as_of: datetime | None) -
     )
 
 
-def _grouped(items: list[tuple[Mapping[str, Any], bool]], as_of: datetime | None) -> str:
-    same = [(c, n) for c, n in items if not n]
-    differ = [(c, n) for c, n in items if n]
-    out = ""
+def _covered(c: Mapping[str, Any], as_of: datetime | None) -> bool:
+    return _has_estimate(_map(c.get("archive")), as_of)
+
+
+def _group(items: list[tuple[Mapping[str, Any], bool]], as_of: datetime | None) -> str:
+    """One group's questions. When only some have a tweet consensus, the rest sit behind one
+    disclosure at the end of the group, so a group never hides behind the one after it."""
+    shown = [(c, n) for c, n in items if _covered(c, as_of)]
+    rest = [(c, n) for c, n in items if not _covered(c, as_of)]
+    if not (shown and rest):
+        return _rows(items, as_of)
+    word = "question has" if len(rest) == 1 else "questions have"
+    return (
+        _rows(shown, as_of)
+        + f'<details class="oq-more"><summary>{len(rest)} more {word} no tweet consensus '
+        "yet</summary>" + _columns() + _rows(rest, as_of) + "</details>"
+    )
+
+
+def _board(
+    same: list[tuple[Mapping[str, Any], bool]],
+    differ: list[tuple[Mapping[str, Any], bool]],
+    as_of: datetime | None,
+) -> str:
+    """Questions with the same rules first, then similar ones whose rules differ."""
+    out = _columns()
     if same and differ:
         out += '<h2 class="oq-group">Same rules on every venue</h2>'
     if same:
-        out += _rows(same, as_of)
+        out += _group(same, as_of)
     if differ:
-        out += '<h2 class="oq-group">Similar questions with different rules</h2>' + _rows(
+        out += '<h2 class="oq-group">Similar questions with different rules</h2>' + _group(
             differ, as_of
         )
     return out
+
+
+def _start(run: Mapping[str, Any]) -> str | None:
+    """Where this run's tweet consensus starts and how much that start weighs."""
+    prior, weight = _prob(run.get("prior_probability")), run.get("prior_weight")
+    if (
+        prior is None
+        or not isinstance(weight, (int, float))
+        or isinstance(weight, bool)
+        or not math.isfinite(weight)
+    ):
+        return None
+    return f"{_pct(prior)}, weighted as {weight:g} {'voice' if weight == 1 else 'voices'}"
+
+
+def _forecasts_only(run: Mapping[str, Any]) -> bool:
+    """Whether the run counts only posts confirmed as the author's own forecast."""
+    return (_text(run.get("policy")) or "").startswith("explorer-direct-forecasts-")
 
 
 def _settings(snap: Mapping[str, Any]) -> str:
     """The settings this snapshot's tweet consensus was built with, as one labelled row."""
     run = _map(snap.get("archive_run"))
     items: list[tuple[str, str]] = []
-    prior, weight = _prob(run.get("prior_probability")), run.get("prior_weight")
-    if (
-        prior is not None
-        and isinstance(weight, (int, float))
-        and not isinstance(weight, bool)
-        and math.isfinite(weight)
-    ):
-        voices = f"{weight:g} {'voice' if weight == 1 else 'voices'}"
-        items.append(("Starts at", f"{_pct(prior)}, weighted as {voices}"))
+    start = _start(run)
+    if start:
+        items.append(("Starts at", start))
+    if _forecasts_only(run):
+        items.append(("Posts counted", "own forecasts only"))
     window = _count(run.get("window_days"))
     if window:
         items.append(("Posts searched", f"the {window} days before"))
@@ -738,6 +775,27 @@ def _shown_above(event: str, near: list[Mapping[str, Any]]) -> list[Mapping[str,
         if any(i == t or i.startswith(t + "-") for t in tickers for i in ids):
             found.append(c)
     return found
+
+
+def _consensus_note(run: Mapping[str, Any]) -> str:
+    """How this run's tweet consensus is built, where it differs from the study's recipe."""
+    sentences = []
+    if _forecasts_only(run):
+        sentences.append(
+            "For these questions, a post counts only if a second check confirms it is the "
+            "author's own forecast."
+        )
+    start = _start(run)
+    shown = "shown only when at least 1 person's posts counted"
+    sentences.append(
+        f"The tweet consensus starts at {start}, and is {shown}."
+        if start
+        else f"The tweet consensus is {shown}."
+    )
+    return (
+        f'<p id="oq-consensus">{" ".join(sentences)} '
+        '<a href="method.html#consensus">How the study builds its tweet consensus</a></p>'
+    )
 
 
 def _selection(snap: Mapping[str, Any], near: list[Mapping[str, Any]]) -> str:
@@ -780,12 +838,11 @@ def _selection(snap: Mapping[str, Any], near: list[Mapping[str, Any]]) -> str:
     text = " ".join(_e(t) for t in (scope, ranking) if t)
     if found or text:
         parts.append(f"<p>{_e(found)}{text}</p>")
-    if _map(snap.get("archive_run")):
-        parts.append(
-            "<p>The tweet consensus is shown only when at least 1 person's posts counted. "
-            '<a href="method.html#consensus">How the tweet consensus is built</a></p>'
-        )
+    run = _map(snap.get("archive_run"))
+    if run:
+        parts.append(_consensus_note(run))
     exclusions = []
+    linked = False
     for item in _list(info.get("exclusions")):
         row = _map(item)
         event, reason = _text(row.get("event")), _plain(row.get("reason"))
@@ -794,17 +851,21 @@ def _selection(snap: Mapping[str, Any], near: list[Mapping[str, Any]]) -> str:
         above = _shown_above(event, near)
         where = ""
         if above:
+            linked = True
             links = ", ".join(
                 f'<a href="#{_e(_anchor(c))}">{_e(_text(c.get("title")) or "question")}</a>'
                 for c in above
             )
-            where = f' <span class="oq-above">Shown above, venue by venue: {links}</span>'
+            where = f' <span class="oq-above">Shown above: {links}</span>'
         exclusions.append(f"<li><strong>{_e(event)}.</strong> {_e(reason)}{where}</li>")
     if exclusions:
+        cross = (
+            '<p>Some appear above under "Similar questions with different rules".</p>'
+            if linked
+            else ""
+        )
         parts.append(
-            "<h3>Not treated as the same question</h3><p>The venues' rules differ, so their "
-            "prices are never averaged together. Some of these appear above under "
-            '"Similar questions with different rules", one venue at a time.</p>'
+            f"<h3>Left out of the questions with the same rules</h3>{cross}"
             f"<ul>{''.join(exclusions)}</ul>"
         )
     return (
@@ -833,10 +894,9 @@ def render_open_questions(snapshot: dict | None) -> str:
         meta = f'<p class="pg-meta">{download}</p>' if snap else ""
         return head + f'<p class="pg-lede">{reason}</p>{meta}</header></section>'
 
-    items = [(c, False) for c in claims] + [(c, True) for c in near]
-    total = len(items)
-    with_tc = [(c, n) for c, n in items if _has_estimate(_map(c.get("archive")), as_of)]
-    without = [(c, n) for c, n in items if not _has_estimate(_map(c.get("archive")), as_of)]
+    same, differ = [(c, False) for c in claims], [(c, True) for c in near]
+    total = len(same) + len(differ)
+    with_tc = sum(_covered(c, as_of) for c in claims + near)
     on = f" on {_date(as_of)}" if as_of else ""
     noun = "unsettled question" if total == 1 else "unsettled questions"
     lede = f"Market prices for {total:,} {noun}{on}."
@@ -846,7 +906,7 @@ def render_open_questions(snapshot: dict | None) -> str:
         elif not with_tc:
             lede += " Posts gave a tweet consensus for none of them."
         else:
-            lede += f" Posts gave a tweet consensus for {len(with_tc)} of them."
+            lede += f" Posts gave a tweet consensus for {with_tc} of them."
     facts = [
         ("Prices taken", _time_html(as_of) if as_of else "unknown"),
         ("Posts through", _time_html(arch, date_only=True) if arch else "unknown"),
@@ -859,21 +919,12 @@ def render_open_questions(snapshot: dict | None) -> str:
         + f'<dl class="oq-facts">{facts_html}</dl>'
         + _settings(snap)
     )
-    if with_tc and without:
-        word = "question has" if len(without) == 1 else "questions have"
-        board = (
-            _columns()
-            + _grouped(with_tc, as_of)
-            + f'<details class="oq-more"><summary>{len(without)} more {word} no tweet consensus '
-            "yet</summary>" + _columns() + _grouped(without, as_of) + "</details>"
-        )
-    else:
-        note = (
-            '<p class="oq-meta">No question has a tweet consensus yet.</p>'
-            if not with_tc and arch is not None
-            else ""
-        )
-        board = note + _columns() + _grouped(items, as_of)
+    note = (
+        '<p class="oq-meta">No question has a tweet consensus yet.</p>'
+        if not with_tc and arch is not None
+        else ""
+    )
+    board = note + _board(same, differ, as_of)
     return header + f'<div class="oq-board">{board}</div>' + _selection(snap, near) + "</section>"
 
 
