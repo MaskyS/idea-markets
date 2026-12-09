@@ -1,16 +1,24 @@
+import gzip
 import json
 import math
 import re
 from datetime import datetime
+from pathlib import Path
 
+from idea_markets.report import shared_explorer
+from idea_markets.report.search_matches import audit_filename
 from idea_markets.report.shared_explorer import (
     DATA_ELEMENT_ID,
+    _plain_reason,
     _pooled_inputs,
+    question_titles,
     questions_data,
     render_explorer_html,
     render_questions_parts,
 )
 from idea_markets.report.study_results import with_study_results
+
+ROOT = Path(__file__).resolve().parents[2]
 
 T7 = "2026-03-01T00:00:00+00:00"
 T50 = "2026-02-01T00:00:00+00:00"
@@ -162,12 +170,22 @@ def test_parts_follow_the_page_contract():
     parts = render_questions_parts(payload())
     assert set(parts) == {"html", "css", "js", "data_json"}
     html = parts["html"]
-    assert "<script" not in html and "<h1>Resolved questions</h1>" in html
-    for control in ('id="qx-search"', 'id="qx-domain"', 'id="qx-venue"', 'id="qx-sort"'):
+    assert "<script" not in html and '<h1 id="qx-h1">Questions</h1>' in html
+    for control in (
+        'id="qx-search"',
+        'id="qx-domain"',
+        'id="qx-venue"',
+        'id="qx-outcome"',
+        'id="qx-sort"',
+    ):
         assert control in html
     for key in ("discussed", "gap", "tc", "market", "resolved", "az"):
         assert f'<option value="{key}">' in html
+    assert '<option value="discussed">Most people posting</option>' in html
+    assert "Most discussed" not in html
     assert '<option value="macro_finance">Fed and economy (1)</option>' in html
+    assert '<option value="YES">Resolved YES (1)</option>' in html
+    assert '<option value="NO">Resolved NO (0)</option>' in html
     # These moved to the Method page or other pages.
     for gone in (
         "Adjust scoring assumptions",
@@ -179,6 +197,20 @@ def test_parts_follow_the_page_contract():
     assert parts["js"].lstrip().startswith("//") and "(() => {" in parts["js"]
     assert "--" in parts["css"] and ":root" not in parts["css"]
     assert json.loads(parts["data_json"])["questions"][0]["id"] == "polymarket:42"
+
+
+def test_list_rows_are_written_into_the_page():
+    html = render_questions_parts(payload())["html"]
+    rows = re.findall(r'<li class="qr" data-id="([^"]+)">(.*?)</li>', html, re.DOTALL)
+    assert [row_id for row_id, _ in rows] == ["polymarket:42"]
+    row = rows[0][1]
+    assert 'href="?q=polymarket%3A42"' in row
+    assert '<span class="qr-title">Will it happen?</span>' in row
+    assert "Fed and economy" in row and "Resolved Mar 10, 2026" in row
+    # The outcome is written beside the timeline; the script draws the timeline itself.
+    assert '<span class="qr-out is-yes"><span class="sr-only">Resolved </span>YES</span>' in row
+    assert 'src="logos/polymarket.svg"' in row and ">Kalshi</span>" in row
+    assert "logos/kalshi" not in row
 
 
 def test_data_json_is_safe_inside_a_script_tag():
@@ -216,11 +248,42 @@ def test_scored_dates_keep_published_values_and_exact_prices():
             drawn = [v for m, v in market["s"] if m <= stop["m"]][-1]
             expected = cp["venue_p"][market["platform"]]
             assert drawn == (None if expected is None else round(expected * 10_000))
-    assert (
-        q["stops"][-1]["headline"]
-        and q["stops"][-1]["label"] == "A week before the outcome became clear"
+    headline = q["stops"][-1]
+    assert headline["headline"] and headline["named"]
+    assert (headline["label"], headline["short"], headline["axis"]) == (
+        "A week before the outcome became clear",
+        "a week before",
+        "Week before",
     )
-    assert q["stops"][0]["label"] == "50% of the market's life"
+    first = q["stops"][0]
+    assert (first["label"], first["short"], first["axis"]) == (
+        "50% of the way to the outcome",
+        "50% of the way",
+        "50%",
+    )
+
+
+def test_any_number_of_checked_dates_including_unnamed_ones():
+    data = payload()
+    claim = data["claims"][0]
+    weekly = []
+    for week in range(1, 8):
+        cp = dict(claim["checkpoints"][0])
+        cp["label"] = f"week {week}"
+        cp["t"] = f"2026-01-{week * 3 + 1:02d}T00:00:00+00:00"
+        weekly.append(cp)
+    claim["checkpoints"] = weekly + claim["checkpoints"]
+    q = questions_data(data)["questions"][0]
+    assert len(q["stops"]) == 9
+    assert [s["m"] for s in q["stops"]] == sorted(s["m"] for s in q["stops"])
+    unnamed = q["stops"][0]
+    assert (unnamed["label"], unnamed["short"], unnamed["axis"], unnamed["named"]) == (
+        "Week 1",
+        "week 1",
+        "",
+        False,
+    )
+    assert sum(s["headline"] for s in q["stops"]) == 1
 
 
 def test_posts_carry_weights_that_sum_to_one_and_reasons_in_words():
@@ -234,6 +297,20 @@ def test_posts_carry_weights_that_sum_to_one_and_reasons_in_words():
         "4": "Repeats market odds",
         "5": "Not clearly about this question",
         "6": "A joke, not a forecast",
+    }
+
+
+def test_posts_that_counted_on_any_checked_date_are_marked():
+    q = questions_data(payload())["questions"][0]
+    counted = {q["posts"][r[0]]["id"] for s in q["stops"] for r in s["rows"] if r[2] is not None}
+    assert counted == {"1", "2"}
+    assert {p["id"]: p["c"] for p in q["posts"]} == {
+        "1": 1,
+        "2": 1,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
     }
 
 
@@ -266,6 +343,63 @@ def test_venues_link_to_market_pages_not_api_records():
     assert markets[1]["url"] == "https://kalshi.com/markets/kxtest"
     assert markets[1]["reversed"] and markets[1]["rules"] == "same"
     assert markets[0]["volume"] == "$1.2M" and markets[1]["volume"] == "12.0k contracts"
+    # Each venue keeps its own question text; Kalshi, which offers only a wordmark, has no logo.
+    assert markets[0]["question"] == "Will it happen?"
+    assert (markets[0]["logo"], markets[1]["logo"]) == ("logos/polymarket.svg", None)
+
+
+def test_mirror_boilerplate_reads_as_plain_words():
+    reason = (
+        "Manifold directly references the original market on the other venue, with matching "
+        "proposition, side and deadline: X? These are linked settlements; prices are observed on "
+        "separate venues."
+    )
+    assert _plain_reason(reason, "Polymarket") == (
+        "Manifold's question links to the Polymarket market and settles the same way."
+    )
+    kept = "Both ask whether Harris wins the 2024 national popular vote."
+    assert _plain_reason(kept, "Polymarket") == kept
+
+
+def test_search_audit_pages_are_linked_when_the_build_wrote_them():
+    data = payload()
+    claim = data["claims"][0]
+    assert questions_data(data)["questions"][0]["audit"] == []
+    claim["search_audit"] = {"before": {"matches": 3}, "after": {}, "election": {"before": {}}}
+    links = questions_data(data)["questions"][0]["audit"]
+    assert links == [
+        {"href": audit_filename("polymarket:42"), "label": "How posts were found"},
+        {
+            "href": audit_filename("polymarket:42", channel="election"),
+            "label": "Posts found for this election",
+        },
+    ]
+    claim["search_audit"] = {"page": "search-abc.html", "matches": 3, "scored": 1, "later": 0}
+    assert questions_data(data)["questions"][0]["audit"] == [
+        {"href": "search-abc.html", "label": "How posts were found"}
+    ]
+
+
+def test_editorial_titles_replace_venue_titles(monkeypatch):
+    monkeypatch.setattr(
+        shared_explorer, "question_titles", lambda: {"polymarket:42": "Will it happen by 2026?"}
+    )
+    q = questions_data(payload())["questions"][0]
+    assert (q["title"], q["native"]) == ("Will it happen by 2026?", "Will it happen?")
+    assert q["markets"][0]["question"] == "Will it happen?"
+
+
+def test_every_study_question_has_a_plain_editorial_title():
+    shared = json.loads(gzip.decompress((ROOT / "site/shared-110-scores.json.gz").read_bytes()))
+    titles = question_titles()
+    assert set(titles) == {claim["id"] for claim in shared["claims"]}
+    for claim_id, title in titles.items():
+        assert title.endswith("?") and len(title) <= 95, claim_id
+        assert re.search(r"\b20\d\d\b", title), claim_id
+        assert not re.search(r"\bEOY\b|&| x |[\[\]()]|—|[“”’]", title), claim_id
+        assert not re.search(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\b", title), (
+            claim_id
+        )
 
 
 def test_standalone_page_embeds_the_data_and_loads_plot_first():
@@ -278,3 +412,4 @@ def test_standalone_page_embeds_the_data_and_loads_plot_first():
         < html.index("(() => {")
     )
     assert "released October 14, 2026" in html
+    assert "Will it happen?" in html

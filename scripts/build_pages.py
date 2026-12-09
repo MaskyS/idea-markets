@@ -207,6 +207,11 @@ def build(tweets, profiles, eligible):
                 if window := audit.get(channel):
                     primary[channel] = publish_window(claim, window, output, *context, channel=channel)
             claim["search_audit"] = primary
+    # The Questions page links each current question to its audit pages.
+    audits = {claim["id"]: claim["search_audit"] for claim in data["claims"] if claim.get("search_audit")}
+    for claim in public["claims"]:
+        if claim["id"] in audits:
+            claim["search_audit"] = audits[claim["id"]]
     open_file = ROOT / "site/open-questions.json"
     write_site(
         output,
