@@ -78,7 +78,7 @@ def _study(public, results, summary) -> str:
 
 
 def _questions(public, summary) -> str:
-    from idea_markets.report.shared_explorer import render_questions_parts
+    from idea_markets.report.shared_explorer import DATA_ELEMENT_ID, render_questions_parts
 
     parts = render_questions_parts(public)
     n = _count(public)
@@ -92,7 +92,7 @@ def _questions(public, summary) -> str:
         css=parts.get("css", ""),
         js=parts.get("js", ""),
         active="questions",
-        data_scripts={"explorer-data": parts["data_json"]},
+        data_scripts={DATA_ELEMENT_ID: parts["data_json"]},
         charts=True,
         scorer=summary,
         path="questions.html",

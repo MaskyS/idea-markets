@@ -188,7 +188,7 @@ def test_write_site_writes_every_page_with_nav_and_calm_titles(tmp_path, public,
     assert '"questions": "questions.html"' in head and "polymarket:1" in head
 
     questions = (tmp_path / "questions.html").read_text()
-    embedded = re.search(r'id="explorer-data">(.*?)</script>', questions, re.DOTALL)[1]
+    embedded = re.search(r'id="questions-data">(.*?)</script>', questions, re.DOTALL)[1]
     assert json.loads(embedded)["text"] == "</script>"
     assert questions.index("vendor/plot.umd.min.js") < questions.index("void 0;")
 
