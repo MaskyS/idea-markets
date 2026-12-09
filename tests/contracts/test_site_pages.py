@@ -9,7 +9,7 @@ import pytest
 from idea_markets.report import shared_explorer, study_overview
 from idea_markets.report.consensus import DEFAULT_PARAMS
 from idea_markets.report.explorer import render_explorer_html
-from idea_markets.report.method import _ceiling, _example, render_method
+from idea_markets.report.method import METHOD_JS, _ceiling, _example, render_method
 from idea_markets.report.pages import write_site
 from idea_markets.report.search_matches import audit_filename, clean_title, render_matches
 from idea_markets.report.site_shell import SHELL_CSS, page
@@ -474,6 +474,82 @@ def test_method_page_without_reruns_or_checks_still_renders():
     bare = render_method({}, {})
     assert 'id="accuracy"' not in bare and 'id="release"' not in bare
     assert _method_data(bare)["voices"]
+
+
+def test_method_notes_reruns_missing_posts_that_are_no_longer_public():
+    view = Page(render_method(_results(), SUMMARY)).visible
+    assert "no longer public" not in view
+    rows = [{**r, "incomplete_questions": 0 if r["setting"] == "frozen" else 3} for r in ROBUSTNESS]
+    html = render_method({**_results(), "robustness": rows}, SUMMARY)
+    section = Page(html[html.index('id="robustness"') : html.index('id="release"')]).visible
+    assert (
+        "For 3 of the 110 questions, some posts the study read are no longer public. Reruns "
+        "under other settings go without them; the published settings keep the study's own "
+        "figures."
+    ) in section
+    # The published row is unchanged: the pipeline gives it the frozen scores.
+    assert _method_data(html)["groups"][0]["rows"][0] == {
+        "label": "Published settings",
+        "published": True,
+        "p": 0.509,
+    }
+
+
+def test_method_draws_only_the_calibration_bands_the_pipeline_supplies():
+    calibration = {
+        "market": [
+            {
+                "lo": 0.8,
+                "hi": 1.0,
+                "n": 500,
+                "mean_forecast": 0.9,
+                "observed_rate": 0.89,
+                "band_lo": 0.878,
+                "band_hi": 0.922,
+            }
+        ],
+        "archive": [],
+    }
+    html = render_method({**_results(), "calibration": calibration}, SUMMARY)
+    (b,) = _method_data(html)["calibration"]["market"]
+    assert (b["band_lo"], b["band_hi"]) == (0.878, 0.922)
+    # No band is computed in the browser.
+    assert "calibratedBand" not in METHOD_JS and "Math.pow" not in METHOD_JS
+    view = Page(html).visible
+    assert "if the questions in a group were independent and each resolved YES at the group's average chance" in view  # fmt: skip
+
+
+def test_method_settings_show_the_open_scorer_confirms_own_forecasts():
+    def confirm_row(summary, snapshot):
+        html = render_method(_results(), summary, open_snapshot=snapshot)
+        settings = Page(html[html.index('id="settings"') : html.index('id="week-before"')]).visible
+        match = re.search(r"Check that a post is its author's own forecast (\S+) (\S+)", settings)
+        return match and match.groups()
+
+    run = {**OPEN["archive_run"], "policy": "explorer-direct-forecasts-v5"}
+    assert confirm_row({**SUMMARY, "confirm_forecasts": True}, {**OPEN, "archive_run": run}) == (
+        "on",
+        "on",
+    )
+    # The study's summary doesn't record the check here; the open run's policy still does.
+    assert confirm_row(SUMMARY, {**OPEN, "archive_run": run}) == ("–", "on")
+    # An open run without a direct-forecast policy says nothing about the check.
+    assert confirm_row({**SUMMARY, "confirm_forecasts": True}, OPEN) == ("on", "–")
+
+
+def test_method_copy_states_the_staleness_and_freshness_rules():
+    view = Page(render_method(_results(), SUMMARY)).visible
+    # The evidence weight halves with the newest post's age, not the consensus itself.
+    assert (
+        "When even the newest post is old, the posts together count as fewer voices: their "
+        "combined weight halves every 180 days after that post, so the consensus moves less far "
+        "from 50%."
+    ) in view
+    # A price is fresh after a substantive update (venues/base.py `as_of_price`).
+    assert (
+        "A venue's price counts only if it changed in the 7 days before the date scored; on "
+        "Kalshi, a trade or a new bid or ask also counts."
+    ) in view
 
 
 # ---------------------------------------------------------------- audit pages

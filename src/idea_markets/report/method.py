@@ -22,6 +22,12 @@ from idea_markets.report.consensus import DEFAULT_PARAMS, epoch_ms, pool
 from idea_markets.report.open_questions import price_basis_note
 from idea_markets.report.site_shell import long_date, safe_json
 from idea_markets.report.study_results import BASELINE_BRIER
+from idea_markets.signal.aggregator import (
+    DIRECT_FORECAST_POLICY,
+    ELECTION_DIRECT_FORECAST_POLICY,
+    GROUNDED_DIRECT_FORECAST_POLICY,
+    REVIEWED_FORECAST_POLICY,
+)
 
 __all__ = ["METHOD_CSS", "METHOD_JS", "render_method"]
 
@@ -29,6 +35,16 @@ TYPESAFE_DOCS = "https://docs.typesafe.ai/api"
 REPO = "https://github.com/MaskyS/idea-markets/blob/main/"
 EXAMPLE_PEOPLE = (1, 2, 10)
 MOST_PEOPLE = 10
+# Scoring policies that drop posts not confirmed as the author's own forecast
+# (`aggregator.direct_exclusion`). The open snapshot names its policy in `archive_run`.
+DIRECT_FORECAST_POLICIES = frozenset(
+    {
+        DIRECT_FORECAST_POLICY,
+        GROUNDED_DIRECT_FORECAST_POLICY,
+        ELECTION_DIRECT_FORECAST_POLICY,
+        REVIEWED_FORECAST_POLICY,
+    }
+)
 
 
 def _e(value: Any) -> str:
@@ -301,7 +317,8 @@ def _steps(results, summary) -> str:
     </figure></div></li>
     <li><div><h3>Older posts fade {_quoted([PARAM_TEXT["halfLifeDays"](half)])}</h3><p>A post's
     weight halves every {_clean(half)} days, so recent posts count for more. When even the newest
-    post is old, the whole consensus eases back toward 50%, by half every {_clean(stale)} days.</p></div></li>
+    post is old, the posts together count as fewer voices: their combined weight halves every
+    {_clean(stale)} days after that post, so the consensus moves less far from 50%.</p></div></li>
   </ol>
   {stays}
 </section>"""
@@ -393,9 +410,12 @@ def _settings(summary: Mapping[str, Any], snapshot: Mapping[str, Any]) -> str:
         rows.append(("Extra search for elections", on("election_candidates", side), "–"))
     if "supplemental_subjects" in summary:
         rows.append(("Extra search on a named subject", on("supplemental_subjects"), "–"))
-    if "confirm_forecasts" in summary:
+    # Every direct-forecast policy counts only posts confirmed as the author's own forecast.
+    open_confirms = "on" if str(run.get("policy")) in DIRECT_FORECAST_POLICIES else "–"
+    if "confirm_forecasts" in summary or open_confirms != "–":
+        study_confirms = on("confirm_forecasts") if "confirm_forecasts" in summary else "–"
         rows.append(
-            ("Check that a post is its author's own forecast", on("confirm_forecasts"), "–")
+            ("Check that a post is its author's own forecast", study_confirms, open_confirms)
         )
     if "weekly_dates" in summary:
         rows.append(
@@ -530,7 +550,8 @@ def _accuracy(results: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
         calibration = f"""
   <h3 id="calibration">How often YES happened at each chance given</h3>
   <p>Questions are grouped by the chance of YES each source gave. A source whose chances were
-  right lands on the dashed line, and the grey bar shows where it would land 9 times in 10.</p>
+  right lands on the dashed line. The grey bar shows where it would land 9 times in 10 if the
+  questions in a group were independent and each resolved YES at the group's average chance.</p>
   <div class="mt-panels">{"".join(panels)}</div>"""
     skill = _map(results.get("skill"))
     has_skill = any(
@@ -601,6 +622,20 @@ def _robust_section(results) -> tuple[str, dict[str, Any]]:
     lede = f"We scored the study again under {_plural(len(rows), 'setting')}."
     if any(r.get("kind") == "grid" for r in rows):
         lede += " They include every pairing of the voices and memory settings above."
+    # Reruns read only the posts still public; the published settings keep the study's scores.
+    incomplete = max((_int(r.get("incomplete_questions")) or 0 for r in rows), default=0)
+    missing = ""
+    if incomplete:
+        of = (
+            f"{incomplete} of the {next(iter(counts))} questions"
+            if same_n
+            else _plural(incomplete, "question")
+        )
+        missing = (
+            f'<p class="mt-note">For {of}, some posts the study read are no longer public. '
+            "Reruns under other settings go without them; the published settings keep the "
+            "study's own figures.</p>"
+        )
     title = ""
     if values:
         low, high = _pct(min(values)), _pct(max(values))
@@ -698,6 +733,7 @@ def _robust_section(results) -> tuple[str, dict[str, Any]]:
         head
         + f"""
   <p class="mt-lede">{lede}</p>
+  {missing}
   <figure class="mt-figure">
     {figure_title}
     <div id="mt-robust-chart" class="mt-chart" role="img" aria-label="Average chance the tweet consensus gave to what actually happened under each of {len(rows)} settings, next to the markets"></div>
@@ -946,8 +982,9 @@ def _notes(results, summary, snapshot) -> str:
         (
             "Market prices",
             (
-                "The market figure averages the venues with the same rules, using prices that changed "
-                "within the preceding seven days. Where a venue asks the opposite question, its price "
+                "The market figure averages the venues with the same rules. A venue's price counts "
+                "only if it changed in the 7 days before the date scored; on Kalshi, a trade or a new "
+                "bid or ask also counts. Where a venue asks the opposite question, its price "
                 "is turned around (100% minus the price). Markets on different venues that copy or "
                 "settle on each other count as one question."
             ),
@@ -1291,21 +1328,8 @@ METHOD_JS = r"""
 
   // ------------------------------------------------------------ calibration
 
-  // 5th and 95th percentiles of the share of YES among n questions that each had chance p.
-  function calibratedBand(n, p) {
-    const pp = Math.min(Math.max(p, 1e-9), 1 - 1e-9);
-    let mass = Math.pow(1 - pp, n);
-    let cdf = 0;
-    let lo = null;
-    for (let k = 0; k <= n; k++) {
-      if (k > 0) mass *= ((n - k + 1) / k) * (pp / (1 - pp));
-      cdf += mass;
-      if (lo === null && cdf >= 0.05) lo = k;
-      if (cdf >= 0.95) return [lo / n, k / n];
-    }
-    return [lo === null ? 0 : lo / n, 1];
-  }
-
+  // The grey bars are the pipeline's band_lo and band_hi; a bin without them gets no bar.
+  const banded = (b) => num(b.band_lo) && num(b.band_hi);
   const calibration = data.calibration || {};
   const calBins = (key) => (calibration[key] || []).filter(
     (b) => b && num(b.n) && b.n > 0 && num(b.mean_forecast) && num(b.observed_rate),
@@ -1319,9 +1343,8 @@ METHOD_JS = r"""
       const inner = size - m.left - m.right;
       const radius = d3.scaleSqrt().domain([0, largestBin]).range([0, 14]);
       const bins = calBins(key).map((b) => {
-        const [lo, hi] = num(b.band_lo) && num(b.band_hi) ? [b.band_lo, b.band_hi] : calibratedBand(b.n, b.mean_forecast);
         const rad = Math.max(3, radius(b.n));
-        return { ...b, band_lo: lo, band_hi: hi, rad, labelX: b.mean_forecast + (rad + 5) / inner };
+        return { ...b, rad, labelX: b.mean_forecast + (rad + 5) / inner };
       });
       host.append(Plot.plot({
         width: size, height: size, marginLeft: m.left, marginRight: m.right, marginTop: m.top, marginBottom: m.bottom, style,
@@ -1331,12 +1354,12 @@ METHOD_JS = r"""
         r: { type: "identity" },
         marks: [
           Plot.line([[0, 0], [1, 1]], { stroke: GUIDE, strokeDasharray: "4,4" }),
-          Plot.ruleX(bins, { x: "mean_forecast", y1: "band_lo", y2: "band_hi", stroke: RULE, strokeWidth: 10 }),
+          Plot.ruleX(bins.filter(banded), { x: "mean_forecast", y1: "band_lo", y2: "band_hi", stroke: RULE, strokeWidth: 10 }),
           Plot.dot(bins, {
             x: "mean_forecast", y: "observed_rate", r: "rad", fill: color, fillOpacity: 0.85, stroke: PAPER, strokeWidth: 1,
             channels: {
               Given: (d) => pct(d.mean_forecast), "Resolved YES": (d) => pct(d.observed_rate),
-              Questions: "n", "Expected range": (d) => `${pct(d.band_lo)}–${pct(d.band_hi)}`,
+              Questions: "n", "Expected range": (d) => (banded(d) ? `${pct(d.band_lo)}–${pct(d.band_hi)}` : "–"),
             },
             tip: { ...tipStyle, format: { x: false, y: false, r: false } },
           }),

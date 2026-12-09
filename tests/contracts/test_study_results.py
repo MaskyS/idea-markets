@@ -346,9 +346,36 @@ def test_calibration_bins_are_left_closed_and_keep_empty_bins():
     assert [b["n"] for b in market] == [1, 2, 0, 1, 1]
     assert market[1]["mean_forecast"] == pytest.approx(0.295)
     assert market[1]["observed_rate"] == pytest.approx(0.5)
-    assert market[2] == {"lo": 0.4, "hi": 0.6, "n": 0, "mean_forecast": None, "observed_rate": None}
+    assert market[2] == {
+        "lo": 0.4,
+        "hi": 0.6,
+        "n": 0,
+        "mean_forecast": None,
+        "observed_rate": None,
+        "band_lo": None,
+        "band_hi": None,
+    }
     assert [b["n"] for b in bins["archive"]] == [0, 0, 5, 0, 0]
     assert bins["archive"][2]["observed_rate"] == pytest.approx(0.6)
+
+
+@pytest.mark.parametrize(
+    ("n", "p", "band"),
+    [
+        # The binomial 5th and 95th percentiles of the count of YES, divided by n, as checked
+        # with exact fractions. Summing from (1 - p) ** n in floats underflows at n = 500.
+        (500, 0.9, (439 / 500, 461 / 500)),
+        (100, 0.496, (0.41, 0.58)),
+        (53, 0.08, (1 / 53, 8 / 53)),
+        (10, 0.3, (0.1, 0.5)),
+        (1, 1.0, (1.0, 1.0)),
+    ],
+)
+def test_calibration_band_is_the_middle_90_percent_at_the_mean_forecast(n, p, band):
+    claims = [claim(f"q{i}", i % 2, p, 0.5) for i in range(n)]
+    (filled,) = [b for b in study_results(claims)["calibration"]["market"] if b["n"]]
+    assert filled["n"] == n and filled["mean_forecast"] == pytest.approx(p)
+    assert (filled["band_lo"], filled["band_hi"]) == pytest.approx(band)
 
 
 def test_archive_closer_splits_by_contributing_posts():
@@ -461,7 +488,35 @@ def test_default_preset_reproduces_the_published_tweet_consensus():
     assert rows["moderate"]["params"]["tierMode"] == "all"
     assert rows["moderate"]["archive_brier"] == pytest.approx((0.4227**2 + 0.4457**2) / 2)
     assert rows["raw"]["archive_brier"] == pytest.approx((0.3475**2 + 0.4137**2) / 2)
+    # Nothing is withheld here, so every rerun is complete.
+    assert not default["rebuilt"] and rows["moderate"]["rebuilt"]
+    assert {row["incomplete_questions"] for row in rows.values()} == {0}
     assert json.loads(json.dumps(results, allow_nan=False)) == results
+
+
+PUBLISHED_SETTINGS = ("frozen", "grid-k0-2-hl-30")
+
+
+def test_published_setting_keeps_the_frozen_scores_when_posts_are_withheld():
+    claims = published_claims()
+    # A published build drops one contributor's post that is no longer public.
+    headline = claims[1]["headline"]
+    kept = [tw for tw in headline["tweets"] if tw["account_id"] != "a3"]
+    headline.update(tweets=kept, withheld_posts=len(headline["tweets"]) - len(kept))
+    # Rebuilt from what is left, the default setting would move 0.47 to the wrong side of 50%.
+    assert published(pool(kept, epoch_ms(headline["t"]))["p"]) == 0.5042
+    results = study_results(claims)
+    rows = {row["setting"]: row for row in results["robustness"]}
+    for setting in PUBLISHED_SETTINGS:
+        row = rows[setting]
+        assert not row["rebuilt"] and row["incomplete_questions"] == 0
+        assert row["archive_brier"] == results["headline"]["archive_brier"]
+        assert row["archive_brier"] == pytest.approx((0.4931**2 + 0.47**2) / 2)
+        assert row["archive_closer"] == results["headline"]["archive_closer"]
+        assert row["archive_mean_p_outcome"] == results["synthesis"]["mean_p_outcome"]["archive"]
+    others = [row for setting, row in rows.items() if setting not in PUBLISHED_SETTINGS]
+    assert len(others) == 13
+    assert all(row["rebuilt"] and row["incomplete_questions"] == 1 for row in others)
 
 
 DAY_MS = 86_400_000

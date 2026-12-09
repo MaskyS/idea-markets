@@ -16,6 +16,7 @@ from statistics import fmean, median
 from typing import Any
 
 import numpy as np
+from scipy.stats import binom
 
 from idea_markets.report.consensus import (
     DEFAULT_PARAMS,
@@ -38,6 +39,8 @@ BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 20260125
 CONFIDENCE = 0.95
 CALIBRATION_BINS = 5
+# Each calibration bin's expected range holds the middle 90% of outcomes.
+CALIBRATION_BAND = 0.90
 VENUE_LABELS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
 # Topic names as every page writes them: sentence case, "and" for "&".
 DOMAIN_LABELS = {
@@ -351,8 +354,25 @@ def _by_checkpoint(claims: list[dict]) -> list[dict[str, Any]]:
     ]
 
 
+def _band(n: int, p: float) -> tuple[float, float]:
+    """The middle ``CALIBRATION_BAND`` of the share of YES among ``n`` questions.
+
+    Assumes the outcomes are independent and each is YES with chance ``p``. Each bound is a
+    binomial quantile (the smallest count of YES whose cumulative chance reaches the tail,
+    5% and 95% at a 90% band), divided by ``n``.
+    """
+    tail = (1 - CALIBRATION_BAND) / 2
+    lo, hi = binom.ppf([tail, 1 - tail], n, p)
+    return float(lo) / n, float(hi) / n
+
+
 def _calibration(rows: list[Observation]) -> dict[str, list[dict[str, Any]]]:
-    """Equal-width bins of chance of YES; each bin holds lo <= p < hi, the last also p = 1."""
+    """Equal-width bins of chance of YES; each bin holds lo <= p < hi, the last also p = 1.
+
+    ``band_lo`` and ``band_hi`` bound the share of YES a source with right chances would
+    show in that bin 90% of the time (see ``_band``), taking the bin's questions as
+    independent, each YES with the bin's mean forecast. Empty bins carry None.
+    """
     edges = [i / CALIBRATION_BINS for i in range(CALIBRATION_BINS + 1)]
     result = {}
     for source, column in (("market", 2), ("archive", 1)):
@@ -360,16 +380,21 @@ def _calibration(rows: list[Observation]) -> dict[str, list[dict[str, Any]]]:
         for row in rows:
             p = row[column]
             bins[min(max(bisect_right(edges, p) - 1, 0), CALIBRATION_BINS - 1)].append((p, row[0]))
-        result[source] = [
-            {
-                "lo": edges[i],
-                "hi": edges[i + 1],
-                "n": len(members),
-                "mean_forecast": fmean(p for p, _ in members) if members else None,
-                "observed_rate": fmean(y for _, y in members) if members else None,
-            }
-            for i, members in enumerate(bins)
-        ]
+        result[source] = []
+        for i, members in enumerate(bins):
+            mean = fmean(p for p, _ in members) if members else None
+            band_lo, band_hi = _band(len(members), mean) if members else (None, None)
+            result[source].append(
+                {
+                    "lo": edges[i],
+                    "hi": edges[i + 1],
+                    "n": len(members),
+                    "mean_forecast": mean,
+                    "observed_rate": fmean(y for _, y in members) if members else None,
+                    "band_lo": band_lo,
+                    "band_hi": band_hi,
+                }
+            )
     return result
 
 
@@ -389,25 +414,37 @@ def _settings() -> list[dict[str, Any]]:
 
 
 def _robustness(paired: list[tuple[dict, dict]]) -> list[dict[str, Any]]:
-    """The headline comparison with the tweet consensus rebuilt under other Explorer settings.
+    """The headline comparison under each Explorer setting.
 
-    Needs the scored posts behind every headline checkpoint; without them it returns [].
+    A setting with the published parameters takes the frozen headline scores, so its row
+    matches the rest of the study. Every other setting rebuilds the tweet consensus from the
+    posts scored at each headline checkpoint (``rebuilt``). A published build drops posts that
+    are no longer public and records how many on the checkpoint (``withheld_posts``), so a
+    rebuild sees only what is left: ``incomplete_questions`` counts the questions with posts
+    missing, and is 0 for the published setting. Needs the scored posts behind every headline
+    checkpoint; without them it returns [].
     """
     samples = []
     for claim, headline in paired:
         posts = checkpoint_posts(claim, headline)
         if posts is None:
             return []
-        samples.append((claim["y"], headline["p_market"], posts, epoch_ms(headline["t"])))
+        samples.append((claim["y"], headline, posts, epoch_ms(headline["t"])))
     if not samples:
         return []
+    incomplete = sum(int(headline.get("withheld_posts") or 0) > 0 for _, headline, _, _ in samples)
     results = []
     for setting in _settings():
         params = {**DEFAULT_PARAMS, **setting["params"]}
+        rebuilt = params != DEFAULT_PARAMS
         rows = []
-        for y, q, posts, t_ms in samples:
-            signal = pool(posts, t_ms, params)
-            rows.append((y, published(signal["p"]), q, signal["n_authors"] > 0))
+        for y, headline, posts, t_ms in samples:
+            q = headline["p_market"]
+            if rebuilt:
+                signal = pool(posts, t_ms, params)
+                rows.append((y, published(signal["p"]), q, signal["n_authors"] > 0))
+            else:
+                rows.append((y, headline["p_tw_noecho"], q, headline["n_authors"] > 0))
         scores = _scores(rows)
         results.append(
             {
@@ -415,6 +452,8 @@ def _robustness(paired: list[tuple[dict, dict]]) -> list[dict[str, Any]]:
                 "label": setting["label"],
                 "kind": setting["kind"],
                 "params": params,
+                "rebuilt": rebuilt,
+                "incomplete_questions": incomplete if rebuilt else 0,
                 "n": scores["n"],
                 "archive_brier": scores["archive_brier"],
                 "archive_skill": 1 - scores["archive_brier"] / BASELINE_BRIER,
