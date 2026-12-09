@@ -519,6 +519,21 @@ def test_method_draws_only_the_calibration_bands_the_pipeline_supplies():
     assert "if the questions in a group were independent and each resolved YES at the group's average chance" in view  # fmt: skip
 
 
+def test_method_copy_states_the_staleness_and_freshness_rules():
+    view = Page(render_method(_results(), SUMMARY)).visible
+    # The evidence weight halves with the newest post's age, not the consensus itself.
+    assert (
+        "When even the newest post is old, the posts together count as fewer voices: their "
+        "combined weight halves every 180 days after that post, so the consensus moves less far "
+        "from 50%."
+    ) in view
+    # A price is fresh after a substantive update (venues/base.py `as_of_price`).
+    assert (
+        "A venue's price counts only if it changed in the 7 days before the date scored; on "
+        "Kalshi, a trade or a new bid or ask also counts."
+    ) in view
+
+
 # ---------------------------------------------------------------- audit pages
 
 

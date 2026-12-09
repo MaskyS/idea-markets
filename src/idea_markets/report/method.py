@@ -301,7 +301,8 @@ def _steps(results, summary) -> str:
     </figure></div></li>
     <li><div><h3>Older posts fade {_quoted([PARAM_TEXT["halfLifeDays"](half)])}</h3><p>A post's
     weight halves every {_clean(half)} days, so recent posts count for more. When even the newest
-    post is old, the whole consensus eases back toward 50%, by half every {_clean(stale)} days.</p></div></li>
+    post is old, the posts together count as fewer voices: their combined weight halves every
+    {_clean(stale)} days after that post, so the consensus moves less far from 50%.</p></div></li>
   </ol>
   {stays}
 </section>"""
@@ -962,8 +963,9 @@ def _notes(results, summary, snapshot) -> str:
         (
             "Market prices",
             (
-                "The market figure averages the venues with the same rules, using prices that changed "
-                "within the preceding seven days. Where a venue asks the opposite question, its price "
+                "The market figure averages the venues with the same rules. A venue's price counts "
+                "only if it changed in the 7 days before the date scored; on Kalshi, a trade or a new "
+                "bid or ask also counts. Where a venue asks the opposite question, its price "
                 "is turned around (100% minus the price). Markets on different venues that copy or "
                 "settle on each other count as one question."
             ),
