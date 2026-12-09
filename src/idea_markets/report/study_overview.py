@@ -372,7 +372,6 @@ OVERVIEW_CSS = r"""
 .so-chart svg { overflow: visible; }
 .so-rowlabel { display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 600; margin: .6rem 0 0; }
 .so-swatch { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-.so-rownote { font-size: .8125rem; color: var(--twitter); margin: .15rem 0 0 1.1rem; }
 .so-ends { display: flex; justify-content: space-between; font-size: .8125rem; color: var(--ink-3); padding: .1rem .6rem 0; }
 .so-scatter { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-start; }
 .so-scatter .so-chart { flex: 1 1 520px; min-width: 0; max-width: 720px; }
@@ -440,42 +439,40 @@ HERO_JS = r"""
   function drawRows(width) {
     const phone = width < 600;
     const style = { fontFamily: "var(--sans)", fontSize: phone ? "11px" : "12px", color: MUTED };
-    const row = (label, key, avg, color, postsOnly) => {
+    const r = phone ? 2.4 : 3;
+    const step = 2 * r + 0.8;
+    const row = (label, key, avg, color, hollowQuiet) => {
       const lab = document.createElement("div");
       lab.className = "so-rowlabel";
       lab.innerHTML = `<span class="so-swatch" style="background:${color}"></span>`;
       lab.append(label);
       rowsHost.append(lab);
-      if (postsOnly && phone && syn.no_contributing_posts) {
-        const note = document.createElement("div");
-        note.className = "so-rownote";
-        note.textContent = `+${syn.no_contributing_posts} where no post counted, all at 50%`;
-        rowsHost.append(note);
-      }
-      const shown = postsOnly ? rows.filter((d) => d.n_authors > 0) : rows;
+      // Tall enough for the densest stack of dots: identical values pile into one column.
+      const inner = width - 20;
+      const bins = d3.rollup(rows, (v) => v.length, (d) => Math.round((d[key] * inner) / step));
+      const height = Math.max(phone ? 120 : 110, d3.max(bins.values()) * step + 66);
       rowsHost.append(Plot.plot({
-        width, height: phone ? (postsOnly ? 230 : 190) : (postsOnly ? 190 : 150),
-        marginLeft: 10, marginRight: 10, marginTop: 30, marginBottom: 28, style,
+        width, height, marginLeft: 10, marginRight: 10, marginTop: 30, marginBottom: 28, style,
         ariaLabel: `${label}: average ${pct(avg)} on what actually happened`,
         x: { domain: [0, 1], tickFormat: pct, ticks: phone ? 5 : 10, label: null },
         marks: [
           Plot.ruleX([0.5], { stroke: GUIDE, strokeDasharray: "3,3" }),
-          Plot.dot(shown, Plot.dodgeY({ anchor: "middle", padding: 0.8 }, {
-            x: key, r: phone ? 2.6 : 3.6, fill: color, stroke: "white", strokeWidth: 0.8, title: tip, tip: true,
+          Plot.dot(rows, Plot.dodgeY({ anchor: "middle", padding: 0.8 }, {
+            x: key, r,
+            fill: (d) => (hollowQuiet && d.n_authors === 0 ? "white" : color),
+            stroke: (d) => (hollowQuiet && d.n_authors === 0 ? color : "white"),
+            strokeWidth: (d) => (hollowQuiet && d.n_authors === 0 ? 1.2 : 0.8),
+            title: tip, tip: true,
           })),
           Plot.ruleX([avg], { stroke: color, strokeWidth: 2 }),
           Plot.text([avg], { x: (d) => d, frameAnchor: "top", dy: -18, dx: 6, textAnchor: "start",
             text: (d) => `average ${pct(d)}`, fill: color, fontWeight: 700 }),
-          postsOnly && !phone && syn.no_contributing_posts
-            ? Plot.text([0.5], { x: (d) => d, frameAnchor: "top", dy: -18, dx: -8, textAnchor: "end",
-                text: () => `+${syn.no_contributing_posts} where no post counted, all at 50%`, fill: color })
-            : null,
         ],
       }));
     };
     row(`Prediction markets · all ${plural(syn.n, "question", "questions")}`,
       "p_outcome_market", syn.mean_p_outcome.market, INK, false);
-    row(`Tweet consensus · the ${plural(syn.n - syn.no_contributing_posts, "question", "questions")} where posts counted`,
+    row(`Tweet consensus · all ${plural(syn.n, "question", "questions")} · hollow: no post counted (${syn.no_contributing_posts})`,
       "p_outcome_archive", syn.mean_p_outcome.archive, TC, true);
     const ends = document.createElement("div");
     ends.className = "so-ends";
