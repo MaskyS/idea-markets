@@ -574,7 +574,8 @@
     const laneHost = document.getElementById("qv-lane");
     const eventsHost = document.getElementById("qv-events");
     const tip = document.getElementById("qv-tip");
-    const width = Math.max(360, Math.floor(chartEl.getBoundingClientRect().width));
+    const measured = Math.floor(chartEl.getBoundingClientRect().width);
+    const width = Math.max(360, measured);
     const gutter = width < 640 ? 144 : 176;
     const M = { left: 76, right: gutter };
     const H = { main: 300, mainTop: 40, mainBottom: 8, lane: 116, laneTop: 8, laneBottom: 38 };
@@ -897,7 +898,9 @@
       if (row) row.scrollIntoView({ block: "center", behavior: "smooth" });
     });
 
-    let width0 = width;
+    // Compare measured widths with measured widths: the drawing is never narrower than 360px,
+    // so comparing against the drawn width would redraw forever on narrower screens.
+    let width0 = measured;
     const resize = new ResizeObserver(() => {
       const w = Math.floor(chartEl.getBoundingClientRect().width);
       if (Math.abs(w - width0) < 2) return;
