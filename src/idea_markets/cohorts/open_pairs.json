@@ -1,0 +1,841 @@
+{
+  "discovery": {
+    "reviewed_on": "2026-12-09",
+    "scope": "Reviewed open questions found through Manifold links, the top 300 Polymarket listings by lifetime volume, and selected active Kalshi events. Each group ranks native 24-hour activity against other included legs on the same venue.",
+    "manifold_search": {
+      "endpoint": "https://api.manifold.markets/v0/search-markets",
+      "terms": [
+        "Polymarket",
+        "Kalshi"
+      ],
+      "filter": "open",
+      "contractType": "BINARY",
+      "sort": "liquidity",
+      "limit_per_term": 100,
+      "returned_by_term": {
+        "Polymarket": 95,
+        "Kalshi": 64
+      },
+      "records_with_native_event_link": 49
+    },
+    "polymarket_search": {
+      "endpoint": "https://gamma-api.polymarket.com/markets",
+      "active": true,
+      "closed": false,
+      "order": "volumeNum",
+      "ascending": false,
+      "page_size": 100,
+      "pages": 3,
+      "records": 300
+    },
+    "kalshi_series_review": [
+      "KXSB",
+      "KXNBA",
+      "KXPRESPERSON",
+      "KXPRESNOMD",
+      "KXPRESNOMR",
+      "KXFEDDECISION",
+      "KXALIENS",
+      "KXCLARITYACT",
+      "KXSATOSHIBTCYEAR",
+      "KXISRAELPM",
+      "KXNEWOUTBREAKHANTA",
+      "KXFRENCHPRES",
+      "KXCPIYOY",
+      "KXMEASLES",
+      "KXHEGSETHOUT"
+    ],
+    "exclusions": [
+      {
+        "event": "Super Bowl LXI and 2027 NBA champion (KXSB-27, KXNBA-27)",
+        "reason": "Kalshi championship terms split the eligible teams’ payout for a cancellation and allow a two-year postponement. Polymarket assigns Other after March 31 for the NFL or June 30 for the NBA."
+      },
+      {
+        "event": "2028 presidential winner (KXPRESPERSON-28)",
+        "reason": "Kalshi settles on inauguration. Polymarket uses agreement among AP, Fox and NBC, with inauguration as its fallback."
+      },
+      {
+        "event": "2028 major-party nominations (KXPRESNOMD-28, KXPRESNOMR-28)",
+        "reason": "Kalshi settles a campaign withdrawal No even if the candidate later re-enters and wins. Polymarket requires winning and accepting the nomination."
+      },
+      {
+        "event": "December 2026 and January 2027 Fed meetings",
+        "reason": "Kalshi tests the target range and expressly settles cancellation. Polymarket compares its upper endpoint, rounds nonstandard changes and uses a different outside deadline for a missing statement."
+      },
+      {
+        "event": "2026 hantavirus, Satoshi and Israel prime minister near-matches",
+        "reason": "Kalshi’s hantavirus declaration is a public-health emergency. Polymarket’s requires the term pandemic. Satoshi observation windows start at Kalshi’s October 2025 issuance versus January 9, 2026 on Polymarket. Israel prime minister contracts have different appointment cutoffs."
+      },
+      {
+        "event": "Other Manifold links",
+        "reason": "A source URL alone does not establish equivalence. Examples excluded include January/March Hormuz copies linking the December leg, the two-year hantavirus counterpart, and a comparison of how two venues will settle an Iran deal."
+      }
+    ]
+  },
+  "pairs": [
+    {
+      "id": "polymarket:2155000",
+      "title": "Will WHO call a hantavirus outbreak a pandemic in 2026?",
+      "domain": "science_health",
+      "yes_condition": "WHO explicitly describes hantavirus or a related outbreak as a pandemic between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern. An emergency declaration alone does not qualify.",
+      "search_terms": [
+        "hantavirus",
+        "hantaviral"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2155000",
+          "rules_sha256": "075deb893146eced2c02f084ffb7b873c4bd540e032cb81db922cd1c1c22c4d9",
+          "polarity": 1,
+          "event": "hantavirus-pandemic-in-2026",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6PuZLQhqn5",
+          "rules_sha256": "9d2e212806ee74a10c9e0a7272c6ff5e4bcf46a569ad079b026a00e907dfa66f",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:788518",
+      "title": "Will WHO declare a pandemic in 2026?",
+      "domain": "science_health",
+      "yes_condition": "WHO officially declares any disease a pandemic during calendar year 2026, through December 31 at 11:59 p.m. Eastern.",
+      "search_terms": [
+        "WHO pandemic",
+        "new pandemic",
+        "World Health Organization"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "788518",
+          "rules_sha256": "4d524d0284f2c8c9857b5003f5c31725b9810f2e3764fac204b588677c19baef",
+          "polarity": 1,
+          "event": "new-pandemic-in-2026",
+          "clarifications_sha256": "0a16099066b42350f9f1b818f9ba99413be096a7c62e5e307d6767904407c931"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "nuLpyL0En8",
+          "rules_sha256": "6675d3b5076502201885758d1d6fef34f7271071861cbf83358b9446c19f9e98",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2255930",
+      "title": "Will an AI data center reach Earth orbit by the end of 2027?",
+      "domain": "ai_ml",
+      "yes_condition": "A spacecraft carrying at least 100 data-center-grade AI accelerators or equivalent processors for computing services successfully enters Earth orbit by December 31, 2027 at 11:59 p.m. Eastern.",
+      "search_terms": [
+        "orbital data center",
+        "orbital data centre",
+        "data centers in space",
+        "space data center",
+        "space-based data centers"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2255930",
+          "rules_sha256": "4f3cbe9f55bba6efd6df3968f93e75ddf14fc29ff2e629a6fdbb285ef11af81b",
+          "polarity": 1,
+          "event": "ai-data-center-in-space-by",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "CZhy8gASLp",
+          "rules_sha256": "58046d862bd0aec6b062939e6ba8256f340a1428dc414f2d98d4ab41a7df8f2b",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:4838928",
+      "title": "Will at least three AI downturn triggers occur within 90 days by June 30, 2027?",
+      "domain": "ai_ml",
+      "yes_condition": "Three of six triggers must occur in a single 90-day window ending by June 30, 2027 at 11:59 p.m. Eastern: Nvidia closes 50% below its record, SOXX closes 40% below its record, OpenAI or Anthropic declares bankruptcy, OpenAI is acquired, H100 rental prices are $1 or less for five consecutive days, or a listed major AI hardware supplier closes 50% below its record.",
+      "search_terms": [
+        "AI bubble",
+        "AI downturn",
+        "AI crash",
+        "AI valuations"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "4838928",
+          "rules_sha256": "d7342c5bebf591f299ccfba13881c4f9c52d7b1bad7110cd467d6cb05a666509",
+          "polarity": 1,
+          "event": "ai-bubble-burst-by",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "Ld2c9LR8ps",
+          "rules_sha256": "80f51b07799106c2cfc2e13ef23ecf6288e7ac92ce88efd74b5402737cfadf69",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2243897",
+      "title": "Will Russia and Ukraine agree to a general ceasefire by December 31, 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "Both governments must publicly agree by December 31, 2026 at 11:59 p.m. Eastern to a general halt in combat starting on a specified date. Informal, unilateral and sector-specific pauses do not qualify.",
+      "search_terms": [
+        "Russia Ukraine ceasefire",
+        "Ukraine ceasefire",
+        "Russia Ukraine truce"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2243897",
+          "rules_sha256": "09f279ff32a6b1f170d46eccba62299171395d648470228238fa2c7e52174286",
+          "polarity": 1,
+          "event": "russia-x-ukraine-ceasefire-agreement-by",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "A0P8sZglZN",
+          "rules_sha256": "330eb79474ddfb1eb085f55444776156ecd43c438f5daf402ce3f847e451c0b0",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:810179",
+      "title": "Will a US jurisdiction criminally charge an AI system by the end of 2026?",
+      "domain": "ai_ml",
+      "yes_condition": "A federal, state or local US jurisdiction formally charges or announces the criminal indictment of an AI system itself by December 31, 2026 at 11:59 p.m. Eastern. A charge against its developer does not qualify.",
+      "search_terms": [
+        "AI indictment",
+        "AI criminal liability",
+        "AI charged",
+        "AI legal personhood"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "810179",
+          "rules_sha256": "5433dc2d6f23f85c314ae4b8509bc66a4a8975060fa5b91455f3c4547bd9cc8a",
+          "polarity": 1,
+          "event": "will-ai-be-charged-with-a-crime-before-2027",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "sdstsuZcss",
+          "rules_sha256": "7f14ae79d8d0c94c25a5f786abe0e049b705fd07b2f74d5b04843e3bba130024",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2155003",
+      "title": "Will the FDA fully approve a human hantavirus vaccine in 2026?",
+      "domain": "science_health",
+      "yes_condition": "The US FDA grants full approval for a human vaccine against hantavirus, HPS or HFRS between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern.",
+      "search_terms": [
+        "hantavirus vaccine",
+        "HPS vaccine",
+        "HFRS vaccine"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2155003",
+          "rules_sha256": "176385d05d0933373f3e21be01604ced53d97fd6280942dc3eabcaab4afc0b8e",
+          "polarity": 1,
+          "event": "hantavirus-vaccine-in-2026",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6ZCpzAdP2Q",
+          "rules_sha256": "74261d8fb9b5021d16c72c9166b29b5ec7f4425894d7625fc4953a557b1f9a0e",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXCANAL-29",
+      "title": "Will the United States take control of part of the Panama Canal before January 20, 2029?",
+      "domain": "geopolitics",
+      "yes_condition": "The US government takes control of at least part of the Panama Canal after Kalshi issues the contract and before January 20, 2029 Eastern. The named source is The New York Times.",
+      "search_terms": [
+        "Panama Canal",
+        "Panama canal control"
+      ],
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "legs": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXCANAL-29",
+          "rules_sha256": "818a3b67ae07b5a0163f78824d0b6012075ab56423b9727f128e01693d60bcab",
+          "polarity": 1,
+          "event": "KXCANAL-29",
+          "series": "KXCANAL",
+          "terms_url": "https://assets.kalshi.com/contract_terms/CANAL.pdf",
+          "terms_sha256": "3caac85ae6be0ce4a305f102b837e30d9255dc54d7b2c82d9c2ad586369541fd",
+          "url": "https://kalshi.com/markets/kxcanal/panama-canal-retaken/kxcanal-29?marketTicker=KXCANAL-29"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6uO800d2zh",
+          "rules_sha256": "2fb0d9d81f7034097a30e93887dc4ded7452efee095c57a62852abc8bdc5f6be",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXALIENS-27",
+      "title": "Will a US federal authority confirm extraterrestrial life or technology before 2027?",
+      "domain": "science_health",
+      "yes_condition": "By the end of 2026 Eastern, the US president, a cabinet member, a member of the Joint Chiefs of Staff or a US federal agency definitively states that extraterrestrial life or technology exists.",
+      "search_terms": [
+        "extraterrestrial life",
+        "alien disclosure",
+        "extraterrestrial technology",
+        "UFO disclosure"
+      ],
+      "review": "The two cash markets require the same definitive US federal confirmation and 2026 deadline. Kalshi names the offices that count as Cabinet-level. The Manifold question explicitly resolves with Kalshi’s 2026 leg.",
+      "legs": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXALIENS-27",
+          "rules_sha256": "f8b8908125c31dcd51c0b75df4e7000fc5ed0aee3467639f8c971b835d336d50",
+          "polarity": 1,
+          "event": "KXALIENS-27",
+          "series": "KXALIENS",
+          "terms_url": "https://assets.kalshi.com/contract_terms/ALIENS.pdf",
+          "terms_sha256": "e415a11a11a347821991b1ddf2d7ff09e40e2b5361755dc1f54f76fcb04a6620",
+          "url": "https://kalshi.com/markets/kxaliens/aliens/kxaliens-27?marketTicker=KXALIENS-27"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "SzSuIPsR60",
+          "rules_sha256": "b5644588921d2f7b0ce090423c6dfda05c6d376e329d9a0af4ffc2e2105c07fd",
+          "polarity": 1
+        },
+        {
+          "platform": "polymarket",
+          "native_id": "703257",
+          "event": "will-the-us-confirm-that-aliens-exist-before-2027",
+          "polarity": 1,
+          "rules_sha256": "a326e3b0caa82ec67dfa391c716e00fe6fe9217e0a23cc856b9bb0514bc0cc45",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXCITRINI-28JUL01",
+      "title": "Will three of five Citrini economic indicators trigger before July 2028?",
+      "domain": "macro_finance",
+      "yes_condition": "After issuance and before July 2028, at least three of these occur: unemployment above 10%, S&P 500 down over 30% from issuance, Zillow home values down over 10% year over year in any named city, first-release quarterly labor share below 50%, or monthly CPI-U inflation below zero year over year.",
+      "search_terms": [
+        "Citrini",
+        "global intelligence crisis",
+        "Citrini scenario"
+      ],
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "legs": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXCITRINI-28JUL01",
+          "rules_sha256": "ef71c4f16cce36920bda11d7e26cb72c2137d9570eb907eb05e98b629d3db03b",
+          "polarity": 1,
+          "event": "KXCITRINI-28JUL01",
+          "series": "KXCITRINI",
+          "terms_url": "https://assets.kalshi.com/contract_terms/POLITICALOUTCOMESINSET.pdf",
+          "terms_sha256": "c502e701925aaeb65d391e1758b27ebaf5065530333ba9433d015994ee7f6ec1",
+          "url": "https://kalshi.com/markets/kxcitrini/will-the-citrini-scenario-materialize/kxcitrini-28jul01?marketTicker=KXCITRINI-28JUL01"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "L0gtQ9dP6S",
+          "rules_sha256": "73d2879c2109674e654d19bd421aef66bca7d0cfc22c865786ee108677513953",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXSNAPELECTIONNZ-27JUL02",
+      "title": "Will New Zealand announce a snap national election before July 1, 2027?",
+      "domain": "geopolitics",
+      "yes_condition": "New Zealand officially announces a snap national election after issuance and before June 30, 2027 at 11:59 p.m. Eastern, the cutoff in the linked Kalshi rules.",
+      "search_terms": [
+        "New Zealand snap election",
+        "NZ snap election",
+        "New Zealand election"
+      ],
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "legs": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXSNAPELECTIONNZ-27JUL02",
+          "rules_sha256": "5dd67d92ca2becf52ab9c9769d2e0e9c7a7bb2a92048b753a78f16491145d004",
+          "polarity": 1,
+          "event": "KXSNAPELECTIONNZ-27JUL02",
+          "series": "KXSNAPELECTIONNZ",
+          "terms_url": "https://assets.kalshi.com/contract_terms/SNAPELECTION.pdf",
+          "terms_sha256": "0a992b1e1e75f294fd92d86b42b2c22f9e0366726f851b2a2e1052905390940e",
+          "url": "https://kalshi.com/markets/kxsnapelectionnz/new-zealand-snap-election/kxsnapelectionnz-27jul02?marketTicker=KXSNAPELECTIONNZ-27JUL02"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "hgdQ9gAN96",
+          "rules_sha256": "0eab99c27baadcdfaee81dd2de109bd8d2d2a7af596a5919a3247aeac58acb32",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "kalshi:KXMOVIERELEASEDATE-GRO-27JAN01",
+      "title": "Will Grok release a full-length Odyssey film before January 1, 2027?",
+      "domain": "entertainment",
+      "yes_condition": "Grok or an official Elon Musk account publicly releases the full-length film adaptation of The Odyssey made with Grok Imagine pursuant to Musk’s July 22, 2026 announcement, before January 1, 2027.",
+      "search_terms": [
+        "Grok Odyssey",
+        "Grok Imagine",
+        "Odyssey AI film"
+      ],
+      "review": "Manifold cites the Kalshi event. The event contains one leg concerning the named Grok Imagine film, official release and January 1 cutoff.",
+      "legs": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXMOVIERELEASEDATE-GRO-27JAN01",
+          "rules_sha256": "4e950283e2d06f8b9f196cd3a157f6072136afe0420fd6b09f731edc8430371e",
+          "polarity": 1,
+          "event": "KXMOVIERELEASEDATE-GRO",
+          "series": "KXMOVIERELEASEDATE",
+          "terms_url": "https://assets.kalshi.com/contract_terms/MEDIARELEASEDATE.pdf",
+          "terms_sha256": "2a679890ecc300c8e582997acb8ddd08fe77d43e271412abbb9262bd92d90a7c",
+          "url": "https://kalshi.com/markets/kxmoviereleasedate/when-will-movie-release/kxmoviereleasedate-gro?marketTicker=KXMOVIERELEASEDATE-GRO-27JAN01"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "9zEtQ2NsQO",
+          "rules_sha256": "b930479ba9fb10015ebef2b97a8a3c7798a730e26331ab5adf83256610daca9d",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1745436",
+      "title": "Will Clavicular be sentenced to jail or prison in 2026?",
+      "domain": "internet_culture",
+      "yes_condition": "Braden Eric Peters, known as Clavicular, receives a jail or prison sentence by December 31, 2026 at 11:59 p.m. Eastern. The contract requires a sentence, not simply an arrest.",
+      "search_terms": [
+        "Clavicular",
+        "Braden Eric Peters"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "1745436",
+          "rules_sha256": "ff6f1eeb5c813e464532bdc6097a9f10cbada8a71b37f45a589fe42a31f5af74",
+          "polarity": 1,
+          "event": "clavicular-sentenced-to-prison-114",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "A905EOnln8",
+          "rules_sha256": "957e07251626a5e309e1e28976b485c002a30531cf0fcfa98d5404a3cbd363e3",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1183503",
+      "title": "Will US and Danish military forces clash before the end of 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "US and Danish military forces directly use force against each other between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern. Warning shots and minor contact do not qualify.",
+      "search_terms": [
+        "US Denmark military",
+        "Greenland Denmark military",
+        "Greenland invasion"
+      ],
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "1183503",
+          "rules_sha256": "b5d10f9b3d64e9c634da7f53193aaf49daf497f154311106ab0ad3a7f0b158a9",
+          "polarity": 1,
+          "event": "us-x-denmark-military-clash-before-2027",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "tqOpNQ8Ayg",
+          "rules_sha256": "bb141c66a5dc7cb6beda6ff08c3b4a319cb30d259ae6be341cb5a255474a0242",
+          "polarity": 1
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2176270",
+      "title": "Will the Strait of Hormuz average at least 60 daily transit calls by the end of 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "IMF PortWatch publishes a seven-day moving average of at least 60 Strait of Hormuz transit calls for a date from market creation through December 31, 2026. The contract specifies revision and delayed-publication rules.",
+      "search_terms": [
+        "Strait of Hormuz",
+        "Hormuz shipping",
+        "Hormuz transit"
+      ],
+      "review": "Both specify the December 2026 IMF PortWatch leg, 60 calls, a seven-day average and a December revision cutoff. Other dated Manifold copies linked to this December event were excluded.",
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2176270",
+          "rules_sha256": "361be72990c28f24fa01eb701d329650adcef1ef30d5662795b790aa07fb1767",
+          "polarity": 1,
+          "event": "strait-of-hormuz-traffic-returns-to-normal-by-december-31",
+          "clarifications_sha256": "c49186227fcd42bc3b6e5692eb1c4a05a5b77b69f8fee389dcd825fecf461103"
+        },
+        {
+          "platform": "manifold",
+          "native_id": "nAqNZEZsLN",
+          "rules_sha256": "95d9e497b9f718781875e7e94b7c474f00065907b222cc5701fa28925ede8311",
+          "polarity": 1
+        }
+      ]
+    }
+  ],
+  "near_matches": [
+    {
+      "id": "polymarket:561231",
+      "title": "Will Alexandria Ocasio-Cortez win the 2028 US presidential election?",
+      "domain": "us_politics",
+      "yes_condition": "Alexandria Ocasio-Cortez wins the 2028 presidential contest.",
+      "shared_yes_condition": "Alexandria Ocasio-Cortez wins the 2028 presidential contest.",
+      "review": "Polymarket uses agreement among AP, Fox and NBC and turns to inauguration only if the three networks do not agree. Kalshi requires actual inauguration for the 2029 term.",
+      "rule_difference": "Polymarket uses agreement among AP, Fox and NBC and turns to inauguration only if the three networks do not agree. Kalshi requires actual inauguration for the 2029 term.",
+      "search_terms": [
+        "Alexandria Ocasio-Cortez",
+        "AOC 2028",
+        "AOC president"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "561231",
+          "event": "presidential-election-winner-2028",
+          "polarity": 1,
+          "rules_sha256": "42b80148815085d28356ecf109971a3cae4b6aad2868ced7411c4fb5f4edaf99",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXPRESPERSON-28-AOCA",
+          "event": "KXPRESPERSON-28",
+          "series": "KXPRESPERSON",
+          "terms_url": "https://assets.kalshi.com/contract_terms/PRESPERSON.pdf",
+          "terms_sha256": "70aaebb361170a8fc6540f61e75df9d682982a3e281c1e4a4a112623ce7344b5",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxpresperson/pres-person/kxpresperson-28?marketTicker=KXPRESPERSON-28-AOCA",
+          "rules_sha256": "741ec1799517ff0e5f1d6076083c492f8d9f777199fd93c413f973be03fc23aa"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:2243324",
+      "title": "Will the San Antonio Spurs win the 2027 NBA championship?",
+      "domain": "sports_sentinel",
+      "yes_condition": "San Antonio is named the NBA champion for the 2026–27 season.",
+      "shared_yes_condition": "San Antonio is named the NBA champion for the 2026–27 season.",
+      "review": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by June 30, 2027. For joint champions Polymarket uses the first listed team alphabetically.",
+      "rule_difference": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by June 30, 2027. For joint champions Polymarket uses the first listed team alphabetically.",
+      "search_terms": [
+        "San Antonio Spurs",
+        "Spurs NBA",
+        "Spurs championship"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "2243324",
+          "event": "nba-2027-champion",
+          "polarity": 1,
+          "rules_sha256": "f4ff709f5fc0f97b550d7bce49243c0c8c3c86d541733a9a68cefc66392de6c2",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXNBA-27-SAS",
+          "event": "KXNBA-27",
+          "series": "KXNBA",
+          "terms_url": "https://assets.kalshi.com/contract_terms/TITLE.pdf",
+          "terms_sha256": "7014c04719227a84321d3e3d2813b04b57b066b414c30598a475bd5bbff0bcb8",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxnba/pro-basketball-champion/kxnba-27?marketTicker=KXNBA-27-SAS",
+          "rules_sha256": "fd492d982c39121a76375c168c9b9bf5c924de4ab6934b2b29f224179a7f8425"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1357381",
+      "title": "Will the Detroit Lions win the 2027 Super Bowl?",
+      "domain": "sports_sentinel",
+      "yes_condition": "Detroit wins the championship game of the 2026 NFL season in 2027.",
+      "shared_yes_condition": "Detroit wins the championship game of the 2026 NFL season in 2027.",
+      "review": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by March 31, 2027.",
+      "rule_difference": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by March 31, 2027.",
+      "search_terms": [
+        "Detroit Lions",
+        "Lions Super Bowl",
+        "Detroit football"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "1357381",
+          "event": "pro-football-2027-champion-20260729185915366",
+          "polarity": 1,
+          "rules_sha256": "fe1aa49fe90750d04a4e26ff027b08a3d40d598b064f4650bb131c9d718d7666",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXSB-27-DET",
+          "event": "KXSB-27",
+          "series": "KXSB",
+          "terms_url": "https://assets.kalshi.com/contract_terms/TITLE.pdf",
+          "terms_sha256": "7014c04719227a84321d3e3d2813b04b57b066b414c30598a475bd5bbff0bcb8",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxsb/super-bowl/kxsb-27?marketTicker=KXSB-27-DET",
+          "rules_sha256": "3d2a7b7f8f1093091ad42c5804bba5594de0608db115add2871db11875b93a4b"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:3215007",
+      "title": "Will the Federal Reserve leave rates unchanged in December 2026?",
+      "domain": "macro_finance",
+      "yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its December 2026 meeting.",
+      "shared_yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its December 2026 meeting.",
+      "review": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "rule_difference": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "search_terms": [
+        "Federal Reserve",
+        "FOMC",
+        "Fed rates",
+        "Fed decision"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "3215007",
+          "event": "fed-decision-in-december-20260729232808632",
+          "polarity": 1,
+          "rules_sha256": "582ced4c9170ba93f968e40d46c9adf3c1e17b01bd17938c735e89c5f50bdf6b",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFEDDECISION-26DEC-H0",
+          "event": "KXFEDDECISION-26DEC",
+          "series": "KXFEDDECISION",
+          "terms_url": "https://assets.kalshi.com/contract_terms/FEDDECISION.pdf",
+          "terms_sha256": "3a8851179be6e53dbdaa7228179375996a1267412b26af923b7349c35297e198",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxfeddecision/fed-meeting/kxfeddecision-26dec?marketTicker=KXFEDDECISION-26DEC-H0",
+          "rules_sha256": "5e3c3e36721decc1d2b69f205326c08ce64250996a7022a168c7e68e9b486eca"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:3215012",
+      "title": "Will the Federal Reserve leave rates unchanged in January 2027?",
+      "domain": "macro_finance",
+      "yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its January 2027 meeting.",
+      "shared_yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its January 2027 meeting.",
+      "review": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "rule_difference": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "search_terms": [
+        "Federal Reserve",
+        "FOMC",
+        "Fed rates",
+        "Fed decision"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "3215012",
+          "event": "fed-decision-in-january-20260729233815502",
+          "polarity": 1,
+          "rules_sha256": "d4cdb8f3fdc3b3782415ee1050152896b40de03e2a3a01b897c7eaccc21a33f9",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFEDDECISION-27JAN-H0",
+          "event": "KXFEDDECISION-27JAN",
+          "series": "KXFEDDECISION",
+          "terms_url": "https://assets.kalshi.com/contract_terms/FEDDECISION.pdf",
+          "terms_sha256": "3a8851179be6e53dbdaa7228179375996a1267412b26af923b7349c35297e198",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxfeddecision/fed-meeting/kxfeddecision-27jan?marketTicker=KXFEDDECISION-27JAN-H0",
+          "rules_sha256": "87b86398aed0d1939aabd53cc4d3d9573d49f34f25e7a991a5365675baa7352f"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:559652",
+      "title": "Will Gavin Newsom win the 2028 Democratic presidential nomination?",
+      "domain": "us_politics",
+      "yes_condition": "Gavin Newsom wins and accepts the 2028 Democratic nomination for president.",
+      "shared_yes_condition": "Gavin Newsom wins and accepts the 2028 Democratic nomination for president.",
+      "review": "Both name the same party nomination. Kalshi settles a withdrawn campaign No even if the candidate later re-enters and accepts the nomination; Polymarket settles on the accepted nomination.",
+      "rule_difference": "Both name the same party nomination. Kalshi settles a withdrawn campaign No even if the candidate later re-enters and accepts the nomination; Polymarket settles on the accepted nomination.",
+      "search_terms": [
+        "Gavin Newsom",
+        "Newsom 2028",
+        "Democratic nomination"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "559652",
+          "event": "democratic-presidential-nominee-2028",
+          "polarity": 1,
+          "rules_sha256": "e253c53923bf45ceef093975647860ac35769af5e6c25575fbacbfab24348f05",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXPRESNOMD-28-GN",
+          "event": "KXPRESNOMD-28",
+          "series": "KXPRESNOMD",
+          "terms_url": "https://assets.kalshi.com/contract_terms/PRESNOM.pdf",
+          "terms_sha256": "9ed6abee4aa1638bcbcf7fa06f47a7d70cb56e967b32b1006338573224ef87a3",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxpresnomd/democratic-primary-winner/kxpresnomd-28?marketTicker=KXPRESNOMD-28-GN",
+          "rules_sha256": "ebe0154875f6a5a556ae03a300fbb15e2a5804f9d4b4d0260b2181ea96b663e1"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:679021",
+      "title": "Will Édouard Philippe win the next French presidential election?",
+      "domain": "geopolitics",
+      "yes_condition": "Édouard Philippe wins the next French presidential election, including a runoff if needed.",
+      "shared_yes_condition": "Édouard Philippe wins the next French presidential election, including a runoff if needed.",
+      "review": "Polymarket assigns Other if the winner is unknown by December 31, 2027. Kalshi’s corresponding market can remain open through May 2028.",
+      "rule_difference": "Polymarket assigns Other if the winner is unknown by December 31, 2027. Kalshi’s corresponding market can remain open through May 2028.",
+      "search_terms": [
+        "Édouard Philippe",
+        "Edouard Philippe",
+        "French election"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "679021",
+          "event": "next-french-presidential-election",
+          "polarity": 1,
+          "rules_sha256": "93e19c934bfa359a866582e2abbc3b65f321da9677a06063c7089b70fcf7714a",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFRENCHPRES-27-EPHI",
+          "event": "KXFRENCHPRES-27",
+          "series": "KXFRENCHPRES",
+          "terms_url": "https://assets.kalshi.com/contract_terms/FRENCHPRES.pdf",
+          "terms_sha256": "5e3b0a40f6c7fbe59e6ff4c3d2dcebe73e954a9b30c5e51744c36bab7d91fed3",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxfrenchpres/french-presidential-election/kxfrenchpres-27?marketTicker=KXFRENCHPRES-27-EPHI",
+          "rules_sha256": "be93364350524648f8262931f86b2ed02af4ff1fd844c373b0d26c3b10c02faf"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:1144471",
+      "title": "Will a Satoshi Nakamoto wallet move bitcoin before 2027?",
+      "domain": "crypto",
+      "yes_condition": "Arkham Intelligence reports an outflow or swap from a wallet attributed to Satoshi Nakamoto before January 1, 2027.",
+      "shared_yes_condition": "Arkham Intelligence reports an outflow or swap from a wallet attributed to Satoshi Nakamoto before January 1, 2027.",
+      "review": "Kalshi can count a transaction after its October 2025 issuance. Polymarket’s observation window starts January 9, 2026 at 1 p.m. Eastern and specifies an alternative if Arkham becomes unavailable.",
+      "rule_difference": "Kalshi can count a transaction after its October 2025 issuance. Polymarket’s observation window starts January 9, 2026 at 1 p.m. Eastern and specifies an alternative if Arkham becomes unavailable.",
+      "search_terms": [
+        "Satoshi Nakamoto",
+        "Satoshi wallet",
+        "Satoshi bitcoin"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "1144471",
+          "event": "will-satoshi-move-any-bitcoin-in-2026",
+          "polarity": 1,
+          "rules_sha256": "feb94a6a73467452642ec7ee1656bd2480d9f71943ffd1078d99dd0f8d546085",
+          "clarifications_sha256": "06395eddb46bd011382440f7473925d796d6bccc4a267c46887c9121c442125c"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXSATOSHIBTCYEAR-27",
+          "event": "KXSATOSHIBTCYEAR-27",
+          "series": "KXSATOSHIBTCYEAR",
+          "terms_url": "https://assets.kalshi.com/contract_terms/SATOSHI.pdf",
+          "terms_sha256": "756796cf75fa1c7401d176dde2c364aa6a92d9f3dc92b4ebdbdcd0afb9c33432",
+          "polarity": 1,
+          "url": "https://kalshi.com/markets/kxsatoshibtcyear/satoshi-move-bitcoin-by-year/kxsatoshibtcyear-27?marketTicker=KXSATOSHIBTCYEAR-27",
+          "rules_sha256": "da4db4fcb0c70ef75d77e310ec4b98a42b10d9760a34cf2aaed603ca67db4fd0"
+        }
+      ]
+    },
+    {
+      "id": "polymarket:7004029",
+      "title": "Will US annual inflation be 3.3% or lower in November 2026?",
+      "domain": "macro_finance",
+      "yes_condition": "The November 2026 BLS consumer price index release reports unadjusted 12-month inflation of 3.3% or less at published one-decimal precision.",
+      "shared_yes_condition": "The November 2026 BLS consumer price index release reports unadjusted 12-month inflation of 3.3% or less at published one-decimal precision.",
+      "review": "Kalshi asks for above 3.3%, so its No price corresponds to the shared question. If the release is late, Polymarket can substitute the previous month, while Kalshi extends its deadline after a shutdown.",
+      "rule_difference": "Kalshi asks for above 3.3%, so its No price corresponds to the shared question. If the release is late, Polymarket can substitute the previous month, while Kalshi extends its deadline after a shutdown.",
+      "search_terms": [
+        "November CPI",
+        "US inflation",
+        "consumer price index"
+      ],
+      "legs": [
+        {
+          "platform": "polymarket",
+          "native_id": "7004029",
+          "event": "november-inflation-us-annual",
+          "polarity": 1,
+          "rules_sha256": "82162de0d090966dba027865a25743654e6d8b3e03941b06418e39605ab0c9bb",
+          "clarifications_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXCPIYOY-26NOV-T3.3",
+          "event": "KXCPIYOY-26NOV",
+          "series": "KXCPIYOY",
+          "terms_url": "https://assets.kalshi.com/contract_terms/YOYCPI.pdf",
+          "terms_sha256": "f16b89ea360ce49142ada62c06e9a9c7f7b1451ea88baab6b223656cb73f6660",
+          "polarity": -1,
+          "url": "https://kalshi.com/markets/kxcpiyoy/inflation/kxcpiyoy-26nov?marketTicker=KXCPIYOY-26NOV-T3.3",
+          "rules_sha256": "8222830215713205d8dc047c3909e314c4f9c6fe25b052e9d484fd28f8771e73"
+        }
+      ]
+    }
+  ]
+}

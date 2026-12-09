@@ -1,0 +1,2884 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-09T06:38:21.532847Z",
+  "snapshot_started_at": "2026-12-09T06:37:56.299000Z",
+  "discovery": {
+    "reviewed_on": "2026-12-09",
+    "scope": "Reviewed open questions found through Manifold links, the top 300 Polymarket listings by lifetime volume, and selected active Kalshi events. Each group ranks native 24-hour activity against other included legs on the same venue.",
+    "manifold_search": {
+      "endpoint": "https://api.manifold.markets/v0/search-markets",
+      "terms": [
+        "Polymarket",
+        "Kalshi"
+      ],
+      "filter": "open",
+      "contractType": "BINARY",
+      "sort": "liquidity",
+      "limit_per_term": 100,
+      "returned_by_term": {
+        "Polymarket": 95,
+        "Kalshi": 64
+      },
+      "records_with_native_event_link": 49
+    },
+    "polymarket_search": {
+      "endpoint": "https://gamma-api.polymarket.com/markets",
+      "active": true,
+      "closed": false,
+      "order": "volumeNum",
+      "ascending": false,
+      "page_size": 100,
+      "pages": 3,
+      "records": 300
+    },
+    "kalshi_series_review": [
+      "KXSB",
+      "KXNBA",
+      "KXPRESPERSON",
+      "KXPRESNOMD",
+      "KXPRESNOMR",
+      "KXFEDDECISION",
+      "KXALIENS",
+      "KXCLARITYACT",
+      "KXSATOSHIBTCYEAR",
+      "KXISRAELPM",
+      "KXNEWOUTBREAKHANTA",
+      "KXFRENCHPRES",
+      "KXCPIYOY",
+      "KXMEASLES",
+      "KXHEGSETHOUT"
+    ],
+    "exclusions": [
+      {
+        "event": "Super Bowl LXI and 2027 NBA champion (KXSB-27, KXNBA-27)",
+        "reason": "Kalshi championship terms split the eligible teams’ payout for a cancellation and allow a two-year postponement. Polymarket assigns Other after March 31 for the NFL or June 30 for the NBA."
+      },
+      {
+        "event": "2028 presidential winner (KXPRESPERSON-28)",
+        "reason": "Kalshi settles on inauguration. Polymarket uses agreement among AP, Fox and NBC, with inauguration as its fallback."
+      },
+      {
+        "event": "2028 major-party nominations (KXPRESNOMD-28, KXPRESNOMR-28)",
+        "reason": "Kalshi settles a campaign withdrawal No even if the candidate later re-enters and wins. Polymarket requires winning and accepting the nomination."
+      },
+      {
+        "event": "December 2026 and January 2027 Fed meetings",
+        "reason": "Kalshi tests the target range and expressly settles cancellation. Polymarket compares its upper endpoint, rounds nonstandard changes and uses a different outside deadline for a missing statement."
+      },
+      {
+        "event": "2026 hantavirus, Satoshi and Israel prime minister near-matches",
+        "reason": "Kalshi’s hantavirus declaration is a public-health emergency. Polymarket’s requires the term pandemic. Satoshi observation windows start at Kalshi’s October 2025 issuance versus January 9, 2026 on Polymarket. Israel prime minister contracts have different appointment cutoffs."
+      },
+      {
+        "event": "Other Manifold links",
+        "reason": "A source URL alone does not establish equivalence. Examples excluded include January/March Hormuz copies linking the December leg, the two-year hantavirus counterpart, and a comparison of how two venues will settle an Iran deal."
+      }
+    ],
+    "reviewed": 15,
+    "near_reviewed": 9,
+    "included": 15,
+    "near_included": 8,
+    "omitted": [
+      {
+        "id": "polymarket:7004029",
+        "reason": "missing side of the native book",
+        "group": "near_matches"
+      }
+    ],
+    "ranking": "Each group ranks the mean within-venue percentile of native trailing 24-hour volume among its included listings. Missing activity ranks after complete reports; ties use lifetime volume percentiles, then question ID."
+  },
+  "claims": [
+    {
+      "id": "kalshi:KXALIENS-27",
+      "title": "Will a US federal authority confirm extraterrestrial life or technology before 2027?",
+      "domain": "science_health",
+      "yes_condition": "By the end of 2026 Eastern, the US president, a cabinet member, a member of the Joint Chiefs of Staff or a US federal agency definitively states that extraterrestrial life or technology exists.",
+      "review": "The two cash markets require the same definitive US federal confirmation and 2026 deadline. Kalshi names the offices that count as Cabinet-level. The Manifold question explicitly resolves with Kalshi’s 2026 leg.",
+      "search_terms": [
+        "extraterrestrial life",
+        "alien disclosure",
+        "extraterrestrial technology",
+        "UFO disclosure"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-02-18T01:38:33.213000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXALIENS-27",
+          "polarity": 1,
+          "title": "Will the U.S. confirm that aliens exist before 2027?",
+          "url": "https://kalshi.com/markets/kxaliens/aliens/kxaliens-27?marketTicker=KXALIENS-27",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXALIENS-27",
+          "opened_at": "2025-12-05T06:00:00Z",
+          "closes_at": "2027-01-01T15:00:00Z",
+          "volume": 34125376.47,
+          "volume_unit": "contracts",
+          "volume_24h": 30886.75,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0095,
+            "bid": 0.009,
+            "ask": 0.01,
+            "observed_at": "2026-12-09T06:38:04.664405Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.015
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.01
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.011
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.01
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 1.0,
+          "volume_percentile": 1.0
+        },
+        {
+          "platform": "manifold",
+          "native_id": "SzSuIPsR60",
+          "polarity": 1,
+          "title": "Will the U.S. confirm that aliens exist before 2027?",
+          "url": "https://manifold.markets/LeoA/will-the-us-confirm-that-aliens-exi",
+          "api_url": "https://api.manifold.markets/v0/market/SzSuIPsR60",
+          "opened_at": "2026-02-18T01:38:33.213000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 60569.56996918075,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.009999999999999993,
+            "observed_at": "2026-12-09T06:38:05.650469Z",
+            "last_trade_at": "2026-11-29T21:59:24.184000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.8666666666666667,
+          "volume_percentile": 0.8666666666666667
+        },
+        {
+          "platform": "polymarket",
+          "native_id": "703257",
+          "polarity": 1,
+          "title": "Will the US confirm that aliens exist before 2027?",
+          "url": "https://polymarket.com/event/will-the-us-confirm-that-aliens-exist-before-2027/will-the-us-confirm-that-aliens-exist-before-2027-789-924-249",
+          "api_url": "https://gamma-api.polymarket.com/markets/703257",
+          "opened_at": "2025-11-25T18:05:19.721000Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 49218861.259821996,
+          "volume_unit": "USD",
+          "volume_24h": 41433.860625,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0145,
+            "bid": 0.014,
+            "ask": 0.015,
+            "observed_at": "2026-12-09T06:38:03.150000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:45Z",
+              "p": 0.0115
+            },
+            {
+              "t": "2026-12-06T00:00:33Z",
+              "p": 0.012
+            },
+            {
+              "t": "2026-12-07T00:00:35Z",
+              "p": 0.0105
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.012
+            },
+            {
+              "t": "2026-12-09T00:00:29Z",
+              "p": 0.0125
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.0145
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 1.0,
+          "volume_percentile": 1.0
+        }
+      ],
+      "lifetime_volume_percentile": 0.9555555555555556,
+      "volume_percentile": 0.9555555555555556,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 9,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 9,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "kalshi:KXCANAL-29",
+      "title": "Will the United States take control of part of the Panama Canal before January 20, 2029?",
+      "domain": "geopolitics",
+      "yes_condition": "The US government takes control of at least part of the Panama Canal after Kalshi issues the contract and before January 20, 2029 Eastern. The named source is The New York Times.",
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "search_terms": [
+        "Panama Canal",
+        "Panama canal control"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2025-01-20T19:14:08.602000Z",
+      "closes_at": "2029-01-20T15:00:00Z",
+      "venues": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXCANAL-29",
+          "polarity": 1,
+          "title": "Will Trump take back the Panama Canal?",
+          "url": "https://kalshi.com/markets/kxcanal/panama-canal-retaken/kxcanal-29?marketTicker=KXCANAL-29",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXCANAL-29",
+          "opened_at": "2025-01-03T15:00:00Z",
+          "closes_at": "2029-01-20T15:00:00Z",
+          "volume": 634884.9,
+          "volume_unit": "contracts",
+          "volume_24h": 213.82,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.089,
+            "bid": 0.085,
+            "ask": 0.093,
+            "observed_at": "2026-12-09T06:38:03.341434Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.1
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.13
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.095
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.098
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.09
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.097
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.6,
+          "volume_percentile": 0.8
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6uO800d2zh",
+          "polarity": 1,
+          "title": "Will Trump take back the Panama Canal?",
+          "url": "https://manifold.markets/jim/will-trump-take-back-the-panama-can",
+          "api_url": "https://api.manifold.markets/v0/market/6uO800d2zh",
+          "opened_at": "2025-01-20T19:14:08.602000Z",
+          "closes_at": "2029-12-20T10:59:00Z",
+          "volume": 104979.45448130305,
+          "volume_unit": "mana",
+          "volume_24h": 50.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.13030269109497258,
+            "observed_at": "2026-12-09T06:38:04.890769Z",
+            "last_trade_at": "2026-12-08T07:48:03.159000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-05T16:43:56.865000Z",
+              "p": 0.10401096249777265
+            },
+            {
+              "t": "2026-12-05T16:44:13.431000Z",
+              "p": 0.11146093463947669
+            },
+            {
+              "t": "2026-12-05T16:45:58.664000Z",
+              "p": 0.14252758041454164
+            },
+            {
+              "t": "2026-12-05T16:45:59.262000Z",
+              "p": 0.1487154628762065
+            },
+            {
+              "t": "2026-12-05T16:46:14.555000Z",
+              "p": 0.1487154628762065
+            },
+            {
+              "t": "2026-12-06T09:29:35.557000Z",
+              "p": 0.14000000000000004
+            },
+            {
+              "t": "2026-12-06T09:29:38.066000Z",
+              "p": 0.14000000000000004
+            },
+            {
+              "t": "2026-12-06T10:46:03.090000Z",
+              "p": 0.14000000000000004
+            },
+            {
+              "t": "2026-12-08T07:48:03.159000Z",
+              "p": 0.13030269109497258
+            }
+          ],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.9333333333333333,
+          "volume_percentile": 0.9333333333333333
+        }
+      ],
+      "lifetime_volume_percentile": 0.7666666666666666,
+      "volume_percentile": 0.8666666666666667,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 9,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 9,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:2243897",
+      "title": "Will Russia and Ukraine agree to a general ceasefire by December 31, 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "Both governments must publicly agree by December 31, 2026 at 11:59 p.m. Eastern to a general halt in combat starting on a specified date. Informal, unilateral and sector-specific pauses do not qualify.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "Russia Ukraine ceasefire",
+        "Ukraine ceasefire",
+        "Russia Ukraine truce"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-05-13T21:17:14.371000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2243897",
+          "polarity": 1,
+          "title": "Russia x Ukraine ceasefire agreement by December 31, 2026?",
+          "url": "https://polymarket.com/event/russia-x-ukraine-ceasefire-agreement-by/russia-x-ukraine-ceasefire-agreement-by-december-31-2026",
+          "api_url": "https://gamma-api.polymarket.com/markets/2243897",
+          "opened_at": "2026-05-13T03:30:47.258382Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 3894667.2997830003,
+          "volume_unit": "USD",
+          "volume_24h": 16423.447577000003,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.055,
+            "bid": 0.05,
+            "ask": 0.06,
+            "observed_at": "2026-12-09T06:38:01.113000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:45Z",
+              "p": 0.065
+            },
+            {
+              "t": "2026-12-06T00:00:33Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.045
+            },
+            {
+              "t": "2026-12-09T00:00:29Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.055
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.7272727272727273,
+          "volume_percentile": 0.8571428571428571
+        },
+        {
+          "platform": "manifold",
+          "native_id": "A0P8sZglZN",
+          "polarity": 1,
+          "title": "Russia x Ukraine ceasefire agreement by Dec 31? [Polymarket]",
+          "url": "https://manifold.markets/McLovin/russia-x-ukraine-ceasefire-agreemen",
+          "api_url": "https://api.manifold.markets/v0/market/A0P8sZglZN",
+          "opened_at": "2026-05-13T21:17:14.371000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 3574.4853079238114,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.03566333808844527,
+            "observed_at": "2026-12-09T06:38:02.494522Z",
+            "last_trade_at": "2026-11-13T02:33:42.852000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.26666666666666666,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.49696969696969695,
+      "volume_percentile": 0.861904761904762,
+      "archive": {
+        "p_yes": 0.47585,
+        "n_authors": 1,
+        "n_posts": 1,
+        "n_sampled": 9,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": "2026-10-27T13:43:11Z",
+        "n_matches": 9,
+        "status": "historical_estimate"
+      }
+    },
+    {
+      "id": "polymarket:2176270",
+      "title": "Will the Strait of Hormuz average at least 60 daily transit calls by the end of 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "IMF PortWatch publishes a seven-day moving average of at least 60 Strait of Hormuz transit calls for a date from market creation through December 31, 2026. The contract specifies revision and delayed-publication rules.",
+      "review": "Both specify the December 2026 IMF PortWatch leg, 60 calls, a seven-day average and a December revision cutoff. Other dated Manifold copies linked to this December event were excluded.",
+      "search_terms": [
+        "Strait of Hormuz",
+        "Hormuz shipping",
+        "Hormuz transit"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-06-29T20:49:00.974000Z",
+      "closes_at": "2026-12-30T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2176270",
+          "polarity": 1,
+          "title": "Strait of Hormuz traffic returns to normal by December 31?",
+          "url": "https://polymarket.com/event/strait-of-hormuz-traffic-returns-to-normal-by-december-31/strait-of-hormuz-traffic-returns-to-normal-by-december-31",
+          "api_url": "https://gamma-api.polymarket.com/markets/2176270",
+          "opened_at": "2026-05-11T13:03:57.905316Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 18802562.685905997,
+          "volume_unit": "USD",
+          "volume_24h": 9983.057001000001,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.012,
+            "bid": 0.011,
+            "ask": 0.013,
+            "observed_at": "2026-12-09T06:37:46.931000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:44Z",
+              "p": 0.016
+            },
+            {
+              "t": "2026-12-06T00:00:32Z",
+              "p": 0.017
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.0145
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.0155
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.0125
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.8181818181818182,
+          "volume_percentile": 0.7142857142857143
+        },
+        {
+          "platform": "manifold",
+          "native_id": "nAqNZEZsLN",
+          "polarity": 1,
+          "title": "Strait of Hormuz traffic returns to normal by December 31? [Polymarket]",
+          "url": "https://manifold.markets/BillClintonBubba/strait-of-hormuz-traffic-returns-to-USAU6h89IP",
+          "api_url": "https://api.manifold.markets/v0/market/nAqNZEZsLN",
+          "opened_at": "2026-06-29T20:49:00.974000Z",
+          "closes_at": "2026-12-30T23:59:00Z",
+          "volume": 13094.851674806718,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.019993839149750597,
+            "observed_at": "2026-12-09T06:38:09.865735Z",
+            "last_trade_at": "2026-12-02T05:38:49.797000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.7333333333333333,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.7757575757575758,
+      "volume_percentile": 0.7904761904761906,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 38,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 43,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "kalshi:KXCITRINI-28JUL01",
+      "title": "Will three of five Citrini economic indicators trigger before July 2028?",
+      "domain": "macro_finance",
+      "yes_condition": "After issuance and before July 2028, at least three of these occur: unemployment above 10%, S&P 500 down over 30% from issuance, Zillow home values down over 10% year over year in any named city, first-release quarterly labor share below 50%, or monthly CPI-U inflation below zero year over year.",
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "search_terms": [
+        "Citrini",
+        "global intelligence crisis",
+        "Citrini scenario"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-03-14T13:09:01.866000Z",
+      "closes_at": "2028-06-30T22:59:00Z",
+      "venues": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXCITRINI-28JUL01",
+          "polarity": 1,
+          "title": "Will the number of unemployment rate exceeds 10% (monthly BLS); S&P 500 declines more than 30% from its closing level on Issuance; Zillow Home Value Index declines more than 10% YoY in any of: NYC, LA, San Francisco, Chicago, Houston, Phoenix; labor share of gross domestic income (GDI) first-release value for any quarter falls below 50%; CPI-U (All items, not seasonally-adjusted) YoY falls below 0% in any monthly release during before July 2028 be above 2?",
+          "url": "https://kalshi.com/markets/kxcitrini/will-the-citrini-scenario-materialize/kxcitrini-28jul01?marketTicker=KXCITRINI-28JUL01",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXCITRINI-28JUL01",
+          "opened_at": "2026-02-25T15:00:00Z",
+          "closes_at": "2028-07-01T14:00:00Z",
+          "volume": 25978185.58,
+          "volume_unit": "contracts",
+          "volume_24h": 35.1,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.19,
+            "bid": 0.18,
+            "ask": 0.2,
+            "observed_at": "2026-12-09T06:38:05.609902Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.2
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.18
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.18
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.8,
+          "volume_percentile": 0.6
+        },
+        {
+          "platform": "manifold",
+          "native_id": "L0gtQ9dP6S",
+          "polarity": 1,
+          "title": "Will the Citrini scenario happen? [Kalshi]",
+          "url": "https://manifold.markets/Tyler31/will-the-citrini-scenario-happen-ka",
+          "api_url": "https://api.manifold.markets/v0/market/L0gtQ9dP6S",
+          "opened_at": "2026-03-14T13:09:01.866000Z",
+          "closes_at": "2028-06-30T22:59:00Z",
+          "volume": 2557.3743073183255,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.17999999999999997,
+            "observed_at": "2026-12-09T06:38:06.946626Z",
+            "last_trade_at": "2026-11-03T19:48:23.057000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.2,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.5,
+      "volume_percentile": 0.7333333333333334,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 42,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 56,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:2155000",
+      "title": "Will WHO call a hantavirus outbreak a pandemic in 2026?",
+      "domain": "science_health",
+      "yes_condition": "WHO explicitly describes hantavirus or a related outbreak as a pandemic between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern. An emergency declaration alone does not qualify.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "hantavirus",
+        "hantaviral"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-05-04T18:43:37.193000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2155000",
+          "polarity": 1,
+          "title": "Hantavirus pandemic in 2026?",
+          "url": "https://polymarket.com/event/hantavirus-pandemic-in-2026/hantavirus-pandemic-in-2026",
+          "api_url": "https://gamma-api.polymarket.com/markets/2155000",
+          "opened_at": "2026-05-04T14:28:59.402583Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 19160713.003355008,
+          "volume_unit": "USD",
+          "volume_24h": 8371.264143,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0135,
+            "bid": 0.013,
+            "ask": 0.014,
+            "observed_at": "2026-12-09T06:37:34.500000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:54Z",
+              "p": 0.0095
+            },
+            {
+              "t": "2026-12-06T00:00:36Z",
+              "p": 0.0135
+            },
+            {
+              "t": "2026-12-07T00:00:37Z",
+              "p": 0.0125
+            },
+            {
+              "t": "2026-12-08T00:00:23Z",
+              "p": 0.0105
+            },
+            {
+              "t": "2026-12-09T00:00:31Z",
+              "p": 0.0105
+            },
+            {
+              "t": "2026-12-09T06:34:10Z",
+              "p": 0.0135
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.9090909090909091,
+          "volume_percentile": 0.5714285714285714
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6PuZLQhqn5",
+          "polarity": 1,
+          "title": "Hantavirus pandemic in 2026? [Polymarket]",
+          "url": "https://manifold.markets/bagofsprite/hantavirus-pandemic-in-2026-polymar",
+          "api_url": "https://api.manifold.markets/v0/market/6PuZLQhqn5",
+          "opened_at": "2026-05-04T18:43:37.193000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 741335.7180012249,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.010136700195267726,
+            "observed_at": "2026-12-09T06:38:00.177975Z",
+            "last_trade_at": "2026-11-29T08:40:18.281000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 1.0,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.9545454545454546,
+      "volume_percentile": 0.719047619047619,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 9,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 9,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "kalshi:KXSNAPELECTIONNZ-27JUL02",
+      "title": "Will New Zealand announce a snap national election before July 1, 2027?",
+      "domain": "geopolitics",
+      "yes_condition": "New Zealand officially announces a snap national election after issuance and before June 30, 2027 at 11:59 p.m. Eastern, the cutoff in the linked Kalshi rules.",
+      "review": "The Manifold contract identifies this Kalshi event and the same affirmative proposition and deadline.",
+      "search_terms": [
+        "New Zealand snap election",
+        "NZ snap election",
+        "New Zealand election"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-12-06T01:34:19.080000Z",
+      "closes_at": "2027-07-01T03:59:00Z",
+      "venues": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXSNAPELECTIONNZ-27JUL02",
+          "polarity": 1,
+          "title": "Will New Zealand announce a snap election before Jul 1, 2027?",
+          "url": "https://kalshi.com/markets/kxsnapelectionnz/new-zealand-snap-election/kxsnapelectionnz-27jul02?marketTicker=KXSNAPELECTIONNZ-27JUL02",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXSNAPELECTIONNZ-27JUL02",
+          "opened_at": "2026-11-27T20:30:00Z",
+          "closes_at": "2027-07-01T03:59:00Z",
+          "volume": 0.0,
+          "volume_unit": "contracts",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.09,
+            "bid": 0.04,
+            "ask": 0.14,
+            "observed_at": "2026-12-09T06:38:05.012886Z"
+          },
+          "history": [],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.2,
+          "volume_percentile": 0.4
+        },
+        {
+          "platform": "manifold",
+          "native_id": "hgdQ9gAN96",
+          "polarity": 1,
+          "title": "Will New Zealand announce a snap election before Jul 1, 2027?",
+          "url": "https://manifold.markets/Fastcar99/will-new-zealand-announce-a-snap-el",
+          "api_url": "https://api.manifold.markets/v0/market/hgdQ9gAN96",
+          "opened_at": "2026-12-06T01:34:19.080000Z",
+          "closes_at": "2027-07-01T03:59:00Z",
+          "volume": 282.59038585935537,
+          "volume_unit": "mana",
+          "volume_24h": 322.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.22887709805877512,
+            "observed_at": "2026-12-09T06:38:06.317292Z",
+            "last_trade_at": "2026-12-08T23:45:13.506000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-06T01:34:30.118000Z",
+              "p": 0.09091369622645995
+            },
+            {
+              "t": "2026-12-06T01:34:30.402000Z",
+              "p": 0.09559407365483885
+            },
+            {
+              "t": "2026-12-06T01:34:30.624000Z",
+              "p": 0.09459441273173232
+            },
+            {
+              "t": "2026-12-06T01:34:31.883000Z",
+              "p": 0.10651024097973712
+            },
+            {
+              "t": "2026-12-06T01:35:12.369000Z",
+              "p": 0.15000000000000013
+            },
+            {
+              "t": "2026-12-06T01:35:12.607000Z",
+              "p": 0.187900444178566
+            },
+            {
+              "t": "2026-12-08T05:55:06.361000Z",
+              "p": 0.18753770052204544
+            },
+            {
+              "t": "2026-12-08T23:44:17.265000Z",
+              "p": 0.14999999999999997
+            },
+            {
+              "t": "2026-12-08T23:44:17.505000Z",
+              "p": 0.14999999999999997
+            },
+            {
+              "t": "2026-12-08T23:45:13.275000Z",
+              "p": 0.2064791002233437
+            },
+            {
+              "t": "2026-12-08T23:45:13.506000Z",
+              "p": 0.22887709805877512
+            }
+          ],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.06666666666666667,
+          "volume_percentile": 1.0
+        }
+      ],
+      "lifetime_volume_percentile": 0.13333333333333333,
+      "volume_percentile": 0.7,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 0,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 0,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:4838928",
+      "title": "Will at least three AI downturn triggers occur within 90 days by June 30, 2027?",
+      "domain": "ai_ml",
+      "yes_condition": "Three of six triggers must occur in a single 90-day window ending by June 30, 2027 at 11:59 p.m. Eastern: Nvidia closes 50% below its record, SOXX closes 40% below its record, OpenAI or Anthropic declares bankruptcy, OpenAI is acquired, H100 rental prices are $1 or less for five consecutive days, or a listed major AI hardware supplier closes 50% below its record.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "AI bubble",
+        "AI downturn",
+        "AI crash",
+        "AI valuations"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-11-11T21:23:13.217000Z",
+      "closes_at": "2027-06-30T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "4838928",
+          "polarity": 1,
+          "title": "AI bubble burst by June 30, 2027?",
+          "url": "https://polymarket.com/event/ai-bubble-burst-by/ai-bubble-burst-by-june-30-2027",
+          "api_url": "https://gamma-api.polymarket.com/markets/4838928",
+          "opened_at": "2026-09-22T13:30:32Z",
+          "closes_at": "2027-07-01T03:59:00Z",
+          "volume": 373128.427038,
+          "volume_unit": "USD",
+          "volume_24h": 2095.443071,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.64,
+            "bid": 0.61,
+            "ask": 0.67,
+            "observed_at": "2026-12-09T06:37:53.941000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:48Z",
+              "p": 0.325
+            },
+            {
+              "t": "2026-12-06T00:00:34Z",
+              "p": 0.465
+            },
+            {
+              "t": "2026-12-07T00:00:36Z",
+              "p": 0.46
+            },
+            {
+              "t": "2026-12-08T00:00:21Z",
+              "p": 0.575
+            },
+            {
+              "t": "2026-12-09T00:00:30Z",
+              "p": 0.595
+            },
+            {
+              "t": "2026-12-09T06:37:10Z",
+              "p": 0.64
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.5454545454545454,
+          "volume_percentile": 0.42857142857142855
+        },
+        {
+          "platform": "manifold",
+          "native_id": "Ld2c9LR8ps",
+          "polarity": 1,
+          "title": "AI bubble burst by June 30, 2027? [Polymarket]",
+          "url": "https://manifold.markets/vdb/ai-bubble-burst-by-june-30-2027-pol",
+          "api_url": "https://api.manifold.markets/v0/market/Ld2c9LR8ps",
+          "opened_at": "2026-11-11T21:23:13.217000Z",
+          "closes_at": "2027-06-30T23:59:00Z",
+          "volume": 9030.135888700657,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.5500000000000006,
+            "observed_at": "2026-12-09T06:37:59.461960Z",
+            "last_trade_at": "2026-12-07T21:31:33.192000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-02T16:08:07.503000Z",
+              "p": 0.2700000000000003
+            },
+            {
+              "t": "2026-12-03T12:01:22.749000Z",
+              "p": 0.33999999999999997
+            },
+            {
+              "t": "2026-12-03T19:33:41.910000Z",
+              "p": 0.33999847654760595
+            },
+            {
+              "t": "2026-12-04T05:40:44.148000Z",
+              "p": 0.3365073935166376
+            },
+            {
+              "t": "2026-12-04T05:50:19.201000Z",
+              "p": 0.3400000000000001
+            },
+            {
+              "t": "2026-12-04T14:28:54.017000Z",
+              "p": 0.3486209368477554
+            },
+            {
+              "t": "2026-12-04T15:17:02.857000Z",
+              "p": 0.3799999999999997
+            },
+            {
+              "t": "2026-12-05T00:32:38.841000Z",
+              "p": 0.4499999999999997
+            },
+            {
+              "t": "2026-12-05T01:24:11.301000Z",
+              "p": 0.4389517780926593
+            },
+            {
+              "t": "2026-12-05T07:48:56.072000Z",
+              "p": 0.4389517780926593
+            },
+            {
+              "t": "2026-12-05T12:55:00.694000Z",
+              "p": 0.4475152706593502
+            },
+            {
+              "t": "2026-12-05T17:59:59.620000Z",
+              "p": 0.43895177809265906
+            },
+            {
+              "t": "2026-12-06T08:47:59.790000Z",
+              "p": 0.4499999999999996
+            },
+            {
+              "t": "2026-12-06T12:52:16.900000Z",
+              "p": 0.46999999999999975
+            },
+            {
+              "t": "2026-12-06T19:45:32.070000Z",
+              "p": 0.436020188105926
+            },
+            {
+              "t": "2026-12-07T10:20:49.158000Z",
+              "p": 0.4700000000000001
+            },
+            {
+              "t": "2026-12-07T12:28:33.359000Z",
+              "p": 0.48
+            },
+            {
+              "t": "2026-12-07T14:11:25.029000Z",
+              "p": 0.5400000000000006
+            },
+            {
+              "t": "2026-12-07T19:18:05.771000Z",
+              "p": 0.5783975222551577
+            },
+            {
+              "t": "2026-12-07T19:20:08.495000Z",
+              "p": 0.5821197244656345
+            },
+            {
+              "t": "2026-12-07T20:01:05.002000Z",
+              "p": 0.49094585511410155
+            },
+            {
+              "t": "2026-12-07T20:02:17.030000Z",
+              "p": 0.4533339464261196
+            },
+            {
+              "t": "2026-12-07T20:10:16.974000Z",
+              "p": 0.5299999999999999
+            },
+            {
+              "t": "2026-12-07T20:38:11.132000Z",
+              "p": 0.5400000000000001
+            },
+            {
+              "t": "2026-12-07T20:51:18.132000Z",
+              "p": 0.5499999999999997
+            },
+            {
+              "t": "2026-12-07T21:23:27.646000Z",
+              "p": 0.546315158388517
+            },
+            {
+              "t": "2026-12-07T21:31:33.192000Z",
+              "p": 0.5500000000000006
+            }
+          ],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.4666666666666667,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.5060606060606061,
+      "volume_percentile": 0.6476190476190476,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 96,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 139,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "kalshi:KXMOVIERELEASEDATE-GRO-27JAN01",
+      "title": "Will Grok release a full-length Odyssey film before January 1, 2027?",
+      "domain": "entertainment",
+      "yes_condition": "Grok or an official Elon Musk account publicly releases the full-length film adaptation of The Odyssey made with Grok Imagine pursuant to Musk’s July 22, 2026 announcement, before January 1, 2027.",
+      "review": "Manifold cites the Kalshi event. The event contains one leg concerning the named Grok Imagine film, official release and January 1 cutoff.",
+      "search_terms": [
+        "Grok Odyssey",
+        "Grok Imagine",
+        "Odyssey AI film"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-07-22T17:52:01.199000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "kalshi",
+          "native_id": "KXMOVIERELEASEDATE-GRO-27JAN01",
+          "polarity": 1,
+          "title": "Will A full-length film adaptation of The Odyssey made using Grok Imagine and officially released by Grok or an official account controlled by Elon Musk, pursuant to Elon Musk’s July 22, 2026 announcement be released before Jan 1, 2027?",
+          "url": "https://kalshi.com/markets/kxmoviereleasedate/when-will-movie-release/kxmoviereleasedate-gro?marketTicker=KXMOVIERELEASEDATE-GRO-27JAN01",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXMOVIERELEASEDATE-GRO-27JAN01",
+          "opened_at": "2026-07-22T14:53:00Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 18980.64,
+          "volume_unit": "contracts",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.015,
+            "bid": 0.01,
+            "ask": 0.02,
+            "observed_at": "2026-12-09T06:38:07.451956Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.02
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.02
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.02
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.4,
+          "volume_percentile": 0.4
+        },
+        {
+          "platform": "manifold",
+          "native_id": "9zEtQ2NsQO",
+          "polarity": 1,
+          "title": "Will Grok Imagine’s full-length Odyssey film be released this year? [Kalshi]",
+          "url": "https://manifold.markets/Bayesian/will-grok-imagines-fulllength-odyss",
+          "api_url": "https://api.manifold.markets/v0/market/9zEtQ2NsQO",
+          "opened_at": "2026-07-22T17:52:01.199000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 11559.283063099057,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.07000000000000008,
+            "observed_at": "2026-12-09T06:38:08.481955Z",
+            "last_trade_at": "2026-11-21T15:58:08.561000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.6,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.5,
+      "volume_percentile": 0.6333333333333333,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 96,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 207,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:788518",
+      "title": "Will WHO declare a pandemic in 2026?",
+      "domain": "science_health",
+      "yes_condition": "WHO officially declares any disease a pandemic during calendar year 2026, through December 31 at 11:59 p.m. Eastern.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "WHO pandemic",
+        "new pandemic",
+        "World Health Organization"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-05-09T00:48:12.426000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "788518",
+          "polarity": 1,
+          "title": "New pandemic in 2026?",
+          "url": "https://polymarket.com/event/new-pandemic-in-2026/new-pandemic-in-2026",
+          "api_url": "https://gamma-api.polymarket.com/markets/788518",
+          "opened_at": "2025-12-01T21:38:08.008481Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 1342943.5641230003,
+          "volume_unit": "USD",
+          "volume_24h": 636.59,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.012,
+            "bid": 0.011,
+            "ask": 0.013,
+            "observed_at": "2026-12-09T06:37:51.860000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:50Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-06T00:00:35Z",
+              "p": 0.012
+            },
+            {
+              "t": "2026-12-07T00:00:36Z",
+              "p": 0.011
+            },
+            {
+              "t": "2026-12-08T00:00:22Z",
+              "p": 0.011
+            },
+            {
+              "t": "2026-12-09T00:00:30Z",
+              "p": 0.012
+            },
+            {
+              "t": "2026-12-09T06:37:11Z",
+              "p": 0.012
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.6363636363636364,
+          "volume_percentile": 0.2857142857142857
+        },
+        {
+          "platform": "manifold",
+          "native_id": "nuLpyL0En8",
+          "polarity": 1,
+          "title": "New pandemic in 2026? [Polymarket]",
+          "url": "https://manifold.markets/vdb/new-pandemic-in-2026-polymarket",
+          "api_url": "https://api.manifold.markets/v0/market/nuLpyL0En8",
+          "opened_at": "2026-05-09T00:48:12.426000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 28129.137247629817,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.01388508274904018,
+            "observed_at": "2026-12-09T06:38:00.178495Z",
+            "last_trade_at": "2026-12-07T03:19:53.027000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-07T03:19:53.027000Z",
+              "p": 0.01388508274904018
+            }
+          ],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.8,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.7181818181818183,
+      "volume_percentile": 0.5761904761904761,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 42,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 74,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:2255930",
+      "title": "Will an AI data center reach Earth orbit by the end of 2027?",
+      "domain": "ai_ml",
+      "yes_condition": "A spacecraft carrying at least 100 data-center-grade AI accelerators or equivalent processors for computing services successfully enters Earth orbit by December 31, 2027 at 11:59 p.m. Eastern.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "orbital data center",
+        "orbital data centre",
+        "data centers in space",
+        "space data center",
+        "space-based data centers"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-05-21T19:31:51.971000Z",
+      "closes_at": "2027-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2255930",
+          "polarity": 1,
+          "title": "AI data center in space by December 31, 2027?",
+          "url": "https://polymarket.com/event/ai-data-center-in-space-by/ai-data-center-in-space-by-december-31-2027",
+          "api_url": "https://gamma-api.polymarket.com/markets/2255930",
+          "opened_at": "2026-05-14T17:47:28.241397Z",
+          "closes_at": "2028-01-01T04:59:00Z",
+          "volume": 71489.091476,
+          "volume_unit": "USD",
+          "volume_24h": 217.39,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.25,
+            "bid": 0.21,
+            "ask": 0.29,
+            "observed_at": "2026-12-09T06:29:34.222000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.21
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.265
+            },
+            {
+              "t": "2026-12-07T00:00:33Z",
+              "p": 0.265
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.265
+            },
+            {
+              "t": "2026-12-09T00:00:27Z",
+              "p": 0.26
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.25
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.18181818181818182,
+          "volume_percentile": 0.14285714285714285
+        },
+        {
+          "platform": "manifold",
+          "native_id": "CZhy8gASLp",
+          "polarity": 1,
+          "title": "AI data center in space by December 31, 2027? [Polymarket]",
+          "url": "https://manifold.markets/vdb/ai-data-center-in-space-by-december",
+          "api_url": "https://api.manifold.markets/v0/market/CZhy8gASLp",
+          "opened_at": "2026-05-21T19:31:51.971000Z",
+          "closes_at": "2027-12-31T23:59:00Z",
+          "volume": 9162.393819404879,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.17999999999999997,
+            "observed_at": "2026-12-09T06:37:59.664571Z",
+            "last_trade_at": "2026-12-02T00:55:30.882000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.5333333333333333,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.35757575757575755,
+      "volume_percentile": 0.5047619047619047,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 62,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 78,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:1183503",
+      "title": "Will US and Danish military forces clash before the end of 2026?",
+      "domain": "geopolitics",
+      "yes_condition": "US and Danish military forces directly use force against each other between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern. Warning shots and minor contact do not qualify.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "US Denmark military",
+        "Greenland Denmark military",
+        "Greenland invasion"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-01-20T16:30:13.864000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "1183503",
+          "polarity": 1,
+          "title": "US x Denmark Military clash before 2027?",
+          "url": "https://polymarket.com/event/us-x-denmark-military-clash-before-2027/us-x-denmark-military-clash-before-2027",
+          "api_url": "https://gamma-api.polymarket.com/markets/1183503",
+          "opened_at": "2026-01-14T15:50:51.720642Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 81765.158291,
+          "volume_unit": "USD",
+          "volume_24h": null,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0185,
+            "bid": 0.015,
+            "ask": 0.022,
+            "observed_at": "2026-12-09T06:37:27.560000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:51Z",
+              "p": 0.025
+            },
+            {
+              "t": "2026-12-06T00:00:35Z",
+              "p": 0.021
+            },
+            {
+              "t": "2026-12-07T00:00:36Z",
+              "p": 0.0185
+            },
+            {
+              "t": "2026-12-08T00:00:22Z",
+              "p": 0.0185
+            },
+            {
+              "t": "2026-12-09T00:00:31Z",
+              "p": 0.0185
+            },
+            {
+              "t": "2026-12-09T06:37:11Z",
+              "p": 0.0185
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.2727272727272727,
+          "volume_percentile": null
+        },
+        {
+          "platform": "manifold",
+          "native_id": "tqOpNQ8Ayg",
+          "polarity": 1,
+          "title": "US x Denmark Military clash before 2027?",
+          "url": "https://manifold.markets/Simon74fe/us-x-denmark-military-clash-before",
+          "api_url": "https://api.manifold.markets/v0/market/tqOpNQ8Ayg",
+          "opened_at": "2026-01-20T16:30:13.864000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 12441.594342143071,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.04789935693255492,
+            "observed_at": "2026-12-09T06:38:09.111768Z",
+            "last_trade_at": "2026-11-22T12:57:07.169000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.6666666666666666,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.46969696969696967,
+      "volume_percentile": null,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 1,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 1,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:2155003",
+      "title": "Will the FDA fully approve a human hantavirus vaccine in 2026?",
+      "domain": "science_health",
+      "yes_condition": "The US FDA grants full approval for a human vaccine against hantavirus, HPS or HFRS between the Polymarket opening and December 31, 2026 at 11:59 p.m. Eastern.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "hantavirus vaccine",
+        "HPS vaccine",
+        "HFRS vaccine"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-05-08T22:38:18.052000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2155003",
+          "polarity": 1,
+          "title": "Hantavirus vaccine in 2026? ",
+          "url": "https://polymarket.com/event/hantavirus-vaccine-in-2026/hantavirus-vaccine-in-2026",
+          "api_url": "https://gamma-api.polymarket.com/markets/2155003",
+          "opened_at": "2026-05-04T14:41:59.925877Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 157595.625818,
+          "volume_unit": "USD",
+          "volume_24h": null,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.013,
+            "bid": 0.009,
+            "ask": 0.017,
+            "observed_at": "2026-12-09T06:33:25.584000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.0155
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.014
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.013
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.013
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.45454545454545453,
+          "volume_percentile": null
+        },
+        {
+          "platform": "manifold",
+          "native_id": "6ZCpzAdP2Q",
+          "polarity": 1,
+          "title": "Will a Hantavirus Vaccine be created in 2026? [Polymarket]",
+          "url": "https://manifold.markets/bagofsprite/will-a-hantavirus-vaccine-be-create",
+          "api_url": "https://api.manifold.markets/v0/market/6ZCpzAdP2Q",
+          "opened_at": "2026-05-08T22:38:18.052000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 7273.604609212721,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.024851552073878357,
+            "observed_at": "2026-12-09T06:38:03.215404Z",
+            "last_trade_at": "2026-11-25T05:43:35.268000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.4,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.42727272727272725,
+      "volume_percentile": null,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 0,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 0,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:1745436",
+      "title": "Will Clavicular be sentenced to jail or prison in 2026?",
+      "domain": "internet_culture",
+      "yes_condition": "Braden Eric Peters, known as Clavicular, receives a jail or prison sentence by December 31, 2026 at 11:59 p.m. Eastern. The contract requires a sentence, not simply an arrest.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "Clavicular",
+        "Braden Eric Peters"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-03-30T12:33:08.240000Z",
+      "closes_at": "2027-01-01T04:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "1745436",
+          "polarity": 1,
+          "title": "Clavicular sentenced to prison by December 31, 2026?",
+          "url": "https://polymarket.com/event/clavicular-sentenced-to-prison-114/clavicular-sentenced-to-prison-114-798-627",
+          "api_url": "https://gamma-api.polymarket.com/markets/1745436",
+          "opened_at": "2026-03-27T21:32:24.488000Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 99773.05358000004,
+          "volume_unit": "USD",
+          "volume_24h": null,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.045,
+            "bid": 0.03,
+            "ask": 0.06,
+            "observed_at": "2026-12-09T06:37:20.508000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-07T00:00:33Z",
+              "p": 0.055
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.045
+            },
+            {
+              "t": "2026-12-09T00:00:27Z",
+              "p": 0.045
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.36363636363636365,
+          "volume_percentile": null
+        },
+        {
+          "platform": "manifold",
+          "native_id": "A905EOnln8",
+          "polarity": 1,
+          "title": "[Polymarket] Clavicular sentenced to prison?",
+          "url": "https://manifold.markets/brod/polymarket-clavicular-sentenced-to",
+          "api_url": "https://api.manifold.markets/v0/market/A905EOnln8",
+          "opened_at": "2026-03-30T12:33:08.240000Z",
+          "closes_at": "2027-01-01T11:31:00Z",
+          "volume": 4819.605318698471,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.07000000000000005,
+            "observed_at": "2026-12-09T06:38:09.254511Z",
+            "last_trade_at": "2026-10-07T17:28:58.307000Z"
+          },
+          "history": [],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.3333333333333333,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.3484848484848485,
+      "volume_percentile": null,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 96,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 307,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:810179",
+      "title": "Will a US jurisdiction criminally charge an AI system by the end of 2026?",
+      "domain": "ai_ml",
+      "yes_condition": "A federal, state or local US jurisdiction formally charges or announces the criminal indictment of an AI system itself by December 31, 2026 at 11:59 p.m. Eastern. A charge against its developer does not qualify.",
+      "review": "The Manifold contract identifies this source event; its title and deadline select this constituent.",
+      "search_terms": [
+        "AI indictment",
+        "AI criminal liability",
+        "AI charged",
+        "AI legal personhood"
+      ],
+      "omitted_legs": [],
+      "opened_at": "2026-06-17T00:31:35.431000Z",
+      "closes_at": "2026-12-31T23:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "810179",
+          "polarity": 1,
+          "title": "Will AI be charged with a crime before 2027?",
+          "url": "https://polymarket.com/event/will-ai-be-charged-with-a-crime-before-2027/will-ai-be-charged-with-a-crime-before-2027",
+          "api_url": "https://gamma-api.polymarket.com/markets/810179",
+          "opened_at": "2025-12-11T20:33:55.882017Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 47603.08129599999,
+          "volume_unit": "USD",
+          "volume_24h": null,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0225,
+            "bid": 0.021,
+            "ask": 0.024,
+            "observed_at": "2026-12-09T06:37:47.131000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.0265
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.0265
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.0235
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.023
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.0225
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.0225
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.09090909090909091,
+          "volume_percentile": null
+        },
+        {
+          "platform": "manifold",
+          "native_id": "sdstsuZcss",
+          "polarity": 1,
+          "title": "Will AI be charged with a crime before 2027? [Polymarket]",
+          "url": "https://manifold.markets/vdb/will-ai-be-charged-with-a-crime-bef",
+          "api_url": "https://api.manifold.markets/v0/market/sdstsuZcss",
+          "opened_at": "2026-06-17T00:31:35.431000Z",
+          "closes_at": "2026-12-31T23:59:00Z",
+          "volume": 2275.1073894731144,
+          "volume_unit": "mana",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "AMM probability",
+            "probability": 0.03944269691017069,
+            "observed_at": "2026-12-09T06:38:02.825512Z",
+            "last_trade_at": "2026-12-08T05:12:06.052000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-08T05:12:06.052000Z",
+              "p": 0.03944269691017069
+            }
+          ],
+          "history_basis": "Post-trade AMM probabilities",
+          "lifetime_volume_percentile": 0.13333333333333333,
+          "volume_percentile": 0.8666666666666667
+        }
+      ],
+      "lifetime_volume_percentile": 0.11212121212121212,
+      "volume_percentile": null,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 45,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 47,
+        "status": "no_qualifying_evidence"
+      }
+    }
+  ],
+  "near_matches": [
+    {
+      "id": "polymarket:3215007",
+      "title": "Will the Federal Reserve leave rates unchanged in December 2026?",
+      "domain": "macro_finance",
+      "yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its December 2026 meeting.",
+      "review": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "search_terms": [
+        "Federal Reserve",
+        "FOMC",
+        "Fed rates",
+        "Fed decision"
+      ],
+      "rule_difference": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "shared_yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its December 2026 meeting.",
+      "omitted_legs": [],
+      "opened_at": "2026-07-30T00:43:48.912145Z",
+      "closes_at": "2026-12-09T18:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "3215007",
+          "polarity": 1,
+          "title": "Will there be no change in Fed interest rates after the December 2026 meeting?",
+          "url": "https://polymarket.com/event/fed-decision-in-december-20260729232808632/will-there-be-no-change-in-fed-interest-rates-after-the-december-2026-meeting-20260729232808635",
+          "api_url": "https://gamma-api.polymarket.com/markets/3215007",
+          "opened_at": "2026-07-30T00:43:48.912145Z",
+          "closes_at": "2026-12-09T23:59:00Z",
+          "volume": 37099035.148684,
+          "volume_unit": "USD",
+          "volume_24h": 4964285.630135001,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0085,
+            "bid": 0.008,
+            "ask": 0.009,
+            "observed_at": "2026-12-09T06:38:12.569000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.01
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.0155
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.0165
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.0145
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.0105
+            },
+            {
+              "t": "2026-12-09T06:37:09Z",
+              "p": 0.009
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 1.0,
+          "volume_percentile": 1.0
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFEDDECISION-26DEC-H0",
+          "polarity": 1,
+          "title": "Will the Federal Reserve Hike rates by 0bps at their December 2026 meeting?",
+          "url": "https://kalshi.com/markets/kxfeddecision/fed-meeting/kxfeddecision-26dec?marketTicker=KXFEDDECISION-26DEC-H0",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXFEDDECISION-26DEC-H0",
+          "opened_at": "2025-09-29T14:00:00Z",
+          "closes_at": "2026-12-09T18:59:00Z",
+          "volume": 26415018.71,
+          "volume_unit": "contracts",
+          "volume_24h": 4128964.78,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.015,
+            "bid": 0.01,
+            "ask": 0.02,
+            "observed_at": "2026-12-09T06:38:15.168080Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.02
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.02
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.03
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.03
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.02
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.03
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.02
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 1.0,
+          "volume_percentile": 1.0
+        }
+      ],
+      "lifetime_volume_percentile": 1.0,
+      "volume_percentile": 1.0,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 96,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 280,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:561231",
+      "title": "Will Alexandria Ocasio-Cortez win the 2028 US presidential election?",
+      "domain": "us_politics",
+      "yes_condition": "Alexandria Ocasio-Cortez wins the 2028 presidential contest.",
+      "review": "Polymarket uses agreement among AP, Fox and NBC and turns to inauguration only if the three networks do not agree. Kalshi requires actual inauguration for the 2029 term.",
+      "search_terms": [
+        "Alexandria Ocasio-Cortez",
+        "AOC 2028",
+        "AOC president"
+      ],
+      "rule_difference": "Polymarket uses agreement among AP, Fox and NBC and turns to inauguration only if the three networks do not agree. Kalshi requires actual inauguration for the 2029 term.",
+      "shared_yes_condition": "Alexandria Ocasio-Cortez wins the 2028 presidential contest.",
+      "omitted_legs": [],
+      "opened_at": "2025-07-11T19:05:48.480000Z",
+      "closes_at": "2028-11-08T04:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "561231",
+          "polarity": 1,
+          "title": "Will Alexandria Ocasio-Cortez win the 2028 US Presidential Election?",
+          "url": "https://polymarket.com/event/presidential-election-winner-2028/will-alexandria-ocasio-cortez-win-the-2028-us-presidential-election",
+          "api_url": "https://gamma-api.polymarket.com/markets/561231",
+          "opened_at": "2025-07-11T19:05:48.480000Z",
+          "closes_at": "2028-11-08T04:59:00Z",
+          "volume": 15348882.032096002,
+          "volume_unit": "USD",
+          "volume_24h": 325978.44585099997,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0095,
+            "bid": 0.009,
+            "ask": 0.01,
+            "observed_at": "2026-12-09T06:38:11.852000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:48Z",
+              "p": 0.1055
+            },
+            {
+              "t": "2026-12-06T00:00:35Z",
+              "p": 0.1055
+            },
+            {
+              "t": "2026-12-07T00:00:36Z",
+              "p": 0.1295
+            },
+            {
+              "t": "2026-12-08T00:00:21Z",
+              "p": 0.1165
+            },
+            {
+              "t": "2026-12-09T00:00:30Z",
+              "p": 0.0075
+            },
+            {
+              "t": "2026-12-09T06:34:09Z",
+              "p": 0.0095
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.625,
+          "volume_percentile": 0.875
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXPRESPERSON-28-AOCA",
+          "polarity": 1,
+          "title": "Who will win the next presidential election?",
+          "url": "https://kalshi.com/markets/kxpresperson/pres-person/kxpresperson-28?marketTicker=KXPRESPERSON-28-AOCA",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXPRESPERSON-28-AOCA",
+          "opened_at": "2025-05-10T14:00:00Z",
+          "closes_at": "2029-11-07T15:00:00Z",
+          "volume": 7352890.85,
+          "volume_unit": "contracts",
+          "volume_24h": 1319086.86,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0055,
+            "bid": 0.004,
+            "ask": 0.007,
+            "observed_at": "2026-12-09T06:38:15.128476Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.12
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.1
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.004
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.75,
+          "volume_percentile": 0.875
+        }
+      ],
+      "lifetime_volume_percentile": 0.6875,
+      "volume_percentile": 0.875,
+      "archive": {
+        "p_yes": 0.54097,
+        "n_authors": 2,
+        "n_posts": 2,
+        "n_sampled": 52,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": "2026-11-12T22:54:55Z",
+        "n_matches": 78,
+        "status": "historical_estimate"
+      }
+    },
+    {
+      "id": "polymarket:559652",
+      "title": "Will Gavin Newsom win the 2028 Democratic presidential nomination?",
+      "domain": "us_politics",
+      "yes_condition": "Gavin Newsom wins and accepts the 2028 Democratic nomination for president.",
+      "review": "Both name the same party nomination. Kalshi settles a withdrawn campaign No even if the candidate later re-enters and accepts the nomination; Polymarket settles on the accepted nomination.",
+      "search_terms": [
+        "Gavin Newsom",
+        "Newsom 2028",
+        "Democratic nomination"
+      ],
+      "rule_difference": "Both name the same party nomination. Kalshi settles a withdrawn campaign No even if the candidate later re-enters and accepts the nomination; Polymarket settles on the accepted nomination.",
+      "shared_yes_condition": "Gavin Newsom wins and accepts the 2028 Democratic nomination for president.",
+      "omitted_legs": [],
+      "opened_at": "2025-07-11T18:35:56.805000Z",
+      "closes_at": "2028-11-07T15:00:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "559652",
+          "polarity": 1,
+          "title": "Will Gavin Newsom win the 2028 Democratic presidential nomination?",
+          "url": "https://polymarket.com/event/democratic-presidential-nominee-2028/will-gavin-newsom-win-the-2028-democratic-presidential-nomination-568",
+          "api_url": "https://gamma-api.polymarket.com/markets/559652",
+          "opened_at": "2025-07-11T18:35:56.805000Z",
+          "closes_at": "2028-11-08T04:59:00Z",
+          "volume": 29430186.55851501,
+          "volume_unit": "USD",
+          "volume_24h": 116951.95937099998,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.1125,
+            "bid": 0.112,
+            "ask": 0.113,
+            "observed_at": "2026-12-09T06:38:15.241000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:44Z",
+              "p": 0.1135
+            },
+            {
+              "t": "2026-12-06T00:00:32Z",
+              "p": 0.093
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.1015
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.1015
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.1185
+            },
+            {
+              "t": "2026-12-09T06:35:10Z",
+              "p": 0.1125
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.875,
+          "volume_percentile": 0.625
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXPRESNOMD-28-GN",
+          "polarity": 1,
+          "title": "Will Gavin Newsom be the Democratic Presidential nominee in 2028?",
+          "url": "https://kalshi.com/markets/kxpresnomd/democratic-primary-winner/kxpresnomd-28?marketTicker=KXPRESNOMD-28-GN",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXPRESNOMD-28-GN",
+          "opened_at": "2024-11-06T15:00:00Z",
+          "closes_at": "2028-11-07T15:00:00Z",
+          "volume": 13770962.67,
+          "volume_unit": "contracts",
+          "volume_24h": 164069.46,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.125,
+            "bid": 0.12,
+            "ask": 0.13,
+            "observed_at": "2026-12-09T06:38:18.659171Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.12
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.12
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.12
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.11
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.13
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.875,
+          "volume_percentile": 0.75
+        }
+      ],
+      "lifetime_volume_percentile": 0.875,
+      "volume_percentile": 0.6875,
+      "archive": {
+        "p_yes": 0.46256,
+        "n_authors": 2,
+        "n_posts": 2,
+        "n_sampled": 49,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": "2026-11-23T03:51:35Z",
+        "n_matches": 77,
+        "status": "historical_estimate"
+      }
+    },
+    {
+      "id": "polymarket:1144471",
+      "title": "Will a Satoshi Nakamoto wallet move bitcoin before 2027?",
+      "domain": "crypto",
+      "yes_condition": "Arkham Intelligence reports an outflow or swap from a wallet attributed to Satoshi Nakamoto before January 1, 2027.",
+      "review": "Kalshi can count a transaction after its October 2025 issuance. Polymarket’s observation window starts January 9, 2026 at 1 p.m. Eastern and specifies an alternative if Arkham becomes unavailable.",
+      "search_terms": [
+        "Satoshi Nakamoto",
+        "Satoshi wallet",
+        "Satoshi bitcoin"
+      ],
+      "rule_difference": "Kalshi can count a transaction after its October 2025 issuance. Polymarket’s observation window starts January 9, 2026 at 1 p.m. Eastern and specifies an alternative if Arkham becomes unavailable.",
+      "shared_yes_condition": "Arkham Intelligence reports an outflow or swap from a wallet attributed to Satoshi Nakamoto before January 1, 2027.",
+      "omitted_legs": [],
+      "opened_at": "2026-01-09T18:05:01.825138Z",
+      "closes_at": "2027-01-01T04:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "1144471",
+          "polarity": 1,
+          "title": "Will Satoshi move any Bitcoin in 2026?",
+          "url": "https://polymarket.com/event/will-satoshi-move-any-bitcoin-in-2026/will-satoshi-move-any-bitcoin-in-2026",
+          "api_url": "https://gamma-api.polymarket.com/markets/1144471",
+          "opened_at": "2026-01-09T18:05:01.825138Z",
+          "closes_at": "2027-01-01T04:59:00Z",
+          "volume": 21105161.053593002,
+          "volume_unit": "USD",
+          "volume_24h": 266194.132269,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.03,
+            "bid": 0.029,
+            "ask": 0.031,
+            "observed_at": "2026-12-09T06:38:09Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:45Z",
+              "p": 0.0185
+            },
+            {
+              "t": "2026-12-06T00:00:33Z",
+              "p": 0.482
+            },
+            {
+              "t": "2026-12-07T00:00:35Z",
+              "p": 0.0485
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.0345
+            },
+            {
+              "t": "2026-12-09T00:00:29Z",
+              "p": 0.0275
+            },
+            {
+              "t": "2026-12-09T06:35:10Z",
+              "p": 0.03
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.75,
+          "volume_percentile": 0.75
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXSATOSHIBTCYEAR-27",
+          "polarity": 1,
+          "title": "Will Satoshi move any Bitcoin by 2027?",
+          "url": "https://kalshi.com/markets/kxsatoshibtcyear/satoshi-move-bitcoin-by-year/kxsatoshibtcyear-27?marketTicker=KXSATOSHIBTCYEAR-27",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXSATOSHIBTCYEAR-27",
+          "opened_at": "2025-10-18T14:00:00Z",
+          "closes_at": "2027-01-01T05:00:00Z",
+          "volume": 3436345.19,
+          "volume_unit": "contracts",
+          "volume_24h": 83923.43,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.035,
+            "bid": 0.03,
+            "ask": 0.04,
+            "observed_at": "2026-12-09T06:38:19.017071Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.03
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.04
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.5,
+          "volume_percentile": 0.625
+        }
+      ],
+      "lifetime_volume_percentile": 0.625,
+      "volume_percentile": 0.6875,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 37,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 37,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:2243324",
+      "title": "Will the San Antonio Spurs win the 2027 NBA championship?",
+      "domain": "sports_sentinel",
+      "yes_condition": "San Antonio is named the NBA champion for the 2026–27 season.",
+      "review": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by June 30, 2027. For joint champions Polymarket uses the first listed team alphabetically.",
+      "search_terms": [
+        "San Antonio Spurs",
+        "Spurs NBA",
+        "Spurs championship"
+      ],
+      "rule_difference": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by June 30, 2027. For joint champions Polymarket uses the first listed team alphabetically.",
+      "shared_yes_condition": "San Antonio is named the NBA champion for the 2026–27 season.",
+      "omitted_legs": [],
+      "opened_at": "2026-06-14T08:00:00Z",
+      "closes_at": "2027-07-01T03:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "2243324",
+          "polarity": 1,
+          "title": "Will San Antonio Spurs win the 2027 NBA Finals?",
+          "url": "https://polymarket.com/event/nba-2027-champion/will-san-antonio-spurs-win-the-2027-nba-finals",
+          "api_url": "https://gamma-api.polymarket.com/markets/2243324",
+          "opened_at": "2026-05-13T20:10:46.637808Z",
+          "closes_at": "2027-07-01T03:59:00Z",
+          "volume": 1508841.461487,
+          "volume_unit": "USD",
+          "volume_24h": 26416.904141,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.265,
+            "bid": 0.26,
+            "ask": 0.27,
+            "observed_at": "2026-12-09T06:38:12.749000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:43Z",
+              "p": 0.255
+            },
+            {
+              "t": "2026-12-06T00:00:31Z",
+              "p": 0.255
+            },
+            {
+              "t": "2026-12-07T00:00:33Z",
+              "p": 0.255
+            },
+            {
+              "t": "2026-12-08T00:00:19Z",
+              "p": 0.265
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.275
+            },
+            {
+              "t": "2026-12-09T06:34:08Z",
+              "p": 0.265
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.25,
+          "volume_percentile": 0.375
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXNBA-27-SAS",
+          "polarity": 1,
+          "title": "Will San Antonio win the 2027 Pro Basketball Finals?",
+          "url": "https://kalshi.com/markets/kxnba/pro-basketball-champion/kxnba-27?marketTicker=KXNBA-27-SAS",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXNBA-27-SAS",
+          "opened_at": "2026-06-14T08:00:00Z",
+          "closes_at": "2029-07-30T14:00:00Z",
+          "volume": 3053237.16,
+          "volume_unit": "contracts",
+          "volume_24h": 57818.2,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.245,
+            "bid": 0.24,
+            "ask": 0.25,
+            "observed_at": "2026-12-09T06:38:15.129356Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.24
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.24
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.25
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.25
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.25
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.24
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.24
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.375,
+          "volume_percentile": 0.375
+        }
+      ],
+      "lifetime_volume_percentile": 0.3125,
+      "volume_percentile": 0.375,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 3,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 3,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:3215012",
+      "title": "Will the Federal Reserve leave rates unchanged in January 2027?",
+      "domain": "macro_finance",
+      "yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its January 2027 meeting.",
+      "review": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "search_terms": [
+        "Federal Reserve",
+        "FOMC",
+        "Fed rates",
+        "Fed decision"
+      ],
+      "rule_difference": "Polymarket measures the upper target endpoint and rounds nonstandard moves. Kalshi tests the target range on the scheduled date and settles a canceled meeting as unchanged. Polymarket waits for a statement through the next scheduled meeting.",
+      "shared_yes_condition": "The Federal Reserve leaves the target federal funds rate unchanged at its January 2027 meeting.",
+      "omitted_legs": [],
+      "opened_at": "2026-07-30T00:51:46.069038Z",
+      "closes_at": "2027-01-27T18:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "3215012",
+          "polarity": 1,
+          "title": "Will there be no change in Fed interest rates after the January 2027 meeting?",
+          "url": "https://polymarket.com/event/fed-decision-in-january-20260729233815502/will-there-be-no-change-in-fed-interest-rates-after-the-january-2027-meeting-20260729233815505",
+          "api_url": "https://gamma-api.polymarket.com/markets/3215012",
+          "opened_at": "2026-07-30T00:51:46.069038Z",
+          "closes_at": "2027-01-28T04:59:00Z",
+          "volume": 1480650.3736889998,
+          "volume_unit": "USD",
+          "volume_24h": 56315.41333,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.425,
+            "bid": 0.42,
+            "ask": 0.43,
+            "observed_at": "2026-12-09T06:38:13.151000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:52Z",
+              "p": 0.345
+            },
+            {
+              "t": "2026-12-06T00:00:36Z",
+              "p": 0.405
+            },
+            {
+              "t": "2026-12-07T00:00:36Z",
+              "p": 0.405
+            },
+            {
+              "t": "2026-12-08T00:00:22Z",
+              "p": 0.415
+            },
+            {
+              "t": "2026-12-09T00:00:31Z",
+              "p": 0.435
+            },
+            {
+              "t": "2026-12-09T06:34:09Z",
+              "p": 0.425
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.125,
+          "volume_percentile": 0.5
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFEDDECISION-27JAN-H0",
+          "polarity": 1,
+          "title": "Will the Federal Reserve Hike rates by 0bps at their January 2027 meeting?",
+          "url": "https://kalshi.com/markets/kxfeddecision/fed-meeting/kxfeddecision-27jan?marketTicker=KXFEDDECISION-27JAN-H0",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXFEDDECISION-27JAN-H0",
+          "opened_at": "2025-09-29T14:00:00Z",
+          "closes_at": "2027-01-27T18:59:00Z",
+          "volume": 295836.21,
+          "volume_unit": "contracts",
+          "volume_24h": 19162.56,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.425,
+            "bid": 0.42,
+            "ask": 0.43,
+            "observed_at": "2026-12-09T06:38:18.454403Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.34
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.34
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.41
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.4
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.4
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.42
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.43
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.25,
+          "volume_percentile": 0.25
+        }
+      ],
+      "lifetime_volume_percentile": 0.1875,
+      "volume_percentile": 0.375,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 96,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 280,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:1357381",
+      "title": "Will the Detroit Lions win the 2027 Super Bowl?",
+      "domain": "sports_sentinel",
+      "yes_condition": "Detroit wins the championship game of the 2026 NFL season in 2027.",
+      "review": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by March 31, 2027.",
+      "search_terms": [
+        "Detroit Lions",
+        "Lions Super Bowl",
+        "Detroit football"
+      ],
+      "rule_difference": "Kalshi waits up to two years after postponement and splits a cancellation among eligible teams. Polymarket assigns the field’s Other outcome if the game is canceled or no winner is declared by March 31, 2027.",
+      "shared_yes_condition": "Detroit wins the championship game of the 2026 NFL season in 2027.",
+      "omitted_legs": [],
+      "opened_at": "2026-02-09T00:42:49.965000Z",
+      "closes_at": "2027-04-01T03:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "1357381",
+          "polarity": 1,
+          "title": "Will the Detroit Lions win the 2027 NFL league championship?",
+          "url": "https://polymarket.com/event/pro-football-2027-champion-20260729185915366/will-the-detroit-lions-win-the-2027-nfl-league-championship",
+          "api_url": "https://gamma-api.polymarket.com/markets/1357381",
+          "opened_at": "2026-02-09T00:42:49.965000Z",
+          "closes_at": "2027-04-01T03:59:00Z",
+          "volume": 1915500.7583970004,
+          "volume_unit": "USD",
+          "volume_24h": 10856.289488,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0385,
+            "bid": 0.038,
+            "ask": 0.039,
+            "observed_at": "2026-12-09T06:37:32.631000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:44Z",
+              "p": 0.0365
+            },
+            {
+              "t": "2026-12-06T00:00:32Z",
+              "p": 0.036
+            },
+            {
+              "t": "2026-12-07T00:00:34Z",
+              "p": 0.038
+            },
+            {
+              "t": "2026-12-08T00:00:20Z",
+              "p": 0.037
+            },
+            {
+              "t": "2026-12-09T00:00:28Z",
+              "p": 0.0375
+            },
+            {
+              "t": "2026-12-09T06:34:08Z",
+              "p": 0.0385
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.375,
+          "volume_percentile": 0.125
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXSB-27-DET",
+          "polarity": 1,
+          "title": "Will Detroit win the 2027 Pro Football Championship?",
+          "url": "https://kalshi.com/markets/kxsb/super-bowl/kxsb-27?marketTicker=KXSB-27-DET",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXSB-27-DET",
+          "opened_at": "2026-02-08T20:00:00Z",
+          "closes_at": "2029-02-13T23:30:00Z",
+          "volume": 7044705.4,
+          "volume_unit": "contracts",
+          "volume_24h": 76284.7,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.035,
+            "bid": 0.03,
+            "ask": 0.04,
+            "observed_at": "2026-12-09T06:38:15.843157Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-08T05:00:00Z",
+              "p": 0.04
+            },
+            {
+              "t": "2026-12-09T05:00:00Z",
+              "p": 0.04
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.625,
+          "volume_percentile": 0.5
+        }
+      ],
+      "lifetime_volume_percentile": 0.5,
+      "volume_percentile": 0.3125,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 9,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 9,
+        "status": "no_qualifying_evidence"
+      }
+    },
+    {
+      "id": "polymarket:679021",
+      "title": "Will Édouard Philippe win the next French presidential election?",
+      "domain": "geopolitics",
+      "yes_condition": "Édouard Philippe wins the next French presidential election, including a runoff if needed.",
+      "review": "Polymarket assigns Other if the winner is unknown by December 31, 2027. Kalshi’s corresponding market can remain open through May 2028.",
+      "search_terms": [
+        "Édouard Philippe",
+        "Edouard Philippe",
+        "French election"
+      ],
+      "rule_difference": "Polymarket assigns Other if the winner is unknown by December 31, 2027. Kalshi’s corresponding market can remain open through May 2028.",
+      "shared_yes_condition": "Édouard Philippe wins the next French presidential election, including a runoff if needed.",
+      "omitted_legs": [],
+      "opened_at": "2025-11-13T23:09:38.980334Z",
+      "closes_at": "2027-04-19T03:59:00Z",
+      "venues": [
+        {
+          "platform": "polymarket",
+          "native_id": "679021",
+          "polarity": 1,
+          "title": "Will Édouard Philippe win the 2027 French presidential election?",
+          "url": "https://polymarket.com/event/next-french-presidential-election/will-douard-philippe-win-the-2027-french-presidential-election",
+          "api_url": "https://gamma-api.polymarket.com/markets/679021",
+          "opened_at": "2025-11-13T23:09:38.980334Z",
+          "closes_at": "2027-04-19T03:59:00Z",
+          "volume": 4787993.919849,
+          "volume_unit": "USD",
+          "volume_24h": 21919.086133,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0155,
+            "bid": 0.015,
+            "ask": 0.016,
+            "observed_at": "2026-12-09T06:38:15.641000Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T00:00:40Z",
+              "p": 0.0195
+            },
+            {
+              "t": "2026-12-06T00:00:30Z",
+              "p": 0.0195
+            },
+            {
+              "t": "2026-12-07T00:00:31Z",
+              "p": 0.0175
+            },
+            {
+              "t": "2026-12-08T00:00:17Z",
+              "p": 0.0165
+            },
+            {
+              "t": "2026-12-09T00:00:27Z",
+              "p": 0.0155
+            },
+            {
+              "t": "2026-12-09T06:35:08Z",
+              "p": 0.0155
+            }
+          ],
+          "history_basis": "Polymarket CLOB price history, daily sampling",
+          "lifetime_volume_percentile": 0.5,
+          "volume_percentile": 0.25
+        },
+        {
+          "platform": "kalshi",
+          "native_id": "KXFRENCHPRES-27-EPHI",
+          "polarity": 1,
+          "title": "Will Édouard Philippe win the 2027 French presidential election?",
+          "url": "https://kalshi.com/markets/kxfrenchpres/french-presidential-election/kxfrenchpres-27?marketTicker=KXFRENCHPRES-27-EPHI",
+          "api_url": "https://api.elections.kalshi.com/trade-api/v2/markets/KXFRENCHPRES-27-EPHI",
+          "opened_at": "2025-02-14T15:00:00Z",
+          "closes_at": "2028-05-30T14:00:00Z",
+          "volume": 217705.2,
+          "volume_unit": "contracts",
+          "volume_24h": 0.0,
+          "quote": {
+            "basis": "bid–ask midpoint",
+            "probability": 0.0215,
+            "bid": 0.021,
+            "ask": 0.022,
+            "observed_at": "2026-12-09T06:38:18.788157Z"
+          },
+          "history": [
+            {
+              "t": "2026-12-03T05:00:00Z",
+              "p": 0.021
+            },
+            {
+              "t": "2026-12-04T05:00:00Z",
+              "p": 0.021
+            },
+            {
+              "t": "2026-12-05T05:00:00Z",
+              "p": 0.022
+            },
+            {
+              "t": "2026-12-06T05:00:00Z",
+              "p": 0.021
+            },
+            {
+              "t": "2026-12-07T05:00:00Z",
+              "p": 0.022
+            }
+          ],
+          "history_basis": "Kalshi daily closing trade, positive volume",
+          "lifetime_volume_percentile": 0.125,
+          "volume_percentile": 0.125
+        }
+      ],
+      "lifetime_volume_percentile": 0.3125,
+      "volume_percentile": 0.1875,
+      "archive": {
+        "p_yes": null,
+        "n_authors": 0,
+        "n_posts": 0,
+        "n_sampled": 25,
+        "as_of": "2026-12-08T07:00:45Z",
+        "latest_post_at": null,
+        "n_matches": 25,
+        "status": "no_qualifying_evidence"
+      }
+    }
+  ],
+  "archive_as_of": "2026-12-08T07:00:45Z",
+  "archive_run": {
+    "schema_version": 1,
+    "market_snapshot_sha256": "f27a9130de6d72fc56ffa9a4bee23aa799140283fdc9167aabd9a3553c8049f3",
+    "as_of": "2026-12-09T06:38:21.532847Z",
+    "archive_as_of": "2026-12-08T07:00:45Z",
+    "generated_at": "2026-12-09T06:38:52.995820Z",
+    "release_id": "2026-12-08T07-00-54Z",
+    "archive_manifest_url": "https://fabxmporizzqflnftavs.supabase.co/storage/v1/object/public/community-archive-public-export/v1/2026-12-08T07-00-54Z/manifest.json",
+    "archive_sha256": "5a745147f9f2f107344471f88426483e69a8614060ed03cb8be78641dd1f6a50",
+    "model": "jev-1.14.0",
+    "window_days": 90,
+    "embargo_seconds": 3600,
+    "sample_limit": 96,
+    "policy": "explorer-direct-forecasts-v5",
+    "prior_probability": 0.5,
+    "prior_weight": 5.0
+  }
+}

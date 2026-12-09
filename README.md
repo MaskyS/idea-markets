@@ -2,9 +2,32 @@
 
 [Open the prediction market Explorer](https://maskys.github.io/idea-markets/)
 
-The public homepage compares 110 resolved questions across Polymarket, Kalshi and Manifold. One week before the study endpoint, markets were closer on 94 questions and estimates from archived Twitter posts were closer on 16. Markets reached 60% confidence in the eventual outcome on 97 questions and the archive on eight. The overview includes coverage, timing and venue breakdowns. Select a question to inspect the prices and public posts behind it.
+The homepage answers two questions. How close were archived Twitter forecasts and market prices to the eventual outcome? And where did they stand on popular, unresolved contracts at the most recent observation? The open section lists exact matches first. Similar questions with different settlement rules follow, with the rule difference beside their separate venue prices. The resolved study calculates its headline, error, coverage and timing from the scored checkpoints in each build. Its interactive settings let readers explore individual questions under different assumptions. The overview always uses the published default.
 
-The build hydrates the score-only snapshot in `site/shared-110-scores.json.gz` from the current public archive release. [Research code and frozen cohort](https://github.com/MaskyS/community-archive/tree/c1ba69ab2b10c18502e092f757a3f639e8f20b20/research/idea-markets)
+## Refresh the open comparisons
+
+Run both stages from the repository root with `TYPESAFE_API_KEY` in the environment.
+
+```sh
+uv run --locked python scripts/refresh_open_questions.py
+```
+
+To reuse the current public Archive Parquet download, add `--release-dir /path/to/current-release`. The scorer checks the release identity and checksum. Cache files stay under `outputs/open-archive/`. Each group ranks the reviewed open listings by 24-hour trading volume relative to the other included listings on the same venue. Markets with missing activity data follow those with complete reports. Each run collects fresh market observations, scores the available public posts, and writes `site/open-questions.json` only after both stages agree on the exact market snapshot and each question has an archive result. An older run or failed refresh leaves the previous file in place. Review the snapshot diff, then publish it through the existing Pages workflow. The homepage and the downloadable data use the same file.
+
+Refreshes are manual. A future daily job can call this same command from a clean checkout with the scoring credential, retain the private cache between runs, and publish the completed artifact in one commit. Git history preserves the observations that readers saw before resolution. Adding newly discovered contract families requires checking their resolution rules, dates and YES orientation. The market observation time, archive coverage cutoff and last contributing post can differ.
+
+To find new questions for review, run `uv run --locked python scripts/discover_open_questions.py`. It samples Polymarket and Manifold by 24-hour activity and searches the active binary contracts in the configured Kalshi series. The output gives candidate titles, native links and trading activity per venue. Similar wording is a lead for review. Compare the settlement rules, fallback outcomes and polarity before adding a pair to `src/idea_markets/cohorts/open_pairs.json`. Extend Kalshi coverage with `--kalshi-series`.
+
+## Rebuild the resolved study
+
+The Pages build hydrates the score-only snapshot in `site/shared-110-scores.json.gz` from the current public Archive release. Refreshing the public post text alone does not rescore the study. After running and reviewing the shared-market research pipeline, replace the frozen scores before rebuilding Pages.
+
+```sh
+uv run --locked python scripts/shared_snapshot.py path/to/run/explorer_data.json site/shared-110-scores.json.gz
+uv run --locked python scripts/build_pages.py
+```
+
+[Research code and frozen cohort](https://github.com/MaskyS/community-archive/tree/c1ba69ab2b10c18502e092f757a3f639e8f20b20/research/idea-markets)
 
 ## Previous 70-question study
 

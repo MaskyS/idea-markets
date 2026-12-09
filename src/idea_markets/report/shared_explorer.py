@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import json
+from html import escape
 from typing import Any
+
+from idea_markets.report.study_results import with_study_results
 
 
 def _compact_claim_for_html(claim: dict[str, Any]) -> dict[str, Any]:
@@ -37,19 +40,31 @@ def _compact_claim_for_html(claim: dict[str, Any]) -> dict[str, Any]:
     return packed
 
 
-def render_explorer_html(payload: dict[str, Any]) -> str:
+def render_explorer_html(payload: dict[str, Any], *, open_snapshot: dict | None = None) -> str:
     """Render the study overview and question explorer as a local HTML file."""
-    if "study_results" not in payload:
-        from idea_markets.report.study_results import study_results
+    from idea_markets.report.study_overview import OVERVIEW_CSS, render_study_overview, study_date
 
-        payload = {**payload, "study_results": study_results(payload.get("claims", []))}
-    from idea_markets.report.study_overview import OVERVIEW_CSS, render_study_overview
+    payload = with_study_results(payload)
+    summary = payload["summary"]
+    release = study_date(summary.get("jev_release_utc"))
+    scorer = escape(str(summary.get("jev_model") or "unspecified"))
+    footer = f"Pinned stance scorer <code>{scorer}</code>" + (f" · released {release}" if release else "")
+    open_section = open_css = open_link = ""
+    if open_snapshot is not None:
+        from idea_markets.report.open_questions import OPEN_QUESTIONS_CSS, render_open_questions
+
+        open_section = render_open_questions(open_snapshot)
+        open_css = OPEN_QUESTIONS_CSS
+        open_link = '<a href="#open-questions">Open questions</a>'
 
     overview = render_study_overview(payload["study_results"], payload["summary"])
     embedded = {**payload, "claims": [_compact_claim_for_html(c) for c in payload.get("claims", [])]}
     safe_json = json.dumps(embedded, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("</", "<\\/")
     return (
-        _HTML_TEMPLATE.replace("__OVERVIEW_CSS__", OVERVIEW_CSS)
+        _HTML_TEMPLATE.replace("__OVERVIEW_CSS__", OVERVIEW_CSS + open_css)
+        .replace("__OPEN_LINK__", open_link)
+        .replace("__OPEN_QUESTIONS__", open_section)
+        .replace("__SCORER__", footer)
         .replace("__STUDY_OVERVIEW__", overview)
         .replace("__EXPLORER_DATA__", safe_json)
     )
@@ -729,7 +744,8 @@ _HTML_TEMPLATE = r"""<!doctype html>
     </div>
     <nav class="masthead-nav" aria-label="Sections">
       <a href="#study">Study results</a>
-      <a href="#questions">Questions</a>
+      __OPEN_LINK__
+      <a href="#questions">Resolved questions</a>
       <a href="#caveats">Study notes</a>
       <a href="previous-study.html">70-question study</a>
       <a href="explorer_data.json" download>Download data</a>
@@ -738,9 +754,10 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
   <main id="study">
     __STUDY_OVERVIEW__
+    __OPEN_QUESTIONS__
 
   <section class="summary-band" id="questions" data-testid="kpi-grid" aria-live="polite">
-    <h2 class="question-section-title">Explore the questions</h2>
+    <h2 class="question-section-title">Explore the resolved questions</h2>
     <p class="summary-lead" id="tangle-summary"></p>
     <div class="control-strip">
       <span class="ctrl-label">How quickly tweets move off 50/50:</span>
@@ -842,7 +859,7 @@ _HTML_TEMPLATE = r"""<!doctype html>
 
   </main>
   <footer class="page-footer">
-    <span>Community Archive × Prediction Markets · Pinned stance scorer: <code>jev-1.14.0</code> (released 2026-10-14)</span>
+    <span>Community Archive × Prediction Markets · __SCORER__</span>
     <nav aria-label="Technical artifacts">
       <a href="explorer_data.json">Download study data</a>
     </nav>
@@ -854,6 +871,15 @@ _HTML_TEMPLATE = r"""<!doctype html>
 const DATA = JSON.parse(document.getElementById("explorer-data").textContent);
 const S = DATA.summary;
 const CLAIMS = DATA.claims || [];
+function studyDate(value) {
+  if (!value || !Number.isFinite(Date.parse(value))) return "";
+  return new Date(value).toLocaleDateString("en-US", {timeZone:"UTC", month:"long", day:"numeric", year:"numeric"});
+}
+const releaseDate = studyDate(S.jev_release_utc);
+const archiveCutoff = studyDate(S.archive_cutoff_utc);
+const cutoffLabel = clean => clean
+  ? "On or after scorer release" + (releaseDate ? " (" + releaseDate + ")" : "")
+  : "Before scorer release" + (releaseDate ? " (" + releaseDate + ")" : "");
 for (const c of CLAIMS) {
   if (c.scored_post_views) {
     const views = c.scored_post_views;
@@ -1451,7 +1477,7 @@ function renderClaimList() {
         </div>
         <div class="claim-meta-line">
           <span class="venue-chain">${venueChainHTML(c.venues, true)}</span>
-          <span><span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span>${c.is_clean_post_cutoff ? ' · <span class="clean-flag">clean ≥Oct 14</span>' : ''}</span>
+          <span><span class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</span>${c.is_clean_post_cutoff ? ' · <span class="clean-flag">after scorer release</span>' : ''}</span>
         </div>
         ${slopeStripSVG(c, e)}
       </button>
@@ -1821,7 +1847,7 @@ function renderInspector() {
       <span class="sep">·</span>
       <span>Resolved <strong class="${c.outcome === 'YES' ? 'out-yes' : 'out-no'}">${c.outcome}</strong> (${c.resolution_ts.slice(0, 10)})</span>
       <span class="sep">·</span>
-      <span style="color:${c.is_clean_post_cutoff ? 'var(--twitter)' : 'var(--echo)'}">${c.is_clean_post_cutoff ? 'Clean post-cutoff (≥ Oct 14, 2026)' : 'Pre-cutoff (before Oct 14, 2026)'}</span>
+      <span style="color:${c.is_clean_post_cutoff ? 'var(--twitter)' : 'var(--echo)'}">${cutoffLabel(c.is_clean_post_cutoff)}</span>
     </div>
     ${c.reviewed_yes_condition ? `<details class="formula-drawer"><summary>What counts as YES?</summary><p>${esc(c.reviewed_yes_condition)}</p></details>` : ""}
     <p class="prose-verdict">${verdictHtml}</p>
@@ -2004,7 +2030,7 @@ function renderAppendix() {
   const rows = [];
   rows.push(breakdownRowHTML(`All ${CLAIMS.length} questions`, CLAIMS.map(evalClaimHeadline), false));
   rows.push(breakdownRowHTML("Multi-venue matched (2–3 markets)", CLAIMS.filter(c => c.n_venues >= 2).map(evalClaimHeadline), false));
-  rows.push(breakdownRowHTML("Clean post-cutoff (≥ Oct 14, 2026)", CLAIMS.filter(c => c.is_clean_post_cutoff).map(evalClaimHeadline), false));
+  rows.push(breakdownRowHTML(cutoffLabel(true), CLAIMS.filter(c => c.is_clean_post_cutoff).map(evalClaimHeadline), false));
 
   SEVEN_DOMAINS.forEach((d, idx) => {
     rows.push(breakdownRowHTML(
@@ -2048,17 +2074,16 @@ function renderAppendix() {
     `;
   }).join("");
 
-  const cs = S.corpus_stats;
+
   const negation = DATA.controls?.find(test => test.control_name === "negation_flip");
   document.getElementById("caveats-list").innerHTML = `
     ${negation && !negation.passed ? `<li><strong>Reversing the question.</strong> Reversing the wording should reverse the stance score. Across ${esc(negation.details?.n ?? "the sampled")} posts in the check, the largest absolute sum of the original and reversed scores was ${fmt(negation.observed_value, 4)}, above the 0.05 tolerance.</li>` : ""}
-    <li><strong>Archive coverage.</strong> The snapshot holds ${cs.total_tweets.toLocaleString()} posts through November 22, 2026 from ${cs.accounts.toLocaleString()} opted-in accounts. Of these, ${cs.archive_accounts.toLocaleString()} uploaded an archive and ${cs.non_archive_accounts.toLocaleString()} opted in through another route. AI, tech and rationalist networks are prominent.</li>
-    ${S.cohort_mode === "reviewed_shared" ? "<li><strong>Question ranking.</strong> The first " + Math.min(100, CLAIMS.length) + " questions are ranked by number of qualifying venues, then by mean within-venue volume percentile among eligible markets, with one per reviewed question family." + (CLAIMS.length > 100 ? " The following " + (CLAIMS.length - 100) + " were selected from 2026 archive discussion." : "") + "</li>" : ""}
+    <li><strong>Archive coverage.</strong> These forecasts draw on posts from people who contributed to the Community Archive.${archiveCutoff ? " The recorded cutoff for this scored study was " + archiveCutoff + "." : ""} The coverage counts above show how many questions had a contributing author.</li>
+    ${S.cohort_mode === "reviewed_shared" ? "<li><strong>Question selection.</strong> The study includes reviewed market questions. Shared questions were ranked by venue coverage and within-venue volume percentile. Archive discussion also informed question selection.</li>" : ""}
     <li><strong>Study endpoint.</strong> The study ends at the earlier of the anchor market's resolution or the first recorded time its YES price stayed at or above 97% or at or below 3% through resolution. The seven-day comparison uses the week before this endpoint.</li>
     <li><strong>Market prices.</strong> ${S.cohort_mode === "reviewed_shared" ? "The market estimate averages available exact or polarity-reversed prices with a substantive update in the preceding seven days. Some separately traded contracts copy or link to a market on another venue, and may use that market to settle. Each pair counts as one question." : "The live discovery sample groups resolved markets by domain and checks counterpart wording, deadlines, and rules."} For reversed questions, the YES price is <code>1 − p</code>. Dotted lines show markets with different deadlines that are left out of the average.</li>
-    <li><strong>Archive search.</strong> The archive search combines terms in post text, matching URLs, and linked conversations${S.semantic_search ? ", with semantic neighbors" : ""}. ${S.sampling_scheme === "per_checkpoint" || CLAIMS.some(c => c.checkpoints.some(cp => Array.isArray(cp.tweets))) ? `At each priced checkpoint the search samples up to ${S.max_tweets_per_checkpoint ?? S.max_tweets_per_claim ?? 28} posts across 30-day windows in the preceding year. Posts must be at least one hour old. Between checkpoints the chart carries the latest sample forward and reduces the weight of older posts.` : `Each question has a retrospective sample of up to ${S.max_tweets_per_claim ?? 28} posts across 30-day windows in the year before its final checkpoint. Earlier estimates replay that sample using only posts at least one hour old.`} ${S.relevance_gate ? "A first-pass relevance filter runs before stance scoring." : "Sampled posts go directly to stance scoring."}</li>
-    <li><strong>Reply context.</strong> ${cs.reply_share_pct}% of non-RT tweets start with <code>@</code>, and only ${cs.reply_parent_present_pct}% keep an in-corpus parent pointer.</li>
-    <li><strong>Scorer release.</strong> The pinned model, <code>${esc(S.jev_model)}</code>, was released on October 14, 2026. Earlier outcomes could have been in its training data. The archive contains ${cs.clean_window_tweets.toLocaleString()} posts after release. The scoring rule caps each author's vote and ignores likes and follower counts.</li>
+    <li><strong>Archive search.</strong> The archive search combines terms in post text, matching URLs, and linked conversations${S.semantic_search ? ", with semantic neighbors" : ""}. ${S.sampling_scheme === "per_checkpoint" || CLAIMS.some(c => c.checkpoints.some(cp => Array.isArray(cp.tweets))) ? `At each priced checkpoint the search samples up to ${S.max_tweets_per_checkpoint ?? S.max_tweets_per_claim ?? 28} posts across ${S.bin_width_days ? S.bin_width_days + "-day " : ""}windows in the preceding year. Posts must be at least one hour old. Between checkpoints the chart carries the latest sample forward and reduces the weight of older posts.` : `Each question has a retrospective sample of up to ${S.max_tweets_per_claim ?? 28} posts across ${S.bin_width_days ? S.bin_width_days + "-day " : ""}windows in the year before its final checkpoint. Earlier estimates replay that sample using only posts at least one hour old.`} ${S.relevance_gate ? "A first-pass relevance filter runs before stance scoring." : "Sampled posts go directly to stance scoring."}</li>
+    <li><strong>Scorer release.</strong> The pinned model, <code>${esc(S.jev_model)}</code>, supplied the stance estimates${releaseDate ? " (model released " + releaseDate + ")" : ""}. Earlier outcomes could have been in its training data. The scoring rule caps each author's vote and ignores likes and follower counts.</li>
   `;
 }
 

@@ -16,6 +16,7 @@ from shared_snapshot import hydrate_shared
 from idea_markets.report.explorer import render_explorer_html
 from idea_markets.report.search_matches import audit_filename, render_matches
 from idea_markets.report.shared_explorer import render_explorer_html as render_shared_explorer
+from idea_markets.report.study_results import with_study_results
 
 ROOT = Path(__file__).resolve().parents[1]
 LATEST = "https://fabxmporizzqflnftavs.supabase.co/storage/v1/object/public/community-archive-public-export/latest.json"
@@ -207,12 +208,17 @@ def build(tweets, profiles, eligible):
                     primary[channel] = publish_window(claim, window, output, posts, names, eligible, channel=channel)
             claim["search_audit"] = primary
     (output / "previous-study.html").write_text(render_explorer_html(data), encoding="utf-8")
-    public = hydrate_shared(shared, posts, parents, names, eligible)
+    public = with_study_results(hydrate_shared(shared, posts, parents, names, eligible))
     (output / "explorer_data.json").write_text(
         json.dumps(public, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
         encoding="utf-8",
     )
-    (output / "index.html").write_text(render_shared_explorer(public), encoding="utf-8")
+    open_file = ROOT / "site/open-questions.json"
+    open_snapshot = json.loads(open_file.read_bytes())
+    (output / "index.html").write_text(
+        render_shared_explorer(public, open_snapshot=open_snapshot), encoding="utf-8",
+    )
+    shutil.copyfile(open_file, output / "open-questions.json")
     print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
 
 

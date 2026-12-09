@@ -132,3 +132,13 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
         "venues": {platform: _scores(group) for platform, group in venues.items()},
         "domains": {domain: _scores(group) for domain, group in domains.items()},
     }
+
+
+def with_study_results(snapshot: dict[str, Any]) -> dict[str, Any]:
+    """Derive the published comparison from this snapshot's scored checkpoints."""
+    claims = snapshot["claims"]
+    return {
+        **snapshot,
+        "study_results": study_results(claims),
+        "summary": {**snapshot["summary"], "n_claims": len(claims)},
+    }

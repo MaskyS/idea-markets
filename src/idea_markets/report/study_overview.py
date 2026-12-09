@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from html import escape
 from typing import Any
 
@@ -393,6 +394,7 @@ def _breakdown(res: Mapping[str, Any], summ: Mapping[str, Any], h: Mapping[str, 
 # ---------------------------------------------------------------- about
 
 def _venue_timing(res: Mapping[str, Any]) -> str:
+    target = _pct(_num(_map(res.get("timing")).get("threshold"))) or "the threshold"
     groups = _map(res.get("venue_timing"))
     rows = []
     for key in _ordered(groups, list(VENUE_ORDER)):
@@ -422,24 +424,38 @@ def _venue_timing(res: Mapping[str, Any]) -> str:
     return (
         '<section class="so-break" aria-labelledby="so-venue-time"><h2 id="so-venue-time">Timing by venue</h2>'
         '<p class="so-cap">Each comparison uses checkpoints with a fresh price on that venue. '
-        'The median includes only questions where both the venue and the archive reached 60%.</p>'
+        f'The median includes only questions where both the venue and the archive reached {target}.</p>'
         '<div class="so-tablewrap" role="region" aria-labelledby="so-venue-time" tabindex="0">'
         '<table class="so-table"><thead><tr><th scope="col">Venue</th>'
-        '<th scope="col" class="so-r">Questions</th><th scope="col" class="so-r">Both reached 60%</th>'
+        f'<th scope="col" class="so-r">Questions</th><th scope="col" class="so-r">Both reached {target}</th>'
         '<th scope="col" class="so-r">Archive first</th><th scope="col" class="so-r">Same checkpoint</th>'
         '<th scope="col" class="so-r">Market first</th><th scope="col">Median lead</th></tr></thead>'
         f'<tbody>{"".join(rows)}</tbody></table></div></section>'
     )
 
 
-def _about(res: Mapping[str, Any]) -> str:
+def study_date(value: Any) -> str:
+    if not isinstance(value, str):
+        return ""
+    try:
+        day = datetime.fromisoformat(value)
+    except ValueError:
+        return ""
+    if day.tzinfo:
+        day = day.astimezone(UTC)
+    return f"{day:%B} {day.day}, {day.year}"
+
+
+def _about(res: Mapping[str, Any], summary: Mapping[str, Any]) -> str:
     subset = _stats(res.get("post_release"))
     headline = _stats(res.get("headline"))
     n, total = subset.get("n"), headline.get("n")
     if not total or n is None:
         return ""
-    note = (f"{n} of {total} seven-day comparisons fall on or after the stance scorer's release "
-            f"on October 14, 2026. The other {total - n} predate it.")
+    release = study_date(summary.get("jev_release_utc"))
+    when = f" on {release}" if release else ""
+    note = (f"{n} of {total} seven-day comparisons fall on or after the stance scorer's release{when}. "
+            f"The other {total - n} predate it.")
     if _paired(subset):
         note += (f" Mean error in the later sample was {subset['market_brier']:.3f} for markets "
                  f"and {subset['archive_brier']:.3f} for the archive.")
@@ -451,17 +467,19 @@ def render_study_overview(results: dict, summary: dict) -> str:
     res, summ = _map(results), _map(summary)
     h, cov = _stats(res.get("headline")), _stats(res.get("covered"))
     lead, timing_html = _timing(_map(res.get("timing")))
+    run_date = study_date(summ.get("generated_at"))
     return "".join([
         '<section class="so" id="study-overview" aria-labelledby="so-title"><header class="so-head">',
         f'<h1 id="so-title">{_e(_headline(h))}</h1>',
         '<div class="so-intro">',
         f'<p class="so-dek">{_dek(h, _int(summ.get("n_claims")))}</p>',
         f'<p class="so-dek">{lead}</p>' if lead else "",
+        f'<p class="so-note">Study scored {run_date}</p>' if run_date else "",
         '<a class="so-explore" href="#questions">Explore the questions</a></div></header>',
         f'<div class="so-answers">{_accuracy_panel(h, cov)}{timing_html}</div>',
         _breakdown(res, summ, h),
         _venue_timing(res),
-        _about(res),
+        _about(res, summ),
         "</section>",
     ])
 
