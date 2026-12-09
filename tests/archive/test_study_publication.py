@@ -4,6 +4,7 @@ import re
 import pytest
 
 from idea_markets.report.shared_explorer import render_explorer_html
+from idea_markets.report.study_overview import render_study_overview
 from idea_markets.report.study_results import with_study_results
 
 
@@ -59,15 +60,22 @@ def test_synthesis_uses_scored_rows_instead_of_cached_winner(prices, title, lede
         "study_results": {"headline": {"market_closer": 999}},
         "claims": claims,
     }
-    html = render_explorer_html(payload)
+    published = with_study_results(payload)
+    html = render_study_overview(published["study_results"], published["summary"])
     assert re.search(r"<h1[^>]*>(.*?)</h1>", html)[1] == title
     assert lede in html
     if prices:
         assert 'The tweet consensus put <strong class="so-tc">60%</strong>' in html
-        assert 'id="hero-rows"' in html and 'src="vendor/plot.umd.min.js"' in html
-    assert "released January 2, 2027" in html
-    embedded = json.loads(re.search(r'id="explorer-data">(.*?)</script>', html, re.DOTALL)[1])
-    assert embedded["study_results"] == with_study_results(payload)["study_results"]
+        assert 'id="hero-rows"' in html
+    # The Questions page lists the same scored rows and names the pinned scorer.
+    page = render_explorer_html(payload)
+    assert "released January 2, 2027" in page and 'src="vendor/plot.umd.min.js"' in page
+    embedded = json.loads(re.search(r'id="questions-data">(.*?)</script>', page, re.DOTALL)[1])
+    rows = published["study_results"]["synthesis"]["per_question"]
     assert (
-        embedded["summary"]["n_claims"] == embedded["study_results"]["headline"]["n"] == len(prices)
+        published["summary"]["n_claims"]
+        == published["study_results"]["headline"]["n"]
+        == len(prices)
     )
+    assert [q["mo"] for q in embedded["questions"]] == [r["p_outcome_market"] for r in rows]
+    assert [q["to"] for q in embedded["questions"]] == [r["p_outcome_archive"] for r in rows]
