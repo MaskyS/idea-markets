@@ -414,25 +414,37 @@ def _settings() -> list[dict[str, Any]]:
 
 
 def _robustness(paired: list[tuple[dict, dict]]) -> list[dict[str, Any]]:
-    """The headline comparison with the tweet consensus rebuilt under other Explorer settings.
+    """The headline comparison under each Explorer setting.
 
-    Needs the scored posts behind every headline checkpoint; without them it returns [].
+    A setting with the published parameters takes the frozen headline scores, so its row
+    matches the rest of the study. Every other setting rebuilds the tweet consensus from the
+    posts scored at each headline checkpoint (``rebuilt``). A published build drops posts that
+    are no longer public and records how many on the checkpoint (``withheld_posts``), so a
+    rebuild sees only what is left: ``incomplete_questions`` counts the questions with posts
+    missing, and is 0 for the published setting. Needs the scored posts behind every headline
+    checkpoint; without them it returns [].
     """
     samples = []
     for claim, headline in paired:
         posts = checkpoint_posts(claim, headline)
         if posts is None:
             return []
-        samples.append((claim["y"], headline["p_market"], posts, epoch_ms(headline["t"])))
+        samples.append((claim["y"], headline, posts, epoch_ms(headline["t"])))
     if not samples:
         return []
+    incomplete = sum(int(headline.get("withheld_posts") or 0) > 0 for _, headline, _, _ in samples)
     results = []
     for setting in _settings():
         params = {**DEFAULT_PARAMS, **setting["params"]}
+        rebuilt = params != DEFAULT_PARAMS
         rows = []
-        for y, q, posts, t_ms in samples:
-            signal = pool(posts, t_ms, params)
-            rows.append((y, published(signal["p"]), q, signal["n_authors"] > 0))
+        for y, headline, posts, t_ms in samples:
+            q = headline["p_market"]
+            if rebuilt:
+                signal = pool(posts, t_ms, params)
+                rows.append((y, published(signal["p"]), q, signal["n_authors"] > 0))
+            else:
+                rows.append((y, headline["p_tw_noecho"], q, headline["n_authors"] > 0))
         scores = _scores(rows)
         results.append(
             {
@@ -440,6 +452,8 @@ def _robustness(paired: list[tuple[dict, dict]]) -> list[dict[str, Any]]:
                 "label": setting["label"],
                 "kind": setting["kind"],
                 "params": params,
+                "rebuilt": rebuilt,
+                "incomplete_questions": incomplete if rebuilt else 0,
                 "n": scores["n"],
                 "archive_brier": scores["archive_brier"],
                 "archive_skill": 1 - scores["archive_brier"] / BASELINE_BRIER,

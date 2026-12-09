@@ -602,6 +602,20 @@ def _robust_section(results) -> tuple[str, dict[str, Any]]:
     lede = f"We scored the study again under {_plural(len(rows), 'setting')}."
     if any(r.get("kind") == "grid" for r in rows):
         lede += " They include every pairing of the voices and memory settings above."
+    # Reruns read only the posts still public; the published settings keep the study's scores.
+    incomplete = max((_int(r.get("incomplete_questions")) or 0 for r in rows), default=0)
+    missing = ""
+    if incomplete:
+        of = (
+            f"{incomplete} of the {next(iter(counts))} questions"
+            if same_n
+            else _plural(incomplete, "question")
+        )
+        missing = (
+            f'<p class="mt-note">For {of}, some posts the study read are no longer public. '
+            "Reruns under other settings go without them; the published settings keep the "
+            "study's own figures.</p>"
+        )
     title = ""
     if values:
         low, high = _pct(min(values)), _pct(max(values))
@@ -699,6 +713,7 @@ def _robust_section(results) -> tuple[str, dict[str, Any]]:
         head
         + f"""
   <p class="mt-lede">{lede}</p>
+  {missing}
   <figure class="mt-figure">
     {figure_title}
     <div id="mt-robust-chart" class="mt-chart" role="img" aria-label="Average chance the tweet consensus gave to what actually happened under each of {len(rows)} settings, next to the markets"></div>

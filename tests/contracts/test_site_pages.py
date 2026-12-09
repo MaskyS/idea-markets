@@ -476,6 +476,25 @@ def test_method_page_without_reruns_or_checks_still_renders():
     assert _method_data(bare)["voices"]
 
 
+def test_method_notes_reruns_missing_posts_that_are_no_longer_public():
+    view = Page(render_method(_results(), SUMMARY)).visible
+    assert "no longer public" not in view
+    rows = [{**r, "incomplete_questions": 0 if r["setting"] == "frozen" else 3} for r in ROBUSTNESS]
+    html = render_method({**_results(), "robustness": rows}, SUMMARY)
+    section = Page(html[html.index('id="robustness"') : html.index('id="release"')]).visible
+    assert (
+        "For 3 of the 110 questions, some posts the study read are no longer public. Reruns "
+        "under other settings go without them; the published settings keep the study's own "
+        "figures."
+    ) in section
+    # The published row is unchanged: the pipeline gives it the frozen scores.
+    assert _method_data(html)["groups"][0]["rows"][0] == {
+        "label": "Published settings",
+        "published": True,
+        "p": 0.509,
+    }
+
+
 def test_method_draws_only_the_calibration_bands_the_pipeline_supplies():
     calibration = {
         "market": [

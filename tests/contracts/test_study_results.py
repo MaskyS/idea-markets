@@ -488,7 +488,35 @@ def test_default_preset_reproduces_the_published_tweet_consensus():
     assert rows["moderate"]["params"]["tierMode"] == "all"
     assert rows["moderate"]["archive_brier"] == pytest.approx((0.4227**2 + 0.4457**2) / 2)
     assert rows["raw"]["archive_brier"] == pytest.approx((0.3475**2 + 0.4137**2) / 2)
+    # Nothing is withheld here, so every rerun is complete.
+    assert not default["rebuilt"] and rows["moderate"]["rebuilt"]
+    assert {row["incomplete_questions"] for row in rows.values()} == {0}
     assert json.loads(json.dumps(results, allow_nan=False)) == results
+
+
+PUBLISHED_SETTINGS = ("frozen", "grid-k0-2-hl-30")
+
+
+def test_published_setting_keeps_the_frozen_scores_when_posts_are_withheld():
+    claims = published_claims()
+    # A published build drops one contributor's post that is no longer public.
+    headline = claims[1]["headline"]
+    kept = [tw for tw in headline["tweets"] if tw["account_id"] != "a3"]
+    headline.update(tweets=kept, withheld_posts=len(headline["tweets"]) - len(kept))
+    # Rebuilt from what is left, the default setting would move 0.47 to the wrong side of 50%.
+    assert published(pool(kept, epoch_ms(headline["t"]))["p"]) == 0.5042
+    results = study_results(claims)
+    rows = {row["setting"]: row for row in results["robustness"]}
+    for setting in PUBLISHED_SETTINGS:
+        row = rows[setting]
+        assert not row["rebuilt"] and row["incomplete_questions"] == 0
+        assert row["archive_brier"] == results["headline"]["archive_brier"]
+        assert row["archive_brier"] == pytest.approx((0.4931**2 + 0.47**2) / 2)
+        assert row["archive_closer"] == results["headline"]["archive_closer"]
+        assert row["archive_mean_p_outcome"] == results["synthesis"]["mean_p_outcome"]["archive"]
+    others = [row for setting, row in rows.items() if setting not in PUBLISHED_SETTINGS]
+    assert len(others) == 13
+    assert all(row["rebuilt"] and row["incomplete_questions"] == 1 for row in others)
 
 
 DAY_MS = 86_400_000
