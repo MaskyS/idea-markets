@@ -106,7 +106,7 @@ def test_undated_and_future_quotes_stay_out_of_snapshot(snapshot):
     c["archive"]["as_of"] = "2026-12-10T00:00:00Z"
     text = ReadableSection(render_open_questions(snapshot)).visible
     assert not re.search(r"\b(?:19|77|34|99)(?:\.0+)?%", text)
-    assert "No quote" in text and "No estimate" in text
+    assert "No quote" in text and "No tweet consensus" in text
 
 
 def test_reversed_book_spread_is_sorted_and_zero_percent_is_valid(snapshot):
@@ -137,7 +137,59 @@ def test_near_matches_follow_exact_and_show_rule_before_expanding(snapshot):
     summary = html[html.index(near["title"]):].split("</summary>", 1)[0]
     assert "temporary approval &lt;extension&gt;" in summary
     assert "Polymarket" in summary and "Kalshi" in summary
-    assert "Qualifying posts supplied an estimate for 2 of 2 questions." in html
-    assert html.count('class="oq-strip"') == 1
+    assert "Posts gave a tweet consensus for 2 of the 2." in html
     snapshot["claims"] = []
     assert near["title"] in render_open_questions(snapshot)
+
+
+def _without_consensus(claim, i):
+    return {**claim, "id": f"quiet-{i}", "title": f"Quiet question {i}?",
+            "archive": {"status": "no_qualifying_evidence", "n_authors": 0, "n_posts": 0,
+                        "n_sampled": 4, "as_of": "2026-12-08T07:00:45Z"}}
+
+
+def test_consensus_first_and_the_rest_behind_one_count_line(snapshot):
+    estimated = snapshot["claims"][0]
+    snapshot["claims"] = [_without_consensus(estimated, 1), estimated, _without_consensus(estimated, 2)]
+    html = render_open_questions(snapshot)
+    assert html.count('<details class="oq-more">') == 1
+    more = html.index('<details class="oq-more">')
+    assert html.index(estimated["title"]) < more
+    assert "2 more questions have no tweet consensus yet" in html
+    assert more < html.index("Quiet question 1?") < html.index("Quiet question 2?")
+    assert "Posts gave a tweet consensus for 1 of the 3." in html
+
+
+def test_every_question_shows_openly_when_none_has_a_consensus(snapshot):
+    snapshot["claims"] = [_without_consensus(snapshot["claims"][0], i) for i in range(3)]
+    html = render_open_questions(snapshot)
+    assert '<details class="oq-more">' not in html
+    assert "No question has a tweet consensus yet." in html
+    assert html.count('<details class="oq-question">') == 3
+
+
+def test_fixed_venue_columns_and_whole_percents(snapshot):
+    claim = snapshot["claims"][0]
+    claim["venues"] = [
+        {"platform": "manifold", "polarity": 1, "url": "https://manifold.markets/x/launch",
+         "quote": {"probability": 0.0362, "observed_at": "2026-12-09T05:00:00Z", "basis": "amm probability"}},
+        {"platform": "polymarket", "polarity": 1, "url": "https://polymarket.com/event/launch",
+         "quote": {"probability": 0.055, "observed_at": "2026-12-09T05:30:00Z"}},
+    ]
+    claim["archive"]["p_yes"] = 0.47585
+    html = render_open_questions(snapshot)
+    header = html[html.index('class="oq-cols"'):]
+    assert header.index("Polymarket") < header.index("Kalshi") < header.index("Manifold") < header.index("Tweet consensus")
+    summary = html[html.index('<details class="oq-question">'):].split("</summary>", 1)[0]
+    cells = re.findall(r'<span class="oq-cell"><span class="oq-sr">(\w+): </span>(.*?)</span>(?=<span class="oq-cell)', summary)
+    assert [name for name, _ in cells] == ["Polymarket", "Kalshi", "Manifold"]
+    assert cells[0][1].startswith("6%") and "not listed" in cells[1][1] and cells[2][1].startswith("4%")
+    view = ReadableSection(html).visible
+    assert "48%" in view and "47.6" not in view and "5.5%" not in view and "3.6%" not in view
+    assert re.search(r"48%\s*3 accounts", view)
+    assert 'class="oq-title"' in summary
+
+
+def test_tiny_prices_never_round_to_a_false_zero(snapshot):
+    snapshot["claims"][0]["venues"][0]["quote"]["probability"] = 0.003
+    assert "&lt;1%" in render_open_questions(snapshot)
