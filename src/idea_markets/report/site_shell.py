@@ -88,10 +88,10 @@ def _footer(scorer: Mapping[str, Any] | None) -> str:
     note = ""
     if scorer and scorer.get("jev_model"):
         released = long_date(scorer.get("jev_release_utc"))
-        when = f", released {released}" if released else ""
+        when = f" (released {released})" if released else ""
         note = (
-            f"<p>Posts scored by the pinned model <code>{_e(scorer['jev_model'])}</code>{when}. "
-            '<a href="method.html#scorer">About the scorer</a></p>'
+            f"<p>Posts read by the AI model <code>{_e(scorer['jev_model'])}</code>{when}. "
+            '<a href="method.html#scorer">About the model</a></p>'
         )
     return (
         '<footer class="site-foot"><div class="site-foot-in">'
@@ -182,7 +182,7 @@ SHELL_CSS = r"""
 .site-skip:focus { left: 1rem; z-index: 20; background: var(--paper); padding: .35rem .6rem; }
 .site-head { border-bottom: 1px solid var(--rule); background: var(--paper); }
 .site-bar {
-  max-width: 1280px; margin: 0 auto; padding: .9rem 2rem .8rem;
+  max-width: 1280px; margin: 0 auto; padding: .75rem 2rem .65rem;
   display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem 2rem;
 }
 .site-name {
@@ -191,9 +191,10 @@ SHELL_CSS = r"""
 }
 .site-name:hover { color: var(--ink); }
 .site-name span { color: var(--ink-3); font-weight: 400; margin: 0 .2em; }
-.site-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.3; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 0 1rem; margin: 0 -.25rem; font-family: var(--sans); font-size: var(--fs-sm); line-height: 1.3; }
+/* Each link is at least 24 px tall and has room on both sides, so it is an easy target. */
 .site-nav a {
-  color: var(--ink-2); text-decoration: none; padding: .2rem 0;
+  color: var(--ink-2); text-decoration: none; padding: .3rem .25rem;
   border-bottom: 2px solid transparent;
 }
 .site-nav a:hover { color: var(--ink); border-bottom-color: var(--rule-strong); }
