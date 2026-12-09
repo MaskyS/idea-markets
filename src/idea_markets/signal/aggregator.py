@@ -25,6 +25,7 @@ FROZEN_HALF_LIFE_DAYS = 14.0
 DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v2"
 GROUNDED_DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v3"
 ELECTION_DIRECT_FORECAST_POLICY = "explorer-direct-forecasts-v4"
+REVIEWED_FORECAST_POLICY = "explorer-direct-forecasts-v5"
 ELECTION_CONTEST_VERSION = "election-contest-check-v2"
 CLAUSE_GROUNDING_VERSION = "jev-direct-clause-check-v2"
 FROZEN_EVIDENCE_POLICY = "study-spec-section-4"
@@ -53,7 +54,28 @@ def direct_candidate_exclusion(j):
     return None
 
 
-def direct_exclusion(j, *, require_clause_grounding=False, require_election_contest=False):
+FORECAST_REVIEW_VERSIONS = frozenset({"jev-election-evidence-v2", "prospective-disposition-v1"})
+
+
+def accepted_review(j):
+    receipt = j.forecast_review
+    if (
+        receipt is not None
+        and receipt.version in FORECAST_REVIEW_VERSIONS
+        and receipt.side
+        and j.echo_tier == EchoTier.NONE
+    ):
+        return receipt
+    return None
+
+
+def direct_exclusion(
+    j, *, require_clause_grounding=False, require_election_contest=False, use_forecast_review=False
+):
+    if use_forecast_review:
+        if accepted_review(j):
+            return None
+        require_election_contest = True
     reason = _baseline_direct_exclusion(j, require_clause_grounding or require_election_contest)
     if not require_election_contest:
         return reason
@@ -78,7 +100,9 @@ def direct_exclusion(j, *, require_clause_grounding=False, require_election_cont
     return reason
 
 
-def direct_standalone_context(j):
+def direct_standalone_context(j, *, use_forecast_review=False):
+    if use_forecast_review and accepted_review(j) and j.forecast_review.standalone:
+        return True
     receipt = j.election_contest
     return j.standalone_context or bool(
         receipt
@@ -180,6 +204,7 @@ def aggregate(
         DIRECT_FORECAST_POLICY,
         GROUNDED_DIRECT_FORECAST_POLICY,
         ELECTION_DIRECT_FORECAST_POLICY,
+        REVIEWED_FORECAST_POLICY,
     ):
         raise ValueError("unknown evidence policy")
     explorer = evidence_policy != FROZEN_EVIDENCE_POLICY
@@ -220,8 +245,11 @@ def aggregate(
                 explorer
                 and allow_standalone_replies
                 and (
-                    direct_standalone_context(j)
-                    if evidence_policy == ELECTION_DIRECT_FORECAST_POLICY
+                    direct_standalone_context(
+                        j, use_forecast_review=evidence_policy == REVIEWED_FORECAST_POLICY
+                    )
+                    if evidence_policy
+                    in (ELECTION_DIRECT_FORECAST_POLICY, REVIEWED_FORECAST_POLICY)
                     else j.standalone_context
                 )
             )
@@ -235,10 +263,12 @@ def aggregate(
             DIRECT_FORECAST_POLICY,
             GROUNDED_DIRECT_FORECAST_POLICY,
             ELECTION_DIRECT_FORECAST_POLICY,
+            REVIEWED_FORECAST_POLICY,
         ) and direct_exclusion(
             j,
             require_clause_grounding=evidence_policy == GROUNDED_DIRECT_FORECAST_POLICY,
             require_election_contest=evidence_policy == ELECTION_DIRECT_FORECAST_POLICY,
+            use_forecast_review=evidence_policy == REVIEWED_FORECAST_POLICY,
         ):
             continue
         echo = j.echo_tier != EchoTier.NONE
@@ -251,7 +281,15 @@ def aggregate(
         act = sum(j.act_probs.get(k, 0.0) for k in EVIDENCE_ACTS)
         if not 0 <= act <= 1 + 1e-5:
             raise ValueError("invalid forecast/evidence probability")
-        evidence = j.rel * min(1.0, act) * (1 - 0.5 * j.conditional)
+        relevance, direction = j.rel, j.direction
+        if evidence_policy == REVIEWED_FORECAST_POLICY and accepted_review(j):
+            review = j.forecast_review
+            relevance, act, direction = (
+                review.direct_relevance,
+                review.direct_act_weight,
+                review.direct_direction,
+            )
+        evidence = relevance * min(1.0, act) * (1 - 0.5 * j.conditional)
         cluster = j.copy_cluster_id or j.tweet_id
         if evidence <= 0 or cluster in seen:
             continue
@@ -260,7 +298,7 @@ def aggregate(
         if weight == 0:
             continue
         seen.add(cluster)
-        by_author[j.account_id].append((weight, j.direction))
+        by_author[j.account_id].append((weight, direction))
         used += 1
         if admitted_ids is not None:
             admitted_ids.append(j.tweet_id)

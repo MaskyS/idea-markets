@@ -3,6 +3,7 @@
   let checkpoints = 0;
   let comparisons = 0;
   let memberships = 0;
+  let reviewBoundaries = 0;
 
   function check(ok, location, metric) {
     if (!ok) throw new Error(location + " differs on " + metric);
@@ -11,6 +12,21 @@
   for (const claim of CLAIMS) {
     const posts = new Map(claim.tweets.map(post => [post.tweet_id, post]));
     check(posts.size === claim.tweets.length, claim.id, "unique post IDs");
+    const reviewed = new Set(claim.checkpoints.flatMap(point => point.contributing_ids));
+    for (const id of reviewed) {
+      const post = posts.get(id);
+      if (!post?.forecast_review?.side) continue;
+      const boundary = Date.parse(post.created_at) + 3600000;
+      const direct = { ...PARAMS, evidenceMode: "direct", echoMode: "noecho" };
+      const contributes = (at, params) => aggregateJS(claim.tweets, at, params).usedIds.has(id);
+      const location = claim.id + " / " + id;
+      check(!contributes(boundary - 1, direct), location, "admission before embargo");
+      check(contributes(boundary, direct), location, "admission at embargo");
+      if (post.context_tier === 2) {
+        check(!contributes(boundary, { ...direct, tierMode: "tier1" }), location, "full-context filter");
+      }
+      reviewBoundaries++;
+    }
     for (const point of claim.checkpoints) {
       checkpoints++;
       const time = Date.parse(point.t);
@@ -34,5 +50,5 @@
       }
     }
   }
-  return { claims: CLAIMS.length, checkpoints, probabilityComparisons: comparisons, membershipComparisons: memberships };
+  return { claims: CLAIMS.length, checkpoints, probabilityComparisons: comparisons, membershipComparisons: memberships, reviewedEmbargoBoundaries: reviewBoundaries };
 }

@@ -51,13 +51,14 @@ from idea_markets.retrieval.semantic import SemanticSearch
 from idea_markets.retrieval.supplement import supplement_selection
 from idea_markets.signal.aggregator import (
     DIRECT_FORECAST_POLICY,
-    GROUNDED_DIRECT_FORECAST_POLICY,
     ELECTION_DIRECT_FORECAST_POLICY,
-    direct_standalone_context,
     EXPLORER_EVIDENCE_POLICY,
     EXPLORER_HALF_LIFE_DAYS,
+    GROUNDED_DIRECT_FORECAST_POLICY,
+    REVIEWED_FORECAST_POLICY,
     aggregate,
     direct_exclusion,
+    direct_standalone_context,
     explorer_exclusion,
 )
 from idea_markets.stance.contract_terms import REVIEWED_YES_CONDITIONS
@@ -337,6 +338,8 @@ def _venue_quotes(
 
 def _scoring_tokens(judgment):
     tokens = judgment.input_tokens + judgment.output_tokens
+    if note := judgment.forecast_review:
+        tokens += note.input_tokens + note.output_tokens
     if e := judgment.election_contest:
         tokens += e.input_tokens + e.output_tokens
     pending = [judgment.confirmation]
@@ -358,6 +361,7 @@ def build_live_explorer(
     cohort_manifest: Path | None = None,
     clause_grounding: bool | None = None,
     election_contest: bool | None = None,
+    forecast_review: bool | None = None,
     max_tweets_per_claim: int = DEFAULT_SCORE_BUDGET,
     adaptive_budget: bool = False,
     election_candidates: bool = False,
@@ -375,10 +379,12 @@ def build_live_explorer(
     ch = ClickHouse()
     sem = SemanticSearch(cache_dir=output_dir / "semantic_cache") if use_semantic else None
     clause_grounding = cohort_manifest is not None if clause_grounding is None else clause_grounding
+    election_contest = cohort_manifest is not None and clause_grounding if election_contest is None else election_contest
     scorer = JevScorer(
         output_dir / "jev_cache", offline=False, workers=16, confirm_forecasts=True,
         ground_direct_clauses=clause_grounding,
-        check_election_contests=cohort_manifest is not None and clause_grounding if election_contest is None else election_contest,
+        check_election_contests=election_contest,
+        review_forecasts=cohort_manifest is not None and election_contest if forecast_review is None else forecast_review,
     )
 
     try:
@@ -651,7 +657,8 @@ def _build_claim(
                 "rel": j.rel,
                 "already_done": j.already_done,
                 "evidence_exclusion": explorer_exclusion(j.rel, j.act.value, j.already_done, j.direction),
-                "direct_exclusion": direct_exclusion(j, require_clause_grounding=direct_policy == GROUNDED_DIRECT_FORECAST_POLICY, require_election_contest=direct_policy == ELECTION_DIRECT_FORECAST_POLICY),
+                "direct_exclusion": direct_exclusion(j, require_clause_grounding=direct_policy == GROUNDED_DIRECT_FORECAST_POLICY, require_election_contest=direct_policy == ELECTION_DIRECT_FORECAST_POLICY, use_forecast_review=direct_policy == REVIEWED_FORECAST_POLICY),
+                **({"forecast_review": j.forecast_review.model_dump(mode="json",exclude_none=True)} if j.forecast_review else {}),
                 **({"election_contest": j.election_contest.model_dump(mode="json", exclude_none=True)} if j.election_contest else {}),
                 "confirmation": j.confirmation.model_dump(mode="json") if j.confirmation else None,
                 "act_weight": act_w,
@@ -663,7 +670,7 @@ def _build_claim(
                 "is_echo": j.echo_tier != EchoTier.NONE,
                 "context_tier": j.context_tier,
                 "standalone_context": j.standalone_context,
-                **({"direct_standalone_context": direct_standalone_context(j)} if direct_policy == ELECTION_DIRECT_FORECAST_POLICY else {}),
+                **({"direct_standalone_context": direct_standalone_context(j,use_forecast_review=direct_policy == REVIEWED_FORECAST_POLICY)} if direct_policy in (ELECTION_DIRECT_FORECAST_POLICY,REVIEWED_FORECAST_POLICY) else {}),
                 "copy_cluster_id": j.copy_cluster_id,
             }
         )
@@ -751,6 +758,8 @@ def _run_controls(
 
 
 def _direct_policy(scorer):
+    if getattr(scorer,"review_forecasts",False):
+        return REVIEWED_FORECAST_POLICY
     if getattr(scorer, "check_election_contests", False):
         return ELECTION_DIRECT_FORECAST_POLICY
     return GROUNDED_DIRECT_FORECAST_POLICY if getattr(scorer, "ground_direct_clauses", False) else DIRECT_FORECAST_POLICY
@@ -1854,7 +1863,19 @@ function inlineGlyph(platform, size=10, hollow=false) {
 }
 
 // Exact mirror of Python S6 one-author-one-vote causal aggregation (STUDY_SPEC §4)
+function acceptedForecastReview(tw) {
+  const check = tw.forecast_review;
+  return check?.side && ["jev-election-evidence-v2", "prospective-disposition-v1"].includes(check.version) && !tw.is_echo ? check : null;
+}
+
+function activeForecast(tw, params=PARAMS) {
+  const check = params.evidenceMode === "direct" && acceptedForecastReview(tw);
+  return check ? {rel: check.direct_relevance, direction: check.direct_direction, act: check.direct_act_weight}
+    : {rel: tw.rel, direction: tw.direction, act: tw.act_weight ?? (["own_forecast","primary_evidence"].includes(tw.act) ? 1 : 0)};
+}
+
 function evidenceReason(tw, params) {
+  if (params.evidenceMode === "direct" && tw.forecast_review?.side && !acceptedForecastReview(tw)) return "unverified forecast review";
   return params.evidenceMode === "direct" ? tw.direct_exclusion : tw.evidence_exclusion;
 }
 
@@ -1880,14 +1901,15 @@ function aggregateJS(tweets, tMs, params) {
     const twMs = Date.parse(tw.created_at);
     if (twMs > cutoff) continue;
     if (contextReason(tw, params)) continue;
-    if (evidenceReason(tw, params) || tw.rel < params.minRel) continue;
+    const active = activeForecast(tw, params);
+    if (evidenceReason(tw, params) || active.rel < params.minRel) continue;
     eligible++;
     if (tw.is_echo) echoes++;
     if (params.echoMode === "noecho" && tw.is_echo) continue;
     if (params.echoMode === "echo" && !tw.is_echo) continue;
-    const actW = tw.act_weight != null ? tw.act_weight : (tw.act === "own_forecast" || tw.act === "primary_evidence" ? 1.0 : 0.0);
+    const actW = active.act;
     const cond = tw.cond != null ? tw.cond : 0.0;
-    const ev = tw.rel * actW * (1 - 0.5 * cond);
+    const ev = active.rel * actW * (1 - 0.5 * cond);
     const cid = tw.copy_cluster_id || tw.tweet_id;
     if (ev <= 0 || seenCluster.has(cid)) continue;
     const ageDays = (tMs - twMs) / 86400000;
@@ -1899,7 +1921,7 @@ function aggregateJS(tweets, tMs, params) {
     if (!byAuthor.has(acct)) byAuthor.set(acct, { W: 0, num: 0 });
     const rec = byAuthor.get(acct);
     rec.W += w;
-    rec.num += w * tw.direction;
+    rec.num += w * active.direction;
     used++;
   }
 
@@ -2269,13 +2291,13 @@ function tweetExclusionReason(tw, cursorMs) {
   const context = contextReason(tw, PARAMS);
   if (context) return context;
   if (evidenceReason(tw, PARAMS)) return evidenceReason(tw, PARAMS);
-  if (tw.rel < PARAMS.minRel) return "below rel floor";
+  if (activeForecast(tw).rel < PARAMS.minRel) return "below rel floor";
   if (PARAMS.echoMode === "noecho" && tw.is_echo) return "market echo";
   if (PARAMS.echoMode === "echo" && !tw.is_echo) return "non-echo";
-  const actW = tw.act_weight != null ? tw.act_weight : 0;
+  const actW = activeForecast(tw).act;
   if (actW <= 0) return tw.act.replace(/_/g, " ");
   const ageDays = (cursorMs - twMs) / 86400000;
-  const weight = tw.rel * actW * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays);
+  const weight = activeForecast(tw).rel * actW * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays);
   if (weight === 0) return "negligible weight";
   return null;
 }
@@ -2349,7 +2371,7 @@ function renderInspector() {
   const cutoffMs = scrubTs - 3600000;
   const cutoffUTC = new Date(cutoffMs).toISOString().replace("T", " ").slice(0, 16) + " UTC";
   const availableAt = tw => Date.parse(tw.created_at) <= cutoffMs;
-  const aboveModelFloor = tw => tw.rel >= PARAMS.minRel && availableAt(tw);
+  const aboveModelFloor = tw => activeForecast(tw).rel >= PARAMS.minRel && availableAt(tw);
   const passesModel = tw => aboveModelFloor(tw) && !evidenceReason(tw, PARAMS);
   const bTwAt = c.accuracy_eligible === false ? null : Math.pow(sigAt.p - c.y, 2);
   const daysLeft = ((tMax - scrubTs) / 86400000).toFixed(1);
@@ -2437,17 +2459,17 @@ function renderInspector() {
   const tweetDots = c.tweets.map(tw => {
     const ms = Date.parse(tw.created_at);
     if (ms < tMin || ms > tMax) return "";
-    const tx = xOf(ms), ty = yStance(tw.direction), midY = yStance(0);
+    const tx = xOf(ms), ty = yStance(activeForecast(tw).direction), midY = yStance(0);
     const excl = reasonAt(tw);
     const isHl = tw.tweet_id === hoveredTweetId;
     if (excl) return `<circle class="tweet-dot" data-tid="${esc(tw.tweet_id)}" cx="${tx.toFixed(1)}" cy="${RUG_BOT + 8}" r="${isHl ? 4 : 2.3}" fill="#847d72"><title>${esc(tw.created_at.slice(0,10) + " · " + excl)}</title></circle>`;
-    const strokeCol = tw.is_echo ? "#B45309" : (tw.direction >= 0 ? "#157347" : "#B42318");
+    const strokeCol = tw.is_echo ? "#B45309" : (activeForecast(tw).direction >= 0 ? "#157347" : "#B42318");
     const fillCol = tw.is_echo ? "#F8F6F1" : strokeCol;
     const opacity = isHl ? 1 : 0.86;
     return `
       <line x1="${tx.toFixed(1)}" x2="${tx.toFixed(1)}" y1="${midY.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${strokeCol}" stroke-width="${isHl ? 2.2 : 1.1}" opacity="${opacity * 0.7}" />
       <circle class="tweet-dot" data-tid="${esc(tw.tweet_id)}" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="${isHl ? 5.8 : 3.6}" fill="${fillCol}" stroke="${strokeCol}" stroke-width="${tw.is_echo ? 1.8 : 1}" opacity="${opacity}">
-        <title>${tw.created_at.slice(0,10)} · dir ${signed(tw.direction,2)} · rel ${pct(tw.rel)} · ${tw.act}${excl ? ' ['+excl+']' : ''}&#10;${esc(tw.text.slice(0,140))}</title>
+        <title>${tw.created_at.slice(0,10)} · dir ${signed(activeForecast(tw).direction,2)} · rel ${pct(activeForecast(tw).rel)} · ${tw.act}${excl ? ' ['+excl+']' : ''}&#10;${esc(tw.text.slice(0,140))}</title>
       </circle>
     `;
   }).join("");
@@ -2516,6 +2538,7 @@ function renderInspector() {
   const adaptiveIds = new Set((c.retrieval?.bins || []).flatMap(bin => bin.adaptive_ids || []));
   const rowsByFilter = {
     available,
+    exclusion_review: available.filter(tw => tw.exclusion_review),
     reviewed_outside: available.filter(tw => !sigAt.usedIds.has(tw.tweet_id) &&
       (tw.candidate_review || tw.headline_review)?.label === "author forecast"),
     directional: available.filter(tw => overflowIds.has(tw.tweet_id)),
@@ -2527,8 +2550,8 @@ function renderInspector() {
     model: available.filter(passesModel),
     missing: available.filter(tw => contextReason(tw, PARAMS) && passesModel(tw)
       && (PARAMS.echoMode === "all" || (PARAMS.echoMode === "echo") === Boolean(tw.is_echo))),
-    yes: activePosts.filter(tw => tw.direction > 0),
-    no: activePosts.filter(tw => tw.direction < 0),
+    yes: activePosts.filter(tw => activeForecast(tw).direction > 0),
+    no: activePosts.filter(tw => activeForecast(tw).direction < 0),
     echo: available.filter(tw => tw.is_echo),
     snapshot: c.tweets,
   };
@@ -2548,14 +2571,14 @@ function renderInspector() {
     const ageDays = Math.max(0, (scrubTs - Date.parse(tw.created_at)) / 86400000);
     return {
       tw, available: availableAt(tw), contributing: sigAt.usedIds.has(tw.tweet_id),
-      weight: tw.rel * (tw.act_weight || 0) * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays),
+      weight: activeForecast(tw).rel * activeForecast(tw).act * (1 - 0.5 * (tw.cond || 0)) * Math.pow(2, -ageDays / PARAMS.halfLifeDays),
       termMatch: Math.max(0, ...groupMatches), hasContext: tw.context_tier === 1,
     };
   }
   const stream = rowsByFilter[effFilter].map(browsingRank).sort((a, b) =>
     b.available - a.available || b.contributing - a.contributing
     || (a.contributing && b.weight - a.weight) || b.termMatch - a.termMatch
-    || b.hasContext - a.hasContext || b.tw.rel - a.tw.rel
+    || b.hasContext - a.hasContext || activeForecast(b.tw).rel - activeForecast(a.tw).rel
     || b.tw.created_at.localeCompare(a.tw.created_at)).map(entry => entry.tw);
 
   const mktNoun = c.n_exact >= 2 ? `The ${c.n_exact} exact-match markets` : (PLAT[c.anchor_platform]?.label || c.anchor_platform);
@@ -2606,6 +2629,7 @@ function renderInspector() {
   if (rowsByFilter.election.length || effFilter === "election") filterTabs.push(["election", "Added by election search"]);
   if (rowsByFilter.directional.length || effFilter === "directional") filterTabs.push(["directional", "Additional directional matches"]);
   if (rowsByFilter.subject.length || effFilter === "subject") filterTabs.push(["subject", "Added by subject-name search"]);
+  if (rowsByFilter.exclusion_review.length || effFilter === "exclusion_review") filterTabs.push(["exclusion_review", "Audited calls"]);
   if (rowsByFilter.reviewed_outside.length || effFilter === "reviewed_outside") filterTabs.push(["reviewed_outside", "Reviewed forecasts outside estimate"]);
   if (rowsByFilter.missing.length || effFilter === "missing") filterTabs.push(["missing", "Excluded for context"]);
   if (rowsByFilter.echo.length || effFilter === "echo") filterTabs.push(["echo", "Possible market echoes"]);
@@ -2616,9 +2640,10 @@ function renderInspector() {
   const streamHtml = stream.length ? stream.map(tw => {
     const postedUTC = new Date(tw.created_at).toISOString();
     const excl = reasonAt(tw);
-    const wPct = Math.abs(tw.direction) * 50;
-    const left = tw.direction >= 0 ? 50 : 50 - wPct;
-    const col = tw.direction >= 0 ? "var(--yes)" : "var(--no)";
+    const applied = activeForecast(tw);
+    const wPct = Math.abs(applied.direction) * 50;
+    const left = applied.direction >= 0 ? 50 : 50 - wPct;
+    const col = applied.direction >= 0 ? "var(--yes)" : "var(--no)";
     const tagParts = [
       "First pass · " + esc(actLabel(tw.act)),
       esc(tw.channel) + " retrieval",
@@ -2636,6 +2661,8 @@ function renderInspector() {
       tagParts.push(esc(decision + " in whole-post check" + (probability == null ? "" : " · " + pct0(probability))));
     }
     const postReview = tw.candidate_review || tw.headline_review;
+    const policyReview = tw.exclusion_review;
+    const auditHtml = policyReview ? `<p class="tw-review"><strong>Default estimate audit · ${policyReview.expected_default ? "include" : "exclude"}</strong><br>${esc(policyReview.rationale)}</p>` : "";
     const conf = tw.confirmation;
     const basisLabels = {direct:"direct contract forecast", different_outcome:"different measure, event or date",
       scenario:"conditional scenario", attribution:"attributed to another source",
@@ -2685,6 +2712,23 @@ function renderInspector() {
       }
       if (tw.election_contest.sentence_sha256) requestKeys.push(["Named forecast sentence", tw.election_contest.sentence_sha256]);
     }
+    if (tw.forecast_review) {
+      const review = tw.forecast_review;
+      checks += review.side
+        ? "<p>Direct forecast review · " + esc(review.basis) + " · " + esc(review.side.toUpperCase()) +
+          ", directional weight " + signed(review.direct_direction, 2) + ", relevance weight " + pct0(review.direct_relevance) +
+          ", authorship weight " + pct0(review.direct_act_weight) + ".</p>"
+        : "<p>The additional forecast check abstained.</p>";
+      if (review.side && review.basis === "continued candidacy before nomination")
+        checks += "<p>The implied nomination call receives half directional weight. Model confidence describes the reading of the text.</p>";
+      if (review.phase) checks += "<p>" + esc(review.phase.description) + ' <a target="_blank" rel="noopener" href="' +
+        esc(review.phase.source) + '">Contemporaneous source</a> · available ' + esc(review.phase.available_utc.slice(0,10)) + " UTC.</p>";
+      for (const [name, reading] of Object.entries(review.checks || {})) {
+        checks += "<p>" + esc(name) + " · " + esc(reading.choice) + " (" + pct0(reading.probabilities[reading.choice]) + " model confidence)</p>";
+        requestKeys.push(["Forecast review " + esc(name), reading.request_sha256]);
+      }
+      requestKeys.push(["Forecast review inputs", review.input_sha256]);
+    }
     const decisionDetails = '<details class="tw-checks"><summary>Model checks and request IDs</summary>' +
       "<p>First pass · " + esc(actLabel(tw.act)) + ", relevance " + pct0(tw.rel) +
       ", stance " + signed(tw.direction, 2) + "</p>" + checks +
@@ -2692,7 +2736,7 @@ function renderInspector() {
     if (tw.is_echo) tagParts.push(`<span class="echo-tag">Possible market echo · ${esc(tw.echo_tier)}</span>`);
     if (excl) tagParts.push(`<span class="excl-tag">Excluded: ${esc(exclLabel(excl))}</span>`);
     else tagParts.unshift('<strong class="included-tag">Contributes to estimate</strong>');
-    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><time datetime="${postedUTC}"><strong>${postedUTC.slice(0, 10)}</strong>${postedUTC.slice(11, 16)} UTC</time></div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${postReview ? `<p class="tw-review"><strong>Independent AI review · ${esc(postReview.label)}</strong><br>${esc(postReview.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div>${decisionDetails}</div><div class="tw-gauge" title="First-pass directional score"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(tw.direction, 2)} ${tw.direction === 0 ? 'neutral' : tw.direction > 0 ? 'YES' : 'NO'}</span></div></div>`;
+    return `<div class="tw-item ${excl ? 'excluded' : ''} ${tw.tweet_id === hoveredTweetId ? 'hl' : ''}" data-tid="${esc(tw.tweet_id)}"><div class="tw-when"><time datetime="${postedUTC}"><strong>${postedUTC.slice(0, 10)}</strong>${postedUTC.slice(11, 16)} UTC</time></div><div class="tw-body">${tw.quoted_text ? `<div class="tw-parent">Quoted post: ${esc(tw.quoted_text)}</div>` : ''}${tw.parent_text ? `<div class="tw-parent">In reply to: ${esc(tw.parent_text)}</div>` : ''}<p class="tw-text">${esc(tw.text.trim())}</p>${auditHtml}${postReview && !policyReview ? `<p class="tw-review"><strong>Independent AI review · ${esc(postReview.label)}</strong><br>${esc(postReview.rationale)}</p>` : ""}<div class="tw-tags"><a href="https://x.com/i/status/${encodeURIComponent(tw.tweet_id)}">${tw.username ? "@"+esc(tw.username) : "Original post"}</a> · ${tagParts.join(" · ")}</div>${decisionDetails}</div><div class="tw-gauge" title="Directional score in the selected evidence view"><div class="gauge-bar"><div class="gauge-mid"></div><div class="gauge-fill" style="left:${left}%;width:${wPct}%;background:${col}"></div></div><span style="color:${col}">${signed(applied.direction, 2)} ${applied.direction === 0 ? 'neutral' : applied.direction > 0 ? 'YES' : 'NO'}</span></div></div>`;
   }).join("") : `<p style="color:var(--ink-3);padding:1rem .4rem;font-size:.86rem">${availableCount ? "No posts match this filter. All scored by cutoff shows the available posts and their scoring decisions." : "No scored posts were published by the selected evidence cutoff."}</p>`;
 
   el.innerHTML = `
@@ -2774,6 +2818,7 @@ function renderInspector() {
       </div>
     </div>
 
+    ${rowsByFilter.exclusion_review.length ? `<p class="retrieval-info">At this checkpoint, <strong>${rowsByFilter.exclusion_review.filter(tw => sigAt.usedIds.has(tw.tweet_id)).length} of ${rowsByFilter.exclusion_review.length} independently reviewed calls</strong> contribute under your settings. Select <strong>Audited calls</strong> to see the reason for each decision. <a href="https://github.com/MaskyS/idea-markets/blob/main/BIDEN_EXCLUSIONS.md">Read the exclusion audit</a>.</p>` : ""}
     <section class="evidence-flow" aria-label="Post selection at the current checkpoint">
       <h3>From search to score</h3>${c.retrieval?.election_added || c.retrieval?.supplemental_added ? `<p class="retrieval-info">In the full search window, ${c.retrieval.registered_scored ?? c.retrieval.v2_scored} posts came from the original search${c.retrieval.supplemental_added ? ", " + c.retrieval.supplemental_added + " more from the subject-name search" : ""}${electionIds.size ? ", " + electionIds.size + " more from the electoral contest search" : ""}. The counts below use the selected date.</p>` : ""}${flowRows}
     </section>

@@ -1,4 +1,138 @@
 {
+  "summary": {
+    "generated_at": "2026-12-09T03:51:53.430330+00:00",
+    "jev_model": "jev-1.14.0",
+    "jev_release_utc": "2026-10-14T00:00:00Z",
+    "archive_cutoff_utc": "2026-11-22T07:11:27Z",
+    "bin_width_days": 30,
+    "explorer_half_life_days": 30.0,
+    "recency_sensitivity": {
+      "direct": {
+        "covered_questions": 18,
+        "contributing_posts": 72,
+        "median_post_age_days": 84.6,
+        "adjacent_post_intervals": 54,
+        "median_days_between_posts": 13.0,
+        "half_lives": {
+          "14": {
+            "total_directional_mass": 10.745108900854795,
+            "median_prior_share": 0.9508850993729225
+          },
+          "30": {
+            "total_directional_mass": 14.335249789750547,
+            "median_prior_share": 0.9252256042246345
+          },
+          "60": {
+            "total_directional_mass": 18.569575555096723,
+            "median_prior_share": 0.900368454945127
+          }
+        }
+      },
+      "broad": {
+        "covered_questions": 35,
+        "contributing_posts": 302,
+        "median_post_age_days": 89.0,
+        "adjacent_post_intervals": 267,
+        "median_days_between_posts": 6.4,
+        "half_lives": {
+          "14": {
+            "total_directional_mass": 18.7365833708379,
+            "median_prior_share": 0.958206692108878
+          },
+          "30": {
+            "total_directional_mass": 26.92688801525666,
+            "median_prior_share": 0.9345216576394466
+          },
+          "60": {
+            "total_directional_mass": 36.824798632361734,
+            "median_prior_share": 0.9068454050548292
+          }
+        }
+      }
+    },
+    "corpus_stats": {
+      "total_tweets": 25625509,
+      "non_rt_tweets": 21475391,
+      "accounts": 2730,
+      "archive_accounts": 432,
+      "non_archive_accounts": 2298,
+      "clean_window_tweets": 1127684,
+      "market_aware_accounts_2026_pct": 38.2,
+      "reply_share_pct": 67.0,
+      "reply_parent_present_pct": 21.5
+    },
+    "domains": [
+      {
+        "key": "ai_ml",
+        "label": "AI & Models"
+      },
+      {
+        "key": "tech_startups",
+        "label": "Tech & Companies"
+      },
+      {
+        "key": "crypto",
+        "label": "Crypto"
+      },
+      {
+        "key": "science_health",
+        "label": "Science & Health"
+      },
+      {
+        "key": "macro_finance",
+        "label": "Macro & Fed"
+      },
+      {
+        "key": "us_politics",
+        "label": "US Politics"
+      },
+      {
+        "key": "geopolitics",
+        "label": "Geopolitics"
+      }
+    ],
+    "n_claims": 70,
+    "n_active": 18,
+    "n_clean": 9,
+    "n_multi_venue": 28,
+    "n_multi_exact": 9,
+    "n_three_venue": 6,
+    "by_domain": {
+      "ai_ml": 10,
+      "tech_startups": 10,
+      "crypto": 10,
+      "science_health": 10,
+      "macro_finance": 10,
+      "us_politics": 10,
+      "geopolitics": 10
+    },
+    "by_platform": {
+      "polymarket": 50,
+      "kalshi": 18,
+      "manifold": 36
+    },
+    "by_anchor_platform": {
+      "polymarket": 44,
+      "kalshi": 6,
+      "manifold": 20
+    },
+    "by_grade": {
+      "anchor": 70,
+      "A_exact": 8,
+      "A_invertible": 1,
+      "B_shifted": 25
+    },
+    "polarity_conflicts": [],
+    "total_tweets_scored": 6285,
+    "total_echo_tweets": 227,
+    "echo_rate": 0.036,
+    "total_jev_tokens": 10105821,
+    "est_jev_cost_usd": 0.4244,
+    "n_accuracy_eligible": 69,
+    "mean_brier_market": 0.1723,
+    "mean_brier_tw": 0.2454,
+    "mean_brier_diff": -0.0731
+  },
   "claims": [
     {
       "id": "kalshi:TIKTOKBAN-24DEC31",
@@ -470,7 +604,7 @@
       "claim_scored": "The YES contract is \"Bans\" for the question \"Will TikTok be banned by December 31, 2024?\". This contract will pay YES.",
       "native_yes_condition": "The US federal TikTok ban must take effect under the December 2024 deadline. A prohibition on transactions with ByteDance/TikTok or on maintaining or distributing TikTok qualifies.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-11-29T05:00:00+00:00",
@@ -10045,7 +10179,7 @@
       "claim_scored": "The answer to \"Kamala Harris wins the popular vote?\" will be YES.",
       "native_yes_condition": "Kamala Harris receives the most votes nationwide in the 2024 US presidential election. A tie is broken alphabetically by last name.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-01-10T00:00:03+00:00",
@@ -16932,7 +17066,7 @@
       "claim_scored": "The answer to \"US government shutdown Saturday?\" will be YES.",
       "native_yes_condition": "By January 31, 2026 at 11:59 PM ET, the US Office of Personnel Management announces another federal shutdown due to a lapse in appropriations. A partial shutdown counts.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-11-14T00:00:06+00:00",
@@ -20020,7 +20154,7 @@
       "claim_scored": "The answer to \"Will the Democratic Party control the House after the 2026 Midterm elections?\" will be YES.",
       "native_yes_condition": "Democrats win a majority of voting seats in the US House in the 2026 midterms, including qualifying runoffs. With no majority, the party of the first elected Speaker controls the chamber.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-07-19T00:00:09+00:00",
@@ -46065,7 +46199,7 @@
       "claim_scored": "The answer to \"2024 August hottest on record?\" will be YES.",
       "native_yes_condition": "The first release of NASA GISTEMP's global land-ocean temperature anomaly for August 2024 is strictly higher than every earlier August. A tie is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-08-02T00:00:01+00:00",
@@ -48241,7 +48375,7 @@
       "claim_scored": "The answer to \"Will the Democratic Party control the Senate after the 2026 Midterm elections?\" will be YES.",
       "native_yes_condition": "Democrats win a Senate voting-seat majority after the 2026 US midterms, or half the seats plus the vice presidency. Residual ambiguity uses the first selected president pro tempore's affiliation. Qualifying runoffs count.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-07-19T00:00:09+00:00",
@@ -76316,7 +76450,7 @@
       "claim_scored": "The answer to \"Will GPT-5 be released by July 31?\" will be YES.",
       "native_yes_condition": "OpenAI publicly releases GPT-5 or a recognized GPT-4 successor by July 31, 2025 at 11:59 PM ET. An open beta or rolling public waitlist qualifies. Private access and GPT-4.5 do not qualify.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-04-17T00:00:06+00:00",
@@ -84339,7 +84473,7 @@
       "claim_scored": "The answer to \"Will there be no change in Fed interest rates after the October 2026 meeting?\" will be YES.",
       "native_yes_condition": "The October 27–28, 2026 FOMC decision puts the upper bound of the federal funds target range in the no-change bracket relative to its premeeting level. Nonstandard changes are rounded to the nearest 25 basis points under the venue rules.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-06-19T00:00:21+00:00",
@@ -88037,7 +88171,7 @@
       "claim_scored": "The answer to \"US bank failure in April?\" will be YES.",
       "native_yes_condition": "The FDIC lists a US bank with a closing date from April 1 through April 30, 2024.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-04-03T00:00:03+00:00",
@@ -89652,7 +89786,7 @@
       "claim_scored": "The answer to \"Will Donald Trump win the 2024 US Presidential Election?\" will be YES.",
       "native_yes_condition": "Donald Trump wins the presidency in the 2024 US election. The contract uses agreement of AP, Fox News and NBC, or the inauguration if their calls differ.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-01-05T00:00:03+00:00",
@@ -119361,7 +119495,7 @@
       "claim_scored": "The answer to \"Will Claude Fable 5 be restored for US customers by July 1?\" will be YES.",
       "native_yes_condition": "By July 1, 2026 at 11:59 PM ET Anthropic publicly restores US customer access to Claude Fable 5, Claude Mythos or a confirmed equivalent. Open beta or a public rolling waitlist qualifies; closed private access alone is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-06-14T00:00:13+00:00",
@@ -125018,7 +125152,7 @@
       "claim_scored": "The answer to \"Will Tesla launch a driverless Robotaxi service before July?\" will be YES.",
       "native_yes_condition": "By June 30, 2025 at 11:59 PM ET the general public can summon and ride a Tesla taxi without a human actively driving onboard or remotely. Invite-only tests, driver-seat safety drivers, demos and private FSD software alone are insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-05-30T00:00:07+00:00",
@@ -126959,7 +127093,7 @@
       "claim_scored": "The answer to \"Lighter market cap (FDV) >$2B one day after launch?\" will be YES.",
       "native_yes_condition": "Lighter launches a swappable token by December 31, 2025 at 11:59 PM ET, and 24 hours after launch its fully diluted valuation is strictly above $2 billion on the most liquid price source.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-06-27T00:00:07+00:00",
@@ -128657,7 +128791,7 @@
       "claim_scored": "The answer to \"Ethereum all time high in 2024?\" will be YES.",
       "native_yes_condition": "An ETH/USDT 30-minute candle high on Binance exceeds $4,868 by December 31, 2024 at 11:59 PM ET, with a fallback to credible sources if Binance is unavailable.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-02-13T00:00:02+00:00",
@@ -131763,7 +131897,7 @@
       "claim_scored": "The answer to \"Will Bitcoin reach $200,000 by December 31, 2025?\" will be YES.",
       "native_yes_condition": "A Binance BTC/USDT one-minute candle high reaches at least $200,000 between December 30, 2024 at 8 PM ET and December 31, 2025 at 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-12-31T00:00:04+00:00",
@@ -138001,7 +138135,7 @@
       "claim_scored": "The answer to \"Will Bitcoin hit $100K in 2024?\" will be YES.",
       "native_yes_condition": null,
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-01-02T08:16:39.969000+00:00",
@@ -147591,7 +147725,7 @@
       "claim_scored": "The answer to \"Will 2025 be the hottest year on record?\" will be YES.",
       "native_yes_condition": "The first release of NASA's 2025 annual global land-ocean temperature anomaly exceeds every previous year in that series. Later revisions do not change the result.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-01-01T00:00:04+00:00",
@@ -150254,7 +150388,7 @@
       "claim_scored": "The answer to \"Will there be less than 16 named storms during Atlantic Hurricane Season?\" will be YES.",
       "native_yes_condition": "NOAA names fewer than 16 storms in the 2024 Atlantic season, June 1–November 30. A storm formed earlier counts if active during the season.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-05-07T00:00:02+00:00",
@@ -152651,7 +152785,7 @@
       "claim_scored": "The answer to \"Will Argentina dollarize in 2024?\" will be YES.",
       "native_yes_condition": "Argentina actually begins a US-dollar peg or adopts USD as legal tender during 2024 ET. The peg may be other than one-to-one. An announcement alone is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-01-20T00:00:03+00:00",
@@ -153940,7 +154074,7 @@
       "claim_scored": "The answer to \"US x Iran permanent peace deal by June 15, 2026?\" will be YES.",
       "native_yes_condition": "By June 15, 2026 at 11:59 PM ET, Iran and the United States both sign, formally adopt or publicly confirm an agreement to end military hostilities on a lasting basis. A temporary ceasefire or ongoing talks alone are insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-05-16T00:00:19+00:00",
@@ -155673,7 +155807,7 @@
       "claim_scored": "The answer to \"US strikes Iran by February 28, 2026?\" will be YES.",
       "native_yes_condition": "By February 28, 2026 ET, a qualifying US air, drone or missile strike impacts Iranian territory or an official Iranian embassy or consulate after the market opens.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-01-20T00:00:11+00:00",
@@ -159556,7 +159690,7 @@
       "claim_scored": "The answer to \"Will Flávio Bolsonaro win the 2026 Brazilian presidential election?\" will be YES.",
       "native_yes_condition": "Flávio Bolsonaro wins the 2026 Brazilian presidency, including a possible second round.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-11-19T00:00:24+00:00",
@@ -161911,7 +162045,7 @@
       "claim_scored": "The answer to \"Will OpenAI release a new frontier model on December 11?\" will be YES.",
       "native_yes_condition": "OpenAI next releases a new general-purpose frontier model to the public on December 11, 2025 ET. Open beta or a public rolling waitlist qualifies. Specialized or cost-optimized variants alone are insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-12-09T00:00:24+00:00",
@@ -162711,7 +162845,7 @@
       "claim_scored": "The answer to \"Will Anthropic's market cap be less than $1.25T at market close on IPO day?\" will be YES.",
       "native_yes_condition": "Anthropic IPOs by December 31, 2027 at 11:59 PM ET and its market capitalization at the first trading day's closing price is strictly below $1.25 trillion. Private round valuations and the IPO opening price measure different things.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2026-06-02T00:00:09+00:00",
@@ -168482,7 +168616,7 @@
       "claim_scored": "The YES contract is \"OpenAI\" for the question \"Will OpenAI or Anthropic IPO first?\". This contract will pay YES.",
       "native_yes_condition": "OpenAI is the first of OpenAI and Anthropic to confirm an IPO, before January 1, 2040.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-08-07T04:00:00+00:00",
@@ -181330,7 +181464,7 @@
       "claim_scored": "The answer to \"Will Polymarket US go live in 2025?\" will be YES.",
       "native_yes_condition": "By December 31, 2025 at 11:59 PM ET a public real-money trade takes place on a regulated designated contract market operated by Polymarket.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-07-23T00:00:09+00:00",
@@ -183676,7 +183810,7 @@
       "claim_scored": "The answer to \"Tesla launches unsupervised full self driving (FSD) by June 30?\" will be YES.",
       "native_yes_condition": "By June 30, 2026 at 11:59 PM ET Tesla publicly releases unsupervised FSD on public roads through a generally accessible ride service, vehicle sale or update. It cannot require a human driver or occupant to continuously supervise.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-07-22T00:00:09+00:00",
@@ -189117,7 +189251,7 @@
       "claim_scored": "The answer to \"Will Saudi Aramco be the second-largest company in the world by market cap on November 30?\" will be YES.",
       "native_yes_condition": "Saudi Aramco ranks second among companies worldwide by market capitalization at market close on November 30, 2025.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-10-14T00:00:16+00:00",
@@ -189583,7 +189717,7 @@
       "claim_scored": "The answer to \"Will Bitcoin reach $87,500 in October?\" will be YES.",
       "native_yes_condition": "During October 2026 ET, the final high of at least one Binance BTC/USDT one-minute candle is $87,500 or higher.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2026-10-02T00:00:21+00:00",
@@ -190992,7 +191126,7 @@
       "claim_scored": "The answer to \"Will the LK-99 room temp, ambient pressure superconductivity pre-print replicate before 2025?\" will be YES.",
       "native_yes_condition": null,
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-07-25T20:53:13.221000+00:00",
@@ -198244,7 +198378,7 @@
       "claim_scored": "The answer to \"Global heat increase between 1.22°C and 1.24°C for 2024?\" will be YES.",
       "native_yes_condition": "The first release of NASA's 2024 annual global land-ocean temperature anomaly is between 1.22°C and 1.24°C inclusive.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-08-29T00:00:02+00:00",
@@ -199550,7 +199684,7 @@
       "claim_scored": "The answer to \"Will Trump nominate Kevin Warsh as the next Fed chair?\" will be YES.",
       "native_yes_condition": "By December 31, 2026 at 11:59 PM ET Donald Trump's next formal nomination message to the US Senate for Fed chair names Kevin Warsh. An acting appointment alone is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-08-06T00:00:09+00:00",
@@ -200698,7 +200832,7 @@
       "claim_scored": "The answer to \"Will Crude Oil (CL) hit (HIGH) $100 by end of March?\" will be YES.",
       "native_yes_condition": "On a trading day through the last trading day of March 2026 the official CME settlement price for active-month CL crude oil futures reaches at least $100. Intraday highs, Brent prices and spot prices are different measurements.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-03-01T00:00:41+00:00",
@@ -204880,7 +205014,7 @@
       "claim_scored": "The answer to \"Will Likud win the most seats in the 2026 Israeli legislative election?\" will be YES.",
       "native_yes_condition": "Likud wins the most Knesset seats in Israel's 2026 legislative election. Ties use valid votes for the list, then alphabetical order.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-05-02T00:00:13+00:00",
@@ -206499,7 +206633,7 @@
       "claim_scored": "The answer to \"Will Student List – Students Win win the most seats in the 2026 Serbian parliamentary election?\" will be YES.",
       "native_yes_condition": "Student List – Students Win takes the most seats in the 2026 Serbian National Assembly election. Ties use valid votes received, then alphabetical order.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-09-22T00:00:19+00:00",
@@ -207478,7 +207612,7 @@
       "claim_scored": "The YES contract is \"Before Jan 1, 2026\" for the question \"Will Google release Gemini 3.0 before Jan 2026?\". This contract will pay YES.",
       "native_yes_condition": "Google publicly releases Gemini 3.0 before January 1, 2026. A paid tier qualifies; a closed beta does not.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-06-25T04:00:00+00:00",
@@ -216329,7 +216463,7 @@
       "claim_scored": "The answer to \"Will OpenAI’s AI Video model Sora be available to the public in 2024?\" will be YES.",
       "native_yes_condition": "OpenAI makes its Sora video model available to the public in 2024, on a free or paid basis. Invite-only access is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-02-15T23:11:17.530000+00:00",
@@ -225641,7 +225775,7 @@
       "claim_scored": "The answer to \"Will the EU AI Act enter into force by end of 2024?\" will be YES.",
       "native_yes_condition": "The EU Artificial Intelligence Act enters into force by the end of 2024, Brussels time. The contract distinguishes entry into force from approval or publication.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2023-02-05T22:58:06.022000+00:00",
@@ -230452,7 +230586,7 @@
       "claim_scored": "The answer to \"80% on SWE-Bench Verified by Jan 1 2025\" will be YES.",
       "native_yes_condition": "Someone publicly announces a result of at least 80% on SWE-Bench Verified by January 1, 2025.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-08-06T04:47:17.881000+00:00",
@@ -232098,7 +232232,7 @@
       "claim_scored": "The answer to \"Will the 400B+ open source Llama 3 model rank higher than GPT-4-Turbo-2024-04-09 on the lmsys leaderboard?\" will be YES.",
       "native_yes_condition": "Seven days after the first open-source Llama 3 model with 400B or more parameters appears on the LMSYS leaderboard, it ranks above GPT-4-Turbo-2024-04-09. That Llama model must be released in 2024.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2023-08-28T14:56:33.044000+00:00",
@@ -253219,7 +253353,7 @@
       "claim_scored": "The answer to \"Chopsticks catch SpaceX's 7th Starship Super Heavy?\" will be YES.",
       "native_yes_condition": "During the seventh Starship launch, the orbital tower chopsticks catch and support the Super Heavy booster without it falling or causing catastrophic damage. The launch must occur by June 30, 2025, 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-11-21T00:00:03+00:00",
@@ -255689,7 +255823,7 @@
       "claim_scored": "The answer to \"Will Apple sell 500,000 units of Vision Pro in 2024?\" will be YES.",
       "native_yes_condition": "Apple sells at least 500,000 Vision Pro units worldwide in calendar 2024.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-12-18T13:23:25.658000+00:00",
@@ -263091,7 +263225,7 @@
       "claim_scored": "The answer to \"Will Bluesky have 50 million users by September 2025? (~triple what it is mid-November)\" will be YES.",
       "native_yes_condition": "Bluesky reaches 50 million users by September 2025 using the bsky.jazco.dev account statistics.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-11-14T09:19:29.599000+00:00",
@@ -267007,7 +267141,7 @@
       "claim_scored": "The answer to \"Will the \"Nintendo Switch 2\" be revealed in January?\" will be YES.",
       "native_yes_condition": "Nintendo reveals its next-generation Switch system by January 31, 2025 at 11:59 PM PST. Official imagery or a render of the new system and an official name must appear in a major announcement.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-01-01T14:38:09.031000+00:00",
@@ -268086,7 +268220,7 @@
       "claim_scored": "The answer to \"Will Cruise or Waymo open their services to everyone in SF by end of 2023?\" will be YES.",
       "native_yes_condition": "By December 31, 2023, Cruise or Waymo allows the public in San Francisco to order its ride-hailing service. Public access in any part of the city qualifies.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-04-25T19:13:30.578000+00:00",
@@ -269651,7 +269785,7 @@
       "claim_scored": "The answer to \"Ethereum ETF approved by May 31?\" will be YES.",
       "native_yes_condition": "The US SEC approves any spot Ethereum ETF by May 31, 2024 at 11:59:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-01-10T00:00:03+00:00",
@@ -269669,10 +269803,12 @@
         "venue_brier": {
           "polymarket": 0.81
         },
-        "p_tw_noecho": 0.5,
-        "p_tw_all": 0.5,
+        "p_tw_noecho": 0.4803,
+        "p_tw_all": 0.4803,
         "broader_p_tw_noecho": 0.5099,
-        "contributing_ids": [],
+        "contributing_ids": [
+          "1784598710346821771"
+        ],
         "broader_contributing_ids": [
           "1758232196903473559",
           "1758273265313747028",
@@ -269685,31 +269821,31 @@
         ],
         "broader_n_tweets": 8,
         "broader_n_authors": 2,
-        "n_authors": 0,
-        "n_eff": 0.0,
-        "n_tweets": 0,
+        "n_authors": 1,
+        "n_eff": 1.0,
+        "n_tweets": 1,
         "echo_share": 0.0,
         "brier_market": 0.81,
-        "brier_tw": 0.25,
-        "brier_diff": 0.56,
-        "logloss_diff": 1.6086,
+        "brier_tw": 0.2701,
+        "brier_diff": 0.5399,
+        "logloss_diff": 1.5684,
         "clean": false,
         "recency_sensitivity": {
           "direct": {
             "14": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.12629384046054004,
+              "prior_share": 0.9753635190663995,
+              "p_archive": 0.48768175953319975
             },
             "30": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.20516118699646077,
+              "prior_share": 0.9605850463365103,
+              "p_archive": 0.48029252316825516
             },
             "60": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.25367762036462,
+              "prior_share": 0.9517142773699514,
+              "p_archive": 0.4758571386849757
             }
           },
           "broad": {
@@ -269838,10 +269974,12 @@
           "venue_brier": {
             "polymarket": 0.8372
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.4772,
+          "p_tw_all": 0.4772,
           "broader_p_tw_noecho": 0.5098,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1784598710346821771"
+          ],
           "broader_contributing_ids": [
             "1758232196903473559",
             "1758273265313747028",
@@ -269854,14 +269992,14 @@
           ],
           "broader_n_tweets": 8,
           "broader_n_authors": 2,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.8372,
-          "brier_tw": 0.25,
-          "brier_diff": 0.5872,
-          "logloss_diff": 1.771,
+          "brier_tw": 0.2733,
+          "brier_diff": 0.564,
+          "logloss_diff": 1.7244,
           "clean": false
         },
         {
@@ -269875,10 +270013,12 @@
           "venue_brier": {
             "polymarket": 0.81
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.4803,
+          "p_tw_all": 0.4803,
           "broader_p_tw_noecho": 0.5099,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1784598710346821771"
+          ],
           "broader_contributing_ids": [
             "1758232196903473559",
             "1758273265313747028",
@@ -269891,31 +270031,31 @@
           ],
           "broader_n_tweets": 8,
           "broader_n_authors": 2,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.81,
-          "brier_tw": 0.25,
-          "brier_diff": 0.56,
-          "logloss_diff": 1.6086,
+          "brier_tw": 0.2701,
+          "brier_diff": 0.5399,
+          "logloss_diff": 1.5684,
           "clean": false,
           "recency_sensitivity": {
             "direct": {
               "14": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.12629384046054004,
+                "prior_share": 0.9753635190663995,
+                "p_archive": 0.48768175953319975
               },
               "30": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.20516118699646077,
+                "prior_share": 0.9605850463365103,
+                "p_archive": 0.48029252316825516
               },
               "60": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.25367762036462,
+                "prior_share": 0.9517142773699514,
+                "p_archive": 0.4758571386849757
               }
             },
             "broad": {
@@ -271693,7 +271833,37 @@
           "rel": 0.7,
           "already_done": 0.03,
           "evidence_exclusion": null,
-          "direct_exclusion": "contract position unclear",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "prospective-disposition-v1",
+            "input_sha256": "3f582fe94df57f4c9040eeb51cf2273f2a275e443c041dff8ed234385b08b54d",
+            "side": "no",
+            "basis": "spot ETF decision in a prospective assertion",
+            "standalone": true,
+            "checks": {
+              "premise": {
+                "request_sha256": "61f6137200bbd2ee7ebff2b5f5df27e5fa5410f74f9d8584c2b5db984ffbfe95",
+                "choice": "asserted",
+                "probabilities": {
+                  "asserted": 0.86,
+                  "conditional_or_other": 0.14
+                }
+              },
+              "context": {
+                "request_sha256": "466dd85273112b95ba249e530f31cd6eeecbd65d902bd05a6d10230bf0469fd2",
+                "choice": "self_contained",
+                "probabilities": {
+                  "self_contained": 0.95,
+                  "dependent": 0.05
+                }
+              }
+            },
+            "direct_direction": -0.6699999999999999,
+            "direct_relevance": 0.7,
+            "direct_act_weight": 0.88,
+            "input_tokens": 1077,
+            "output_tokens": 73
+          },
           "confirmation": {
             "clause_grounding": null,
             "version": "jev-direct-forecast-v2",
@@ -271745,7 +271915,7 @@
           "is_echo": false,
           "context_tier": 2,
           "standalone_context": false,
-          "direct_standalone_context": false,
+          "direct_standalone_context": true,
           "copy_cluster_id": "1784598710346821771",
           "scored_text_sha256": "d5f4073fb1a0d89047cdb77f058f750ca28f272da4b007cd2a54784c96d06fac"
         },
@@ -272421,7 +272591,7 @@
       "claim_scored": "The answer to \"Will Satoshi move any Bitcoin in 2025?\" will be YES.",
       "native_yes_condition": "A wallet identified by Arkham Intel Explorer as belonging to Satoshi Nakamoto shows an outflow or swap by December 31, 2025, 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-07-15T00:00:08+00:00",
@@ -274110,7 +274280,7 @@
       "claim_scored": "The answer to \"Will USDC flip USDT in market cap in 2024?\" will be YES.",
       "native_yes_condition": "USDC's daily market capitalization exceeds USDT's on at least one day from January 1 through December 31, 2024, according to CoinGecko historical data.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-01-18T00:00:02+00:00",
@@ -275561,7 +275731,7 @@
       "claim_scored": "The answer to \"SBF convicted of a felony before 2026\" will be YES.",
       "native_yes_condition": "Sam Bankman-Fried is convicted of a felony before 2026. A guilty plea or a verdict in absentia qualifies. An overseas conviction must be equivalent to a US felony.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2022-10-05T12:06:13.345000+00:00",
@@ -278234,7 +278404,7 @@
       "claim_scored": "The answer to \"Will Trump launch a coin before the election?\" will be YES.",
       "native_yes_condition": "Conclusive evidence establishes Donald Trump's involvement in deploying a new token by November 4, 2024, 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-06-18T19:41:14.579000+00:00",
@@ -287996,7 +288166,7 @@
       "claim_scored": "The answer to \"Confirmed case of monkeypox in US by Aug 31?\" will be YES.",
       "native_yes_condition": "A confirmed clade I mpox case in US territory is reported between August 10 and August 31, 2024, by 11:59 PM ET on August 31.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-08-15T20:03:16.580000+00:00",
@@ -289718,7 +289888,7 @@
       "claim_scored": "The answer to \"Will the WHO declare a Public Health Emergency of International Concern for H5N1 influenza before 2024?\" will be YES.",
       "native_yes_condition": "The World Health Organization declares a Public Health Emergency of International Concern for H5N1 influenza before 2024.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-01-26T13:05:37.861000+00:00",
@@ -291780,7 +291950,7 @@
       "claim_scored": "The answer to \"Will the Chandrayaan-3 lunar lander successfully land on the moon?\" will be YES.",
       "native_yes_condition": "The Chandrayaan-3 lander lands on the Moon and can send telemetry after landing.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2023-07-09T01:26:00.166000+00:00",
@@ -292701,7 +292871,7 @@
       "claim_scored": "The answer to \"Will there be at least 1,000 measles cases in the U.S. by February 28, 2026?\" will be YES.",
       "native_yes_condition": "The CDC's 2026 US measles total reaches at least 1,000 cases by February 28, 2026, at 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2026-01-28T00:00:30+00:00",
@@ -294552,7 +294722,7 @@
       "claim_scored": "The answer to \"Will Artemis 2 return to Earth with all of its crew alive?\" will be YES.",
       "native_yes_condition": "Artemis II returns to Earth with its entire crew alive. Cancellation before launch is void.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2023-12-17T23:58:18.064000+00:00",
@@ -297773,7 +297943,7 @@
       "claim_scored": "The YES contract is \"Starts\" for the question \"Will there be a recession by the end of 2024?\". This contract will pay YES.",
       "native_yes_condition": "The US Bureau of Economic Analysis records two consecutive quarters of negative GDP growth in 2023 or 2024, evaluated by the advance estimate for 2024 Q4.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-07-07T04:00:00+00:00",
@@ -299662,7 +299832,7 @@
       "claim_scored": "The answer to \"US inflation >0.3% from March to April 2024?\" will be YES.",
       "native_yes_condition": "US seasonally adjusted CPI-U rises by more than 0.3% from March to April 2024, according to the Bureau of Labor Statistics.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-04-12T00:00:03+00:00",
@@ -305202,7 +305372,7 @@
       "claim_scored": "The answer to \"Will the Port of Baltimore reopen in April?\" will be YES.",
       "native_yes_condition": "Port activities officially resume in Baltimore at some point during April 2024, Eastern time. An announcement of a future reopening is insufficient.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-04-01T00:00:02+00:00",
@@ -306439,7 +306609,7 @@
       "claim_scored": "The answer to \"Will the Bank of Japan have a negative interest rate again before the end of 2025?\" will be YES.",
       "native_yes_condition": "The Bank of Japan's interest rate becomes negative again before the end of 2025.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-03-19T18:30:41.525000+00:00",
@@ -311524,7 +311694,7 @@
       "claim_scored": "The answer to \"Will Gold close at $3,200 or more at the end of 2025?\" will be YES.",
       "native_yes_condition": "The COMEX Gold Continuous Contract closes at $3,200 or more per troy ounce at its final 2025 market close.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2025-01-01T00:00:04+00:00",
@@ -330680,7 +330850,7 @@
       "claim_scored": "The YES contract is \"Zohran Mamdani\" for the question \"Will a representative of the Democratic party win the NYC Mayor race in 2025?\". This contract will pay YES.",
       "native_yes_condition": "A Democratic Party representative is sworn in as mayor pursuant to the November 4, 2025 New York City mayoral election.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-11-10T05:00:00+00:00",
@@ -337119,7 +337289,7 @@
       "claim_scored": "The answer to \"Will Donald Trump be convicted of a felony before the 2024 presidential election? [ACX 2024]\" will be YES.",
       "native_yes_condition": "Before November 5, 2024, a court in the United States convicts Donald Trump of a felony. The creator follows Metaculus question 20786.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2024-01-01T13:32:43.427000+00:00",
@@ -337139,41 +337309,43 @@
           "manifold": 0.1163,
           "polymarket": 0.093
         },
-        "p_tw_noecho": 0.5,
-        "p_tw_all": 0.5,
+        "p_tw_noecho": 0.5591,
+        "p_tw_all": 0.5591,
         "broader_p_tw_noecho": 0.5472,
-        "contributing_ids": [],
+        "contributing_ids": [
+          "1792679185627918558"
+        ],
         "broader_contributing_ids": [
           "1783565152522039656",
           "1792679185627918558"
         ],
         "broader_n_tweets": 2,
         "broader_n_authors": 2,
-        "n_authors": 0,
-        "n_eff": 0.0,
-        "n_tweets": 0,
+        "n_authors": 1,
+        "n_eff": 1.0,
+        "n_tweets": 1,
         "echo_share": 0.0,
         "brier_market": 0.1163,
-        "brier_tw": 0.25,
-        "brier_diff": -0.1337,
-        "logloss_diff": -0.2759,
+        "brier_tw": 0.1944,
+        "brier_diff": -0.078,
+        "logloss_diff": -0.1642,
         "clean": false,
         "recency_sensitivity": {
           "direct": {
             "14": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.6202210346181632,
+              "prior_share": 0.889644725572559,
+              "p_archive": 0.5551776372137205
             },
             "30": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.6706012055180778,
+              "prior_share": 0.8817407218011534,
+              "p_archive": 0.5591296390994234
             },
             "60": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.6939103803430555,
+              "prior_share": 0.8781311376556566,
+              "p_archive": 0.5609344311721717
             }
           },
           "broad": {
@@ -337331,41 +337503,43 @@
             "manifold": 0.1163,
             "polymarket": 0.093
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5591,
+          "p_tw_all": 0.5591,
           "broader_p_tw_noecho": 0.5472,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1792679185627918558"
+          ],
           "broader_contributing_ids": [
             "1783565152522039656",
             "1792679185627918558"
           ],
           "broader_n_tweets": 2,
           "broader_n_authors": 2,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.1163,
-          "brier_tw": 0.25,
-          "brier_diff": -0.1337,
-          "logloss_diff": -0.2759,
+          "brier_tw": 0.1944,
+          "brier_diff": -0.078,
+          "logloss_diff": -0.1642,
           "clean": false,
           "recency_sensitivity": {
             "direct": {
               "14": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.6202210346181632,
+                "prior_share": 0.889644725572559,
+                "p_archive": 0.5551776372137205
               },
               "30": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.6706012055180778,
+                "prior_share": 0.8817407218011534,
+                "p_archive": 0.5591296390994234
               },
               "60": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.6939103803430555,
+                "prior_share": 0.8781311376556566,
+                "p_archive": 0.5609344311721717
               }
             },
             "broad": {
@@ -346269,7 +346443,38 @@
           "rel": 0.89,
           "already_done": 0.02,
           "evidence_exclusion": null,
-          "direct_exclusion": "contract position unclear",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "prospective-disposition-v1",
+            "input_sha256": "597491c428b5951d26649bd3df8642b47e6b99d80592b220d2e1b57ed0d07ebc",
+            "side": "yes",
+            "basis": "criminal verdict in a prospective assertion",
+            "standalone": false,
+            "checks": {
+              "commitment": {
+                "request_sha256": "256b517cc3c8223ef3d90245e574410647997de3e4468723f56c07692eada1d3",
+                "choice": "endorsed",
+                "probabilities": {
+                  "endorsed": 0.99,
+                  "other": 0.01
+                }
+              },
+              "side": {
+                "request_sha256": "6e949e3d56efd0e934152bcc3f8fd8adc895461ab075e2155b580ad9e22aa534",
+                "choice": "yes",
+                "probabilities": {
+                  "yes": 0.89,
+                  "no": 0.0,
+                  "unclear": 0.11
+                }
+              }
+            },
+            "direct_direction": 0.8674999999999999,
+            "direct_relevance": 0.89,
+            "direct_act_weight": 1.0,
+            "input_tokens": 1311,
+            "output_tokens": 76
+          },
           "confirmation": {
             "clause_grounding": null,
             "version": "jev-direct-forecast-v2",
@@ -349920,7 +350125,7 @@
       "claim_scored": "The answer to \"Will Joe Biden win the 2024 Democratic Presidential Nomination?\" will be YES.",
       "native_yes_condition": "Joe Biden wins the 2024 Democratic Party nomination for US president. A subsequent replacement before election day does not change the nomination decision.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-01-14T00:00:02+00:00",
@@ -349940,13 +350145,17 @@
           "polymarket": 0.3782,
           "manifold": 0.5162
         },
-        "p_tw_noecho": 0.6023,
-        "p_tw_all": 0.6147,
+        "p_tw_noecho": 0.6669,
+        "p_tw_all": 0.6757,
         "broader_p_tw_noecho": 0.5805,
         "contributing_ids": [
+          "1774422547339358288",
           "1806712928986378387",
           "1806753229180465599",
-          "1808539571346681874"
+          "1807846020002525453",
+          "1808539571346681874",
+          "1811570051813671010",
+          "1812142785887420482"
         ],
         "broader_contributing_ids": [
           "1752854274391031977",
@@ -349964,31 +350173,31 @@
         ],
         "broader_n_tweets": 12,
         "broader_n_authors": 10,
-        "n_authors": 2,
-        "n_eff": 1.87,
-        "n_tweets": 3,
-        "echo_share": 0.4,
+        "n_authors": 6,
+        "n_eff": 4.96,
+        "n_tweets": 7,
+        "echo_share": 0.222,
         "brier_market": 0.3782,
-        "brier_tw": 0.3628,
-        "brier_diff": 0.0155,
-        "logloss_diff": 0.0324,
+        "brier_tw": 0.4448,
+        "brier_diff": -0.0666,
+        "logloss_diff": -0.1449,
         "clean": false,
         "recency_sensitivity": {
           "direct": {
             "14": {
-              "directional_mass": 1.0235804492285008,
-              "prior_share": 0.8300710917939843,
-              "p_archive": 0.5849644541030078
+              "directional_mass": 2.040097694522272,
+              "prior_share": 0.7102174169955593,
+              "p_archive": 0.6448912915022204
             },
             "30": {
-              "directional_mass": 1.2861467257479469,
-              "prior_share": 0.7953998241116593,
-              "p_archive": 0.6023000879441703
+              "directional_mass": 2.506262428075961,
+              "prior_share": 0.6661104708114531,
+              "p_archive": 0.6669447645942734
             },
             "60": {
-              "directional_mass": 1.361059943963489,
-              "prior_share": 0.7860325235175458,
-              "p_archive": 0.6069837382412271
+              "directional_mass": 2.817241364200846,
+              "prior_share": 0.6396118230271822,
+              "p_archive": 0.6801940884864089
             }
           },
           "broad": {
@@ -350056,10 +350265,12 @@
             "polymarket": 0.7656,
             "manifold": 0.8962
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5472,
+          "p_tw_all": 0.5472,
           "broader_p_tw_noecho": 0.5267,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1774422547339358288"
+          ],
           "broader_contributing_ids": [
             "1752854274391031977",
             "1765531629240320136",
@@ -350067,14 +350278,14 @@
           ],
           "broader_n_tweets": 3,
           "broader_n_authors": 3,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.7656,
-          "brier_tw": 0.25,
-          "brier_diff": 0.5156,
-          "logloss_diff": 1.3857,
+          "brier_tw": 0.2994,
+          "brier_diff": 0.4662,
+          "logloss_diff": 1.2866,
           "clean": false
         },
         {
@@ -350090,10 +350301,12 @@
             "polymarket": 0.801,
             "manifold": 0.9195
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5168,
+          "p_tw_all": 0.5168,
           "broader_p_tw_noecho": 0.5322,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1774422547339358288"
+          ],
           "broader_contributing_ids": [
             "1752854274391031977",
             "1765531629240320136",
@@ -350102,14 +350315,14 @@
           ],
           "broader_n_tweets": 4,
           "broader_n_authors": 4,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.801,
-          "brier_tw": 0.25,
-          "brier_diff": 0.551,
-          "logloss_diff": 1.5599,
+          "brier_tw": 0.2671,
+          "brier_diff": 0.5339,
+          "logloss_diff": 1.5257,
           "clean": false
         },
         {
@@ -350125,12 +350338,14 @@
             "polymarket": 0.6084,
             "manifold": 0.3283
           },
-          "p_tw_noecho": 0.5975,
-          "p_tw_all": 0.6264,
+          "p_tw_noecho": 0.6285,
+          "p_tw_all": 0.6533,
           "broader_p_tw_noecho": 0.591,
           "contributing_ids": [
+            "1774422547339358288",
             "1806712928986378387",
-            "1806753229180465599"
+            "1806753229180465599",
+            "1807846020002525453"
           ],
           "broader_contributing_ids": [
             "1752854274391031977",
@@ -350144,14 +350359,14 @@
           ],
           "broader_n_tweets": 8,
           "broader_n_authors": 7,
-          "n_authors": 2,
-          "n_eff": 2.0,
-          "n_tweets": 2,
-          "echo_share": 0.5,
+          "n_authors": 4,
+          "n_eff": 3.22,
+          "n_tweets": 4,
+          "echo_share": 0.333,
           "brier_market": 0.6084,
-          "brier_tw": 0.3569,
-          "brier_diff": 0.2515,
-          "logloss_diff": 0.604,
+          "brier_tw": 0.3951,
+          "brier_diff": 0.2133,
+          "logloss_diff": 0.5236,
           "clean": false
         },
         {
@@ -350167,13 +350382,17 @@
             "polymarket": 0.3782,
             "manifold": 0.5162
           },
-          "p_tw_noecho": 0.6023,
-          "p_tw_all": 0.6147,
+          "p_tw_noecho": 0.6669,
+          "p_tw_all": 0.6757,
           "broader_p_tw_noecho": 0.5805,
           "contributing_ids": [
+            "1774422547339358288",
             "1806712928986378387",
             "1806753229180465599",
-            "1808539571346681874"
+            "1807846020002525453",
+            "1808539571346681874",
+            "1811570051813671010",
+            "1812142785887420482"
           ],
           "broader_contributing_ids": [
             "1752854274391031977",
@@ -350191,31 +350410,31 @@
           ],
           "broader_n_tweets": 12,
           "broader_n_authors": 10,
-          "n_authors": 2,
-          "n_eff": 1.87,
-          "n_tweets": 3,
-          "echo_share": 0.4,
+          "n_authors": 6,
+          "n_eff": 4.96,
+          "n_tweets": 7,
+          "echo_share": 0.222,
           "brier_market": 0.3782,
-          "brier_tw": 0.3628,
-          "brier_diff": 0.0155,
-          "logloss_diff": 0.0324,
+          "brier_tw": 0.4448,
+          "brier_diff": -0.0666,
+          "logloss_diff": -0.1449,
           "clean": false,
           "recency_sensitivity": {
             "direct": {
               "14": {
-                "directional_mass": 1.0235804492285008,
-                "prior_share": 0.8300710917939843,
-                "p_archive": 0.5849644541030078
+                "directional_mass": 2.040097694522272,
+                "prior_share": 0.7102174169955593,
+                "p_archive": 0.6448912915022204
               },
               "30": {
-                "directional_mass": 1.2861467257479469,
-                "prior_share": 0.7953998241116593,
-                "p_archive": 0.6023000879441703
+                "directional_mass": 2.506262428075961,
+                "prior_share": 0.6661104708114531,
+                "p_archive": 0.6669447645942734
               },
               "60": {
-                "directional_mass": 1.361059943963489,
-                "prior_share": 0.7860325235175458,
-                "p_archive": 0.6069837382412271
+                "directional_mass": 2.817241364200846,
+                "prior_share": 0.6396118230271822,
+                "p_archive": 0.6801940884864089
               }
             },
             "broad": {
@@ -351558,6 +351777,37 @@
           "already_done": 0.04,
           "evidence_exclusion": "other speech act",
           "direct_exclusion": "other speech act",
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "af8b142c3bf39a1f0572f29efc1d87a416b522184d6fc437e0fc991ec31bb118",
+            "standalone": false,
+            "checks": {
+              "author": {
+                "request_sha256": "bd3036630e9e47248233751e47bdb086df1fbb02be028cc97dea74586a7941df",
+                "choice": "other",
+                "probabilities": {
+                  "nomination_yes": 0.01,
+                  "nomination_no": 0.08,
+                  "stays": 0.03,
+                  "exits": 0.09,
+                  "other": 0.79
+                }
+              },
+              "evidence": {
+                "request_sha256": "a7a3b1813ac29c6a80e0e39e481b6275e23dbe2ba78946110dbd8531f74a5379",
+                "choice": "insufficient",
+                "probabilities": {
+                  "explicit_yes": 0.0,
+                  "explicit_no": 0.03,
+                  "implied_yes": 0.0,
+                  "implied_no": 0.01,
+                  "insufficient": 0.96
+                }
+              }
+            },
+            "input_tokens": 1494,
+            "output_tokens": 126
+          },
           "confirmation": null,
           "act_weight": 0.08,
           "cond": 0.51,
@@ -352089,7 +352339,61 @@
           "rel": 0.9,
           "already_done": 0.47,
           "evidence_exclusion": "other speech act",
-          "direct_exclusion": "other speech act",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "544f794a9ab16940cd358f2e4d67dc04c2bf40c17341262ab37c5da31ad028dd",
+            "side": "yes",
+            "basis": "explicit nomination",
+            "standalone": true,
+            "checks": {
+              "author": {
+                "request_sha256": "f437f9d84b2b577b4c71c2688d3639ea77915f0e392cd7050ee01deb7602ebd1",
+                "choice": "nomination_yes",
+                "probabilities": {
+                  "nomination_yes": 0.85,
+                  "nomination_no": 0.0,
+                  "stays": 0.07,
+                  "exits": 0.0,
+                  "other": 0.08
+                }
+              },
+              "evidence": {
+                "request_sha256": "47252f14702e60b09e37d33bd61e00b043f5f4febe7b7938ee70c0a48a4f5a66",
+                "choice": "explicit_yes",
+                "probabilities": {
+                  "explicit_yes": 0.49,
+                  "explicit_no": 0.0,
+                  "implied_yes": 0.2,
+                  "implied_no": 0.0,
+                  "insufficient": 0.31
+                }
+              },
+              "procedure": {
+                "request_sha256": "80922ee80a18462c96e7732b53d36b0692c32d45570c6fffd9c1a4299b0b9035",
+                "choice": "ahead",
+                "probabilities": {
+                  "ahead": 1.0,
+                  "complete": 0.0,
+                  "unspecified": 0.0
+                }
+              },
+              "forecast": {
+                "request_sha256": "af48af5b29c5818e9f5f03f7061e753434dea2880c683aba3df2425d8a3e3c5e",
+                "choice": "yes",
+                "probabilities": {
+                  "yes": 0.99,
+                  "no": 0.0,
+                  "other": 0.01
+                }
+              }
+            },
+            "direct_direction": 0.95,
+            "direct_relevance": 0.99,
+            "direct_act_weight": 0.85,
+            "input_tokens": 2442,
+            "output_tokens": 207
+          },
           "confirmation": null,
           "act_weight": 0.34,
           "cond": 0.05,
@@ -352100,7 +352404,7 @@
           "is_echo": false,
           "context_tier": 2,
           "standalone_context": false,
-          "direct_standalone_context": false,
+          "direct_standalone_context": true,
           "copy_cluster_id": "1774422547339358288",
           "scored_text_sha256": "fdd6f15970f5d15558da455bf341f46f75b87f218d229254bba4323c50c70c5d"
         },
@@ -352716,6 +353020,37 @@
           "already_done": 0.88,
           "evidence_exclusion": "already decided",
           "direct_exclusion": "already decided",
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "e092111186569c119d6409d2bfc53f23105a263607f94b8e71fb300d6e0867dd",
+            "standalone": false,
+            "checks": {
+              "author": {
+                "request_sha256": "602530a86dfd3028e7cdf279befcf1531e50ac3f0ded73a10292049c3def2c05",
+                "choice": "other",
+                "probabilities": {
+                  "nomination_yes": 0.15,
+                  "nomination_no": 0.0,
+                  "stays": 0.02,
+                  "exits": 0.0,
+                  "other": 0.83
+                }
+              },
+              "evidence": {
+                "request_sha256": "d362e772113e02be0ad5c00b9edac39e5e7e7ad8fb769694eaa1f3c4dcc021e9",
+                "choice": "insufficient",
+                "probabilities": {
+                  "explicit_yes": 0.15,
+                  "explicit_no": 0.0,
+                  "implied_yes": 0.08,
+                  "implied_no": 0.0,
+                  "insufficient": 0.77
+                }
+              }
+            },
+            "input_tokens": 1440,
+            "output_tokens": 126
+          },
           "confirmation": null,
           "act_weight": 0.08,
           "cond": 0.06,
@@ -353728,7 +354063,52 @@
           "rel": 0.81,
           "already_done": 0.03,
           "evidence_exclusion": null,
-          "direct_exclusion": "author forecast unconfirmed",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "3ce473b66089e4729163e28bcef8d7e59c513988c3571783e1076eff2f719e51",
+            "side": "yes",
+            "basis": "continued candidacy before nomination",
+            "phase": {
+              "candidate": "Joe Biden",
+              "party": "Democratic",
+              "cycle": 2024,
+              "status": "pledged_majority_formal_vote_pending",
+              "available_utc": "2024-06-29T12:00:00+00:00",
+              "description": "The candidate has enough pledged delegates. The formal roll call remains ahead, and pledged delegates are expected to support the candidate unless the candidate leaves. The votes are not irrevocable.",
+              "source": "https://ottawa.citynews.ca/2024/06/28/heres-why-it-would-be-tough-for-democrats-to-replace-joe-biden-on-the-presidential-ticket/"
+            },
+            "standalone": true,
+            "checks": {
+              "author": {
+                "request_sha256": "63613417c1aa759a72f23d4270a830fd03ad9c77c368910eb34feed97fdab98b",
+                "choice": "stays",
+                "probabilities": {
+                  "nomination_yes": 0.02,
+                  "nomination_no": 0.0,
+                  "stays": 0.97,
+                  "exits": 0.0,
+                  "other": 0.01
+                }
+              },
+              "evidence": {
+                "request_sha256": "7afc542afe3b20155e533270c1303e36bb1c1d5e5a2f506919632a46bf00af5d",
+                "choice": "implied_yes",
+                "probabilities": {
+                  "explicit_yes": 0.16,
+                  "explicit_no": 0.0,
+                  "implied_yes": 0.78,
+                  "implied_no": 0.0,
+                  "insufficient": 0.06
+                }
+              }
+            },
+            "direct_direction": 0.5,
+            "direct_relevance": 0.9400000000000001,
+            "direct_act_weight": 0.97,
+            "input_tokens": 1418,
+            "output_tokens": 126
+          },
           "confirmation": {
             "clause_grounding": null,
             "version": "jev-direct-forecast-v2",
@@ -353807,7 +354187,7 @@
           "is_echo": false,
           "context_tier": 2,
           "standalone_context": false,
-          "direct_standalone_context": false,
+          "direct_standalone_context": true,
           "copy_cluster_id": "1807846020002525453",
           "scored_text_sha256": "9ae7d10c7f1a89c16d31a0eb5e72a3c3fe6b16509eb51a543bd2424dadadaed9"
         },
@@ -354633,7 +355013,52 @@
           "rel": 0.38,
           "already_done": 0.03,
           "evidence_exclusion": "low relevance",
-          "direct_exclusion": "low relevance",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "d00651b03caa6de63f6f35d0d92ddb93ce45764cd65dafd5c38cb55d994a4af4",
+            "side": "yes",
+            "basis": "continued candidacy before nomination",
+            "phase": {
+              "candidate": "Joe Biden",
+              "party": "Democratic",
+              "cycle": 2024,
+              "status": "pledged_majority_formal_vote_pending",
+              "available_utc": "2024-07-04T12:00:00+00:00",
+              "description": "3,894 delegates are pledged to the candidate. 1,968 votes are needed on the first ballot. The formal roll call remains ahead. Delegates retain discretion.",
+              "source": "https://www.factcheck.org/2024/07/qa-how-biden-can-be-replaced-as-the-democratic-nominee/"
+            },
+            "standalone": true,
+            "checks": {
+              "author": {
+                "request_sha256": "06da0050ed1e391e4c12f196529c5d50fc3ccd84d27bcfa35e6c31a0b7af893c",
+                "choice": "stays",
+                "probabilities": {
+                  "nomination_yes": 0.0,
+                  "nomination_no": 0.0,
+                  "stays": 1.0,
+                  "exits": 0.0,
+                  "other": 0.0
+                }
+              },
+              "evidence": {
+                "request_sha256": "fe803ebb63e3a4d765e9c4497ba4501165b39dfe1984bc4214b794bdae50f7c3",
+                "choice": "implied_yes",
+                "probabilities": {
+                  "explicit_yes": 0.07,
+                  "explicit_no": 0.0,
+                  "implied_yes": 0.74,
+                  "implied_no": 0.0,
+                  "insufficient": 0.19
+                }
+              }
+            },
+            "direct_direction": 0.5,
+            "direct_relevance": 0.81,
+            "direct_act_weight": 1.0,
+            "input_tokens": 1408,
+            "output_tokens": 126
+          },
           "election_contest": {
             "version": "election-contest-check-v2",
             "method_version": "jev-election-contest-v1",
@@ -354672,7 +355097,7 @@
           "is_echo": false,
           "context_tier": 2,
           "standalone_context": false,
-          "direct_standalone_context": false,
+          "direct_standalone_context": true,
           "copy_cluster_id": "1811570051813671010",
           "scored_text_sha256": "ab1ce1f9298ced177842510515c0b1a60c7dcc31db0206d37a738ac8fa944373"
         },
@@ -354691,7 +355116,69 @@
           "rel": 0.32,
           "already_done": 0.03,
           "evidence_exclusion": "low relevance",
-          "direct_exclusion": "low relevance",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "00680c6908ff2c3ded9c31d591b96025ac1da3c7b2d3a58cda51907f8e0ea353",
+            "side": "yes",
+            "basis": "continued candidacy before nomination",
+            "phase": {
+              "candidate": "Joe Biden",
+              "party": "Democratic",
+              "cycle": 2024,
+              "status": "pledged_majority_formal_vote_pending",
+              "available_utc": "2024-07-04T12:00:00+00:00",
+              "description": "3,894 delegates are pledged to the candidate. 1,968 votes are needed on the first ballot. The formal roll call remains ahead. Delegates retain discretion.",
+              "source": "https://www.factcheck.org/2024/07/qa-how-biden-can-be-replaced-as-the-democratic-nominee/"
+            },
+            "standalone": true,
+            "checks": {
+              "author": {
+                "request_sha256": "fdd284e8d7a321590ec0f19024291570a1182c60cc5016db91e8c1440d0e4a12",
+                "choice": "stays",
+                "probabilities": {
+                  "nomination_yes": 0.01,
+                  "nomination_no": 0.01,
+                  "stays": 0.68,
+                  "exits": 0.03,
+                  "other": 0.27
+                }
+              },
+              "evidence": {
+                "request_sha256": "0d164f881f492569091ef68638e24ce974108aba85a262cd46741f1c5df7273d",
+                "choice": "insufficient",
+                "probabilities": {
+                  "explicit_yes": 0.04,
+                  "explicit_no": 0.02,
+                  "implied_yes": 0.28,
+                  "implied_no": 0.03,
+                  "insufficient": 0.63
+                }
+              },
+              "assertion": {
+                "request_sha256": "cfe2cfc47a24286ee6451c68dccf8cd02c55fb5d25a61f5176e574ce4291985f",
+                "choice": "asserted",
+                "probabilities": {
+                  "asserted": 0.99,
+                  "other": 0.01
+                }
+              },
+              "action": {
+                "request_sha256": "151cac6eee269d537d99799a9af55f2c5b5ebd5c27b3a2431c8dc8b6a9ce78a4",
+                "choice": "remain",
+                "probabilities": {
+                  "remain": 0.99,
+                  "leave": 0.0,
+                  "unclear": 0.01
+                }
+              }
+            },
+            "direct_direction": 0.5,
+            "direct_relevance": 0.99,
+            "direct_act_weight": 0.99,
+            "input_tokens": 2283,
+            "output_tokens": 201
+          },
           "confirmation": null,
           "act_weight": 0.24000000000000002,
           "cond": 0.05,
@@ -354702,7 +355189,7 @@
           "is_echo": false,
           "context_tier": 2,
           "standalone_context": false,
-          "direct_standalone_context": false,
+          "direct_standalone_context": true,
           "copy_cluster_id": "1812142785887420482",
           "scored_text_sha256": "63900b7d5776d6f475ed58012535c85ba5e3fd440c066cd04af59be9e70a6739"
         }
@@ -358786,7 +359273,7 @@
       "claim_scored": "The answer to \"Will the Trump immunity case be decided unanimously by the Supreme Court?\" will be YES.",
       "native_yes_condition": "Every participating Supreme Court justice signs the majority opinion in the Trump immunity case. Recused or otherwise nonparticipating justices are excluded.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-02-28T22:43:06.664000+00:00",
@@ -360593,7 +361080,7 @@
       "claim_scored": "The answer to \"Will Jim Jordan be the next speaker of the US House of Representatives?\" will be YES.",
       "native_yes_condition": "Jim Jordan is elected the next Speaker of the US House of Representatives.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2023-10-06T04:01:10.113000+00:00",
@@ -362482,7 +362969,7 @@
       "claim_scored": "The answer to \"Will Sweden join NATO before 2024?\" will be YES.",
       "native_yes_condition": "Sweden joins NATO before January 1, 2024.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2022-03-05T21:10:11.554000+00:00",
@@ -364248,7 +364735,7 @@
       "claim_scored": "The answer to \"Will Lai Ching-te be elected president of Taiwan?\" will be YES.",
       "native_yes_condition": "Lai Ching-te is elected president of Taiwan in the January 13, 2024 election.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "YES",
       "y": 1,
       "open_ts": "2023-04-13T09:33:16.763000+00:00",
@@ -364268,10 +364755,12 @@
           "manifold": 0.097,
           "polymarket": 0.0625
         },
-        "p_tw_noecho": 0.5,
-        "p_tw_all": 0.5,
+        "p_tw_noecho": 0.5006,
+        "p_tw_all": 0.5006,
         "broader_p_tw_noecho": 0.5205,
-        "contributing_ids": [],
+        "contributing_ids": [
+          "1668469540278407170"
+        ],
         "broader_contributing_ids": [
           "1668469540278407170",
           "1674310991696519168",
@@ -364281,31 +364770,31 @@
         ],
         "broader_n_tweets": 5,
         "broader_n_authors": 1,
-        "n_authors": 0,
-        "n_eff": 0.0,
-        "n_tweets": 0,
+        "n_authors": 1,
+        "n_eff": 1.0,
+        "n_tweets": 1,
         "echo_share": 0.0,
         "brier_market": 0.0788,
-        "brier_tw": 0.25,
-        "brier_diff": -0.1712,
-        "logloss_diff": -0.3635,
+        "brier_tw": 0.2494,
+        "brier_diff": -0.1706,
+        "logloss_diff": -0.3623,
         "clean": false,
         "recency_sensitivity": {
           "direct": {
             "14": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 2.4024997493704646e-05,
+              "prior_share": 0.9999951950235891,
+              "p_archive": 0.5000024024882054
             },
             "30": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.005715143525649334,
+              "prior_share": 0.9988582763178122,
+              "p_archive": 0.5005708618410939
             },
             "60": {
-              "directional_mass": 0.0,
-              "prior_share": 1.0,
-              "p_archive": 0.5
+              "directional_mass": 0.06261614113287046,
+              "prior_share": 0.9876316632769914,
+              "p_archive": 0.5061841683615044
             }
           },
           "broad": {
@@ -364341,23 +364830,25 @@
             "manifold": 0.1679,
             "polymarket": null
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5512,
+          "p_tw_all": 0.5512,
           "broader_p_tw_noecho": 0.5297,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1668469540278407170"
+          ],
           "broader_contributing_ids": [
             "1668469540278407170"
           ],
           "broader_n_tweets": 1,
           "broader_n_authors": 1,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.1679,
-          "brier_tw": 0.25,
-          "brier_diff": -0.0821,
-          "logloss_diff": -0.166,
+          "brier_tw": 0.2014,
+          "brier_diff": -0.0336,
+          "logloss_diff": -0.0685,
           "clean": false
         },
         {
@@ -364373,10 +364864,12 @@
             "manifold": 0.1133,
             "polymarket": null
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5114,
+          "p_tw_all": 0.5114,
           "broader_p_tw_noecho": 0.5369,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1668469540278407170"
+          ],
           "broader_contributing_ids": [
             "1668469540278407170",
             "1674310991696519168",
@@ -364384,14 +364877,14 @@
           ],
           "broader_n_tweets": 3,
           "broader_n_authors": 1,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.1133,
-          "brier_tw": 0.25,
-          "brier_diff": -0.1367,
-          "logloss_diff": -0.2827,
+          "brier_tw": 0.2387,
+          "brier_diff": -0.1254,
+          "logloss_diff": -0.2602,
           "clean": false
         },
         {
@@ -364407,10 +364900,12 @@
             "manifold": 0.1338,
             "polymarket": 0.1406
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5024,
+          "p_tw_all": 0.5024,
           "broader_p_tw_noecho": 0.5232,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1668469540278407170"
+          ],
           "broader_contributing_ids": [
             "1668469540278407170",
             "1674310991696519168",
@@ -364419,14 +364914,14 @@
           ],
           "broader_n_tweets": 4,
           "broader_n_authors": 1,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.1372,
-          "brier_tw": 0.25,
-          "brier_diff": -0.1128,
-          "logloss_diff": -0.2304,
+          "brier_tw": 0.2476,
+          "brier_diff": -0.1104,
+          "logloss_diff": -0.2257,
           "clean": false
         },
         {
@@ -364442,10 +364937,12 @@
             "manifold": 0.084,
             "polymarket": 0.0506
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5009,
+          "p_tw_all": 0.5009,
           "broader_p_tw_noecho": 0.5321,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1668469540278407170"
+          ],
           "broader_contributing_ids": [
             "1668469540278407170",
             "1674310991696519168",
@@ -364455,14 +364952,14 @@
           ],
           "broader_n_tweets": 5,
           "broader_n_authors": 1,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.0663,
-          "brier_tw": 0.25,
-          "brier_diff": -0.1837,
-          "logloss_diff": -0.3955,
+          "brier_tw": 0.2491,
+          "brier_diff": -0.1828,
+          "logloss_diff": -0.3937,
           "clean": false
         },
         {
@@ -364478,10 +364975,12 @@
             "manifold": 0.097,
             "polymarket": 0.0625
           },
-          "p_tw_noecho": 0.5,
-          "p_tw_all": 0.5,
+          "p_tw_noecho": 0.5006,
+          "p_tw_all": 0.5006,
           "broader_p_tw_noecho": 0.5205,
-          "contributing_ids": [],
+          "contributing_ids": [
+            "1668469540278407170"
+          ],
           "broader_contributing_ids": [
             "1668469540278407170",
             "1674310991696519168",
@@ -364491,31 +364990,31 @@
           ],
           "broader_n_tweets": 5,
           "broader_n_authors": 1,
-          "n_authors": 0,
-          "n_eff": 0.0,
-          "n_tweets": 0,
+          "n_authors": 1,
+          "n_eff": 1.0,
+          "n_tweets": 1,
           "echo_share": 0.0,
           "brier_market": 0.0788,
-          "brier_tw": 0.25,
-          "brier_diff": -0.1712,
-          "logloss_diff": -0.3635,
+          "brier_tw": 0.2494,
+          "brier_diff": -0.1706,
+          "logloss_diff": -0.3623,
           "clean": false,
           "recency_sensitivity": {
             "direct": {
               "14": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 2.4024997493704646e-05,
+                "prior_share": 0.9999951950235891,
+                "p_archive": 0.5000024024882054
               },
               "30": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.005715143525649334,
+                "prior_share": 0.9988582763178122,
+                "p_archive": 0.5005708618410939
               },
               "60": {
-                "directional_mass": 0.0,
-                "prior_share": 1.0,
-                "p_archive": 0.5
+                "directional_mass": 0.06261614113287046,
+                "prior_share": 0.9876316632769914,
+                "p_archive": 0.5061841683615044
               }
             },
             "broad": {
@@ -365461,7 +365960,38 @@
           "rel": 0.65,
           "already_done": 0.01,
           "evidence_exclusion": null,
-          "direct_exclusion": "contract position unclear",
+          "direct_exclusion": null,
+          "forecast_review": {
+            "version": "jev-election-evidence-v2",
+            "input_sha256": "d11349a5ac05692fafe74b28f29b4d842938f4042c7fe652049a4a2af45fdecc",
+            "side": "yes",
+            "basis": "author's comparison of candidates for national office",
+            "standalone": false,
+            "checks": {
+              "target": {
+                "request_sha256": "04b9fdfcbd4ca8587dae5af489f1b58296e155f349989457c07f608cc3dc7f28",
+                "choice": "yes",
+                "probabilities": {
+                  "yes": 0.97,
+                  "no": 0.0,
+                  "other": 0.03
+                }
+              },
+              "voice": {
+                "request_sha256": "f3b70728e05ca0708b4f77fb9cc389d2e10338430a7b1de7df769c8dfe96089d",
+                "choice": "author",
+                "probabilities": {
+                  "author": 0.97,
+                  "other": 0.03
+                }
+              }
+            },
+            "direct_direction": 0.7675000000000001,
+            "direct_relevance": 0.97,
+            "direct_act_weight": 0.97,
+            "input_tokens": 1261,
+            "output_tokens": 69
+          },
           "confirmation": {
             "clause_grounding": null,
             "version": "jev-direct-forecast-v2",
@@ -366592,7 +367122,7 @@
       "claim_scored": "The answer to \"Will Pierre Poilievre be the next Canadian Prime Minister?\" will be YES.",
       "native_yes_condition": "Pierre Poilievre becomes the next non-caretaker Canadian prime minister following the election for the 45th Parliament, by December 31, 2025, 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2024-12-31T00:00:04+00:00",
@@ -367913,7 +368443,7 @@
       "claim_scored": "The answer to \"US x Venezuela military engagement by December 31?\" will be YES.",
       "native_yes_condition": "US and Venezuelan military forces have a qualifying direct military engagement, or a qualifying US military strike on Venezuelan territory occurs, between August 21 and December 31, 2025, 11:59 PM ET.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2025-09-06T00:00:05+00:00",
@@ -370094,7 +370624,7 @@
       "claim_scored": "The YES contract is \"Sorin Grindeanu\" for the question \"Will Sorin Grindeanu be the next Prime Minister of Romania?\". This contract will pay YES.",
       "native_yes_condition": "Sorin Grindeanu is the first new person to hold the office of Prime Minister of Romania after market issuance.",
       "scorer_version": "jev-stance-v2",
-      "evidence_policy": "explorer-direct-forecasts-v4",
+      "evidence_policy": "explorer-direct-forecasts-v5",
       "outcome": "NO",
       "y": 0,
       "open_ts": "2026-05-06T04:00:00+00:00",
@@ -370766,140 +371296,6 @@
       }
     }
   ],
-  "summary": {
-    "generated_at": "2026-12-08T19:24:00.227301+00:00",
-    "jev_model": "jev-1.14.0",
-    "jev_release_utc": "2026-10-14T00:00:00Z",
-    "archive_cutoff_utc": "2026-11-22T07:11:27Z",
-    "bin_width_days": 30,
-    "explorer_half_life_days": 30.0,
-    "recency_sensitivity": {
-      "direct": {
-        "covered_questions": 15,
-        "contributing_posts": 65,
-        "median_post_age_days": 86.9,
-        "adjacent_post_intervals": 50,
-        "median_days_between_posts": 13.7,
-        "half_lives": {
-          "14": {
-            "total_directional_mass": 8.982052755484826,
-            "median_prior_share": 0.9279404813532123
-          },
-          "30": {
-            "total_directional_mass": 12.233656551382344,
-            "median_prior_share": 0.924266581654462
-          },
-          "60": {
-            "total_directional_mass": 16.103189993018823,
-            "median_prior_share": 0.878053041661145
-          }
-        }
-      },
-      "broad": {
-        "covered_questions": 35,
-        "contributing_posts": 302,
-        "median_post_age_days": 89.0,
-        "adjacent_post_intervals": 267,
-        "median_days_between_posts": 6.4,
-        "half_lives": {
-          "14": {
-            "total_directional_mass": 18.7365833708379,
-            "median_prior_share": 0.958206692108878
-          },
-          "30": {
-            "total_directional_mass": 26.92688801525666,
-            "median_prior_share": 0.9345216576394466
-          },
-          "60": {
-            "total_directional_mass": 36.824798632361734,
-            "median_prior_share": 0.9068454050548292
-          }
-        }
-      }
-    },
-    "corpus_stats": {
-      "total_tweets": 25625509,
-      "non_rt_tweets": 21475391,
-      "accounts": 2730,
-      "archive_accounts": 432,
-      "non_archive_accounts": 2298,
-      "clean_window_tweets": 1127684,
-      "market_aware_accounts_2026_pct": 38.2,
-      "reply_share_pct": 67.0,
-      "reply_parent_present_pct": 21.5
-    },
-    "domains": [
-      {
-        "key": "ai_ml",
-        "label": "AI & Models"
-      },
-      {
-        "key": "tech_startups",
-        "label": "Tech & Companies"
-      },
-      {
-        "key": "crypto",
-        "label": "Crypto"
-      },
-      {
-        "key": "science_health",
-        "label": "Science & Health"
-      },
-      {
-        "key": "macro_finance",
-        "label": "Macro & Fed"
-      },
-      {
-        "key": "us_politics",
-        "label": "US Politics"
-      },
-      {
-        "key": "geopolitics",
-        "label": "Geopolitics"
-      }
-    ],
-    "n_claims": 70,
-    "n_active": 15,
-    "n_clean": 9,
-    "n_multi_venue": 28,
-    "n_multi_exact": 9,
-    "n_three_venue": 6,
-    "by_domain": {
-      "ai_ml": 10,
-      "tech_startups": 10,
-      "crypto": 10,
-      "science_health": 10,
-      "macro_finance": 10,
-      "us_politics": 10,
-      "geopolitics": 10
-    },
-    "by_platform": {
-      "polymarket": 50,
-      "kalshi": 18,
-      "manifold": 36
-    },
-    "by_anchor_platform": {
-      "polymarket": 44,
-      "kalshi": 6,
-      "manifold": 20
-    },
-    "by_grade": {
-      "anchor": 70,
-      "A_exact": 8,
-      "A_invertible": 1,
-      "B_shifted": 25
-    },
-    "polarity_conflicts": [],
-    "total_tweets_scored": 6285,
-    "total_echo_tweets": 227,
-    "echo_rate": 0.036,
-    "total_jev_tokens": 10090557,
-    "est_jev_cost_usd": 0.4238,
-    "n_accuracy_eligible": 69,
-    "mean_brier_market": 0.1723,
-    "mean_brier_tw": 0.2447,
-    "mean_brier_diff": -0.0724
-  },
   "controls": [
     {
       "control_name": "physical_truncation",
@@ -370909,8 +371305,8 @@
       "threshold_desc": "identical serialized SignalPoint after removing at least one future row",
       "details": {
         "removed": 1,
-        "full_sha256": "0524d1c862e5487544b22b712f150b06a072e8a4bb142a32335fd5d12a0c899e",
-        "truncated_sha256": "0524d1c862e5487544b22b712f150b06a072e8a4bb142a32335fd5d12a0c899e"
+        "full_sha256": "0c88d0476cf5af8d6692777befe50643c6084c41baba5a916e8da924c5a303b4",
+        "truncated_sha256": "0c88d0476cf5af8d6692777befe50643c6084c41baba5a916e8da924c5a303b4"
       }
     },
     {

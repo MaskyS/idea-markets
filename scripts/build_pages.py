@@ -108,6 +108,10 @@ def build(tweets, profiles, eligible):
         for r in json.loads((ROOT / "fixtures/archive" / audit_name).read_text())["cases"]
         if r.get("stance_request_sha256") and r.get("label")
     }
+    exclusion_reviews = {
+        (r["claim_id"], r["tweet_id"], r["stance_request_sha256"], r["text_sha256"]): r
+        for r in json.loads((ROOT / "fixtures/archive/biden_exclusions.json").read_text())["cases"]
+    }
     withheld = 0
     for claim in data["claims"]:
         probe = probes.get(claim["id"])
@@ -172,7 +176,11 @@ def build(tweets, profiles, eligible):
                 (expected_parent and not tw["parent_text"])
                 or (expected_quote and not tw["quoted_text"])
             )
-            reviewed_candidate = candidate_reviews.get((claim["id"], tw["tweet_id"], tw.get("request_sha256"), text_hash(body)))
+            review_key = (claim["id"], tw["tweet_id"], tw.get("request_sha256"), text_hash(body))
+            exclusion_review = exclusion_reviews.get(review_key)
+            if exclusion_review:
+                tw["exclusion_review"] = {k: exclusion_review[k] for k in ("expected_default", "rationale")}
+            reviewed_candidate = candidate_reviews.get(review_key)
             if reviewed_candidate:
                 tw["candidate_review"] = {k: reviewed_candidate[k] for k in ("label", "rationale")}
             review = reviews.get((claim["id"], tw["tweet_id"], tw.get("request_sha256")))

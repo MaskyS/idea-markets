@@ -98,6 +98,9 @@ def build_explorer(
     supplemental_subjects: Annotated[
         bool | None, typer.Option("--supplemental-subjects/--no-supplemental-subjects", help="Add bounded named-subject search. On by default for a pinned cohort.")
     ] = None,
+    forecast_review: Annotated[
+        bool | None, typer.Option("--forecast-review/--no-forecast-review", help="Review additional author forecasts for eligible contracts. Default on with pinned election contest checks.")
+    ] = None,
     election_contest: Annotated[
         bool | None, typer.Option("--election-contest/--no-election-contest", help="Verify the electoral contest and speaker. Default with a grounded pinned cohort.")
     ] = None,
@@ -119,6 +122,7 @@ def build_explorer(
         cohort_manifest=cohort_manifest,
         clause_grounding=clause_grounding,
         election_contest=election_contest,
+        forecast_review=forecast_review,
         max_total=max_total,
         max_tweets_per_claim=max_tweets,
         adaptive_budget=cohort_manifest is not None if adaptive_budget is None else adaptive_budget,

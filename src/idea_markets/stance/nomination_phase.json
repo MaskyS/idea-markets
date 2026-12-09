@@ -1,0 +1,20 @@
+[
+  {
+    "candidate": "Joe Biden", "party": "Democratic", "cycle": 2024,
+    "status": "pledged_majority_formal_vote_pending", "available_utc": "2024-03-13T12:00:00+00:00",
+    "description": "The candidate has reached the pledged-delegate threshold. The party's formal nomination vote remains ahead.",
+    "source": "https://toronto.citynews.ca/2024/03/12/ap-news-in-brief-at-1204-a-m-edt-1198/"
+  },
+  {
+    "candidate": "Joe Biden", "party": "Democratic", "cycle": 2024,
+    "status": "pledged_majority_formal_vote_pending", "available_utc": "2024-06-29T12:00:00+00:00",
+    "description": "The candidate has enough pledged delegates. The formal roll call remains ahead, and pledged delegates are expected to support the candidate unless the candidate leaves. The votes are not irrevocable.",
+    "source": "https://ottawa.citynews.ca/2024/06/28/heres-why-it-would-be-tough-for-democrats-to-replace-joe-biden-on-the-presidential-ticket/"
+  },
+  {
+    "candidate": "Joe Biden", "party": "Democratic", "cycle": 2024,
+    "status": "pledged_majority_formal_vote_pending", "available_utc": "2024-07-04T12:00:00+00:00",
+    "description": "3,894 delegates are pledged to the candidate. 1,968 votes are needed on the first ballot. The formal roll call remains ahead. Delegates retain discretion.",
+    "source": "https://www.factcheck.org/2024/07/qa-how-biden-can-be-replaced-as-the-democratic-nominee/"
+  }
+]

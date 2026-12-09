@@ -1,5 +1,7 @@
 # Search coverage for major elections
 
+This report records the election **search** experiment and its original scoring results. The [follow-up audit of all eleven Biden calls](BIDEN_EXCLUSIONS.md) traces the eight exclusions and reports the revised estimate.
+
 The 70-question study includes Joe Biden’s **2024 Democratic presidential nomination** and Donald Trump’s **2024 US general-election victory** as separate contracts. It also includes Kamala Harris winning the national popular vote. Biden winning the general election and Biden withdrawing are outside this roster. A forecast that Biden will withdraw can inform his nomination contract if the author is talking about that candidacy and the deadline. A prediction that he will lose to Trump concerns a different event.
 
 The previous search selected 12 posts for the nomination. The added election search preserved those 12 and selected 53 more, including explicit pre-cutoff predictions. Across all 70 questions, the contest-specific search retained all 5,872 earlier candidates and added 331. The final, directional-only overflow added 82 more, for 6,285 total. Every previous post retained the same source text, rank, context, exposure flag and copy lineage.

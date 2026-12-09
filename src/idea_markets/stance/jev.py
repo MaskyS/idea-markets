@@ -290,6 +290,7 @@ class JevScorer:
         confirm_forecasts=False,
         ground_direct_clauses=False,
         check_election_contests=False,
+        review_forecasts=False,
     ):
         self.cache = Path(cache_dir) / ("stub" if offline else "systemone")
         self.cache.mkdir(parents=True, exist_ok=True)
@@ -298,6 +299,9 @@ class JevScorer:
         self.confirm_forecasts = confirm_forecasts
         self.ground_direct_clauses = ground_direct_clauses
         self.check_election_contests = check_election_contests
+        self.review_forecasts = review_forecasts
+        if review_forecasts and not check_election_contests:
+            raise ValueError("Forecast review requires election contest and clause checks")
         if check_election_contests and not (confirm_forecasts and ground_direct_clauses):
             raise ValueError("Election contest review requires direct confirmation and clause grounding")
         self.http = httpx.Client(transport=transport, timeout=60)
@@ -542,4 +546,8 @@ class JevScorer:
             from idea_markets.stance.election_contest import review_batch
 
             review_batch(self, claim, by_id, judgments)
+            if self.review_forecasts:
+                from idea_markets.stance.nomination import review_forecast_batch
+
+                review_forecast_batch(self, claim, by_id, judgments)
         return judgments

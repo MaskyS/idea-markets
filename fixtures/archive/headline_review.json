@@ -635,5 +635,54 @@
     "request_sha256": "0ae0932755823cd6c191216900b3d0e0eb933403977c79bee603ef014fb5bf8e",
     "label": "author forecast",
     "rationale": "Personally expects Trump to lose the 2024 presidential election."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1774422547339358288",
+    "request_sha256": "38f561e3685b99f9851202ee106480a079d9e6fcdb04d78b1dd43301c5a20ab8",
+    "label": "author forecast",
+    "rationale": "The author dates the formal Democratic selection to August and says the race is effectively over because Biden has enough delegates. This is a personal judgment about a future formal nomination as of March 31. The delegate milestone was past. The venue's event was still ahead."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1807846020002525453",
+    "request_sha256": "886b1b76f8afbe290295ea5a0115ccf8160876c7640b639934e697819fc27f0c",
+    "label": "author forecast",
+    "rationale": "The author explicitly dismisses the prospect that Democrats will actually replace Biden. The final criticism of another person's reasoning does not retract that position. The absent parent makes the reasoning harder to reconstruct but leaves the position intelligible."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1811570051813671010",
+    "request_sha256": "cae54bc767a1bfc01a8e1bc654ca802a8c37e4c9df224446e6319e646a749e24",
+    "label": "author forecast",
+    "rationale": "The author predicts Biden will stay in the race and expects to profit. During the pre-convention dispute this supports Biden retaining the nomination. There is no quoted price, venue, or attribution of odds. The wording allows financial exposure without establishing an echo."
+  },
+  {
+    "claim_id": "polymarket:253697",
+    "tweet_id": "1812142785887420482",
+    "request_sha256": "3965448666a05195cd5875a203f56def17b9dd285bf5db6f2ba5a0c3af3cd442",
+    "label": "author forecast",
+    "rationale": "The author criticizes Biden and predicts that he will refuse to step aside. Disapproval of staying is compatible with expecting him to stay. Prediction of continued candidacy supports nomination, with weaker force than explicitly naming the winner."
+  },
+  {
+    "claim_id": "manifold:sVkaxYqTmQOG70ZewGW4",
+    "tweet_id": "1668469540278407170",
+    "request_sha256": "143c82a04ba32a840238e9192380050df4917a1dcd74693d7291c0c9dcf22cff",
+    "label": "author forecast",
+    "rationale": "Calls Lai the likely winner with the author's own explanation of how the vote splits."
+  },
+  {
+    "claim_id": "polymarket:253750",
+    "tweet_id": "1784598710346821771",
+    "request_sha256": "91f699f9830737fc94febd09840c2267c86926705173e86d21be864f1d797094",
+    "label": "author forecast",
+    "rationale": "The author treats a May ETH ETF denial as the premise for their own price forecast. The market's late-May approval decision is the natural referent."
+  },
+  {
+    "claim_id": "manifold:1uOFS8AhZxCHKdmZrwD9",
+    "tweet_id": "1792679185627918558",
+    "request_sha256": "cc4e65448875ea91d15ccaaafff93677df1997423fcb56ac926b6259db6ba0f0",
+    "label": "author forecast",
+    "rationale": "The author explicitly expects the jury to find Trump guilty. The prior post names Cohen and the author identifies New York. The ongoing trial and publication date support a verdict before the election."
   }
 ]

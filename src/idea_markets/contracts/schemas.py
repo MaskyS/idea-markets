@@ -302,7 +302,10 @@ class ClauseGrounding(StrictModel):
     version: str
     scope: Literal["not_applicable", "quantity", "attribution"]
     input_sha256: str
-    veto: Literal["numerical forecast lacks a referent", "contract expectation attributed to others"] | None = None
+    veto: (
+        Literal["numerical forecast lacks a referent", "contract expectation attributed to others"]
+        | None
+    ) = None
     request_sha256: str | None = None
     residual_request_sha256: str | None = None
     attribution: Literal["reported", "own", "unrelated"] | None = None
@@ -393,11 +396,49 @@ class ElectionContestReceipt(StrictModel):
     output_tokens: int = Field(ge=0, default=0)
 
 
+class ForecastReview(StrictModel):
+    version: str
+    input_sha256: str
+    side: Literal["yes", "no"] | None
+    basis: str | None
+    phase: dict | None = None
+    standalone: bool = False
+    checks: dict[str, ElectionContestReading]
+    direct_direction: float | None = Field(default=None, ge=-1, le=1)
+    direct_relevance: float | None = Field(default=None, ge=0, le=1)
+    direct_act_weight: float | None = Field(default=None, ge=0, le=1)
+    input_tokens: int = Field(ge=0)
+    output_tokens: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _consistent_decision(self) -> ForecastReview:
+        weights = (self.direct_direction, self.direct_relevance, self.direct_act_weight)
+        if self.side is None:
+            if any(value is not None for value in weights) or self.standalone:
+                raise ValueError(
+                    "An abstention cannot supply direct evidence weights or certify context"
+                )
+        elif (
+            any(value is None for value in weights)
+            or not self.basis
+            or not self.checks
+            or self.direct_relevance <= 0
+            or self.direct_act_weight <= 0
+            or self.direct_direction == 0
+            or (self.direct_direction > 0) != (self.side == "yes")
+        ):
+            raise ValueError(
+                "An admitted forecast needs positive evidence weights, a matching direction and supporting checks"
+            )
+        return self
+
+
 class JevJudgment(StrictModel):
     """S5 TypeSafe Jev System One structured per-tweet judgment (no outcome leakage)."""
 
     request_sha256: str | None = None
     election_contest: ElectionContestReceipt | None = None
+    forecast_review: ForecastReview | None = None
     judgment_key: str  # sha256(model_id|question_version|claim_id|tweet_id|variant)
     claim_id: str
     tweet_id: str

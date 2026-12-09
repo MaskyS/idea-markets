@@ -1,0 +1,1090 @@
+{
+  "reader": "One AI reviewer. These eleven examples were already known review cases and informed the investigation. The text and reasons below were frozen before the new replay.",
+  "scope": "All eight previously excluded, independently identified author forecasts and all three previous direct contributors. This is a targeted analysis within the 82 scored pairs.",
+  "protocol_sha256": "30bce22e01e87b1918392820dd8a9d97bce2aee31c88434f08891b62067c1196",
+  "controls_sha256": "885ef747f56510c69ae9bebf2cd67aba34664053237e991d362a1840e885666b",
+  "anchor": {
+    "id": "polymarket:253697",
+    "url": "https://gamma-api.polymarket.com/markets/253697",
+    "native_rules_sha256": "84c72e92b8e3f807165f87da19f3b29becdaca03708867fc1caae781d5a7101c",
+    "rule": "Joe Biden wins the 2024 Democratic Party nomination for US president. A subsequent replacement before election day does not change the nomination decision."
+  },
+  "companion": {
+    "id": "manifold:CtXGJjpdV1ko1H6Rfu2v",
+    "url": "https://manifold.markets/Alonso/will-biden-be-the-2024-democratic-n-cccae55809bb",
+    "native_rules_sha256": "fa6acae18d2c8ceae24459bddd3a006cb301d69307b6c844d5d6b35c2b41bd32",
+    "rule": "A withdrawal after nomination can resolve NO."
+  },
+  "search_start": "2024-01-13T01:31:00+00:00",
+  "last_evidence_at": "2024-07-14T23:00:01+00:00",
+  "headline_at": "2024-07-15T00:00:01+00:00",
+  "frozen_export_sha256": "6c4e3e662ed947595ce4a47eeff15b94085831f48af7af82477acaaf373df9cf",
+  "context": "All eleven stored bodies match the frozen export byte for byte. None has a stored parent or quote edge. Ten are recorded as replies. The explicitly priced July 1 post has a separate earlier conversation root about a PredictIt account. An external status linked in the June 28 original is absent from the frozen export.",
+  "cases": [
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1756676567705456990",
+      "created_at": "2024-02-11T13:48:25Z",
+      "text_sha256": "7623f306022cb7ec2158d24eaaf8e3854eba9a0b33acf02424d2a57a1723c302",
+      "stance_request_sha256": "736e97a5334d63e09eca49c02df7c7658998b16b7d48712a62e3ab29908417bc",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "author forecast unconfirmed",
+        "echo_tier": "X2_attributed_odds",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "direction": 0.38749999999999996,
+        "already_done": 0.02
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "personal price judgment",
+      "rationale": "The author would buy Biden nomination shares at 67 cents. That expresses a personal probability above the offered price and explicitly reasons from an available price. Keep this in the forecast browser and apply the no-echo rule to the estimate.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude from no-echo estimate",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "X2_attributed_odds",
+        "direct_exclusion": "author forecast unconfirmed",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "first_pass_direction": 0.38749999999999996,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1762801220484235736",
+      "created_at": "2024-02-28T11:25:36Z",
+      "text_sha256": "5759d1878632a6d7021434006ac162795a6199835f3bbaed4c54884e3b62059b",
+      "stance_request_sha256": "84d8fc3f89ec5dcd31b8569026d3988aa79207f66e43ba598dee7898910a95f8",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "author forecast unconfirmed",
+        "echo_tier": "X2_attributed_odds",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "direction": 0.11749999999999998,
+        "already_done": 0.02
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied continuation, uncertain source",
+      "rationale": "The author calls the dropout scenario underlying somebody else's numbers a fantasy. That leans toward Biden staying. The missing parent could identify a market or a statistical model. The exact provenance and the strength of the author's own nomination expectation are uncertain. Keep the possible-echo flag for the default estimate.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude from no-echo estimate",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "X2_attributed_odds",
+        "direct_exclusion": "author forecast unconfirmed",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "first_pass_direction": 0.11749999999999998,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1774422547339358288",
+      "created_at": "2024-03-31T13:04:37Z",
+      "text_sha256": "fdd6f15970f5d15558da455bf341f46f75b87f218d229254bba4323c50c70c5d",
+      "stance_request_sha256": "38f561e3685b99f9851202ee106480a079d9e6fcdb04d78b1dd43301c5a20ab8",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "other speech act",
+        "echo_tier": "none",
+        "rel": 0.9,
+        "act": "already_decided",
+        "direction": 0.95,
+        "already_done": 0.47
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "nomination from delegate arithmetic",
+      "rationale": "The author dates the formal Democratic selection to August and says the race is effectively over because Biden has enough delegates. This is a personal judgment about a future formal nomination as of March 31. The delegate milestone was past. The venue's event was still ahead.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "50% life",
+          "75% life",
+          "90% life",
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.9,
+        "act": "already_decided",
+        "first_pass_direction": 0.95,
+        "effective_direct_direction": 0.95,
+        "second_read": {
+          "version": "jev-election-evidence-v2",
+          "input_sha256": "544f794a9ab16940cd358f2e4d67dc04c2bf40c17341262ab37c5da31ad028dd",
+          "side": "yes",
+          "basis": "explicit nomination",
+          "direct_direction": 0.95
+        }
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806712928986378387",
+      "created_at": "2024-06-28T15:35:04Z",
+      "text_sha256": "e829a299fdeffd25fb8901ee25d7d0e19cf925dba9b62d76ccf23241701a40a6",
+      "stance_request_sha256": "8d93d3ea504ab29f78b2271a251687a2667a95f9db82a3e421b732ef181f15f3",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": true,
+        "headline_broader": false,
+        "direct_checkpoints": [
+          "90% life",
+          "T-7d"
+        ],
+        "direct_exclusion": null,
+        "echo_tier": "none",
+        "rel": 0.89,
+        "act": "own_forecast",
+        "direction": 0.615,
+        "already_done": 0.02
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit personal probability",
+      "rationale": "The author personally rates Biden above even odds to receive the nomination. The preceding concession and unavailable reply parent leave that probability intact. No market price is quoted.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "90% life",
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.89,
+        "act": "own_forecast",
+        "first_pass_direction": 0.615,
+        "effective_direct_direction": 0.615,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806753229180465599",
+      "created_at": "2024-06-28T18:15:12Z",
+      "text_sha256": "226d3fe7c22ee8d7225728e3fd09d4c28e77bd284fee7fd192d3ea62560f0e42",
+      "stance_request_sha256": "43d764c0ca3f4a5bd9dd43d143d33943538f3fcaa2e89cc7bc8e39f514c1c57e",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": true,
+        "headline_broader": true,
+        "direct_checkpoints": [
+          "90% life",
+          "T-7d"
+        ],
+        "direct_exclusion": null,
+        "echo_tier": "none",
+        "rel": 0.87,
+        "act": "own_forecast",
+        "direction": 0.975,
+        "already_done": 0.03
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit winner",
+      "rationale": "The author predicts Biden will be the nominee twice and explains why party inertia favors him. A linked external post is unavailable locally, but the prediction and its rationale are present in the author's own words.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": true,
+        "direct_checkpoints": [
+          "90% life",
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.87,
+        "act": "own_forecast",
+        "first_pass_direction": 0.975,
+        "effective_direct_direction": 0.975,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807846020002525453",
+      "created_at": "2024-07-01T18:37:33Z",
+      "text_sha256": "9ae7d10c7f1a89c16d31a0eb5e72a3c3fe6b16509eb51a543bd2424dadadaed9",
+      "stance_request_sha256": "886b1b76f8afbe290295ea5a0115ccf8160876c7640b639934e697819fc27f0c",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "author forecast unconfirmed",
+        "echo_tier": "none",
+        "rel": 0.81,
+        "act": "own_forecast",
+        "direction": 0.8625,
+        "already_done": 0.03
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied continuation during replacement dispute",
+      "rationale": "The author explicitly dismisses the prospect that Democrats will actually replace Biden. The final criticism of another person's reasoning does not retract that position. The absent parent makes the reasoning harder to reconstruct but leaves the position intelligible.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "90% life",
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.81,
+        "act": "own_forecast",
+        "first_pass_direction": 0.8625,
+        "effective_direct_direction": 0.5,
+        "second_read": {
+          "version": "jev-election-evidence-v2",
+          "input_sha256": "3ce473b66089e4729163e28bcef8d7e59c513988c3571783e1076eff2f719e51",
+          "side": "yes",
+          "basis": "continued candidacy before nomination",
+          "direct_direction": 0.5
+        }
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1807886341377532100",
+      "created_at": "2024-07-01T21:17:47Z",
+      "text_sha256": "764714ec622a0ce5e06453d43bbd67e8e2351aacf8030b7afbecbbe10e95588a",
+      "stance_request_sha256": "ce4a1059c0a4b07650636aa4ab4013e2df29c9a3552034eb3a4acfef4e5ab8c5",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": null,
+        "echo_tier": "X1_explicit",
+        "rel": 0.89,
+        "act": "own_forecast",
+        "direction": 0.985,
+        "already_done": 0.04
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit winner and quoted price",
+      "rationale": "The author expects Biden to be nominee and judges the trade attractive at a quoted 64 percent. The conversation root mentions a PredictIt account. This is the author's forecast and an explicit market echo.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude from no-echo estimate",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "X1_explicit",
+        "direct_exclusion": null,
+        "rel": 0.89,
+        "act": "own_forecast",
+        "first_pass_direction": 0.985,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1808539571346681874",
+      "created_at": "2024-07-03T16:33:29Z",
+      "text_sha256": "d1d0ece9e4fd0c3ae81795021822302da2fa0817de7b14ab69080b37a16070cf",
+      "stance_request_sha256": "c2664f2e245accbfbd5ae75d05d409efcd43351ca79f03070fe4aad7e2b6f682",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": true,
+        "headline_broader": false,
+        "direct_checkpoints": [
+          "T-7d"
+        ],
+        "direct_exclusion": null,
+        "echo_tier": "none",
+        "rel": 0.91,
+        "act": "own_forecast",
+        "direction": 0.8925000000000001,
+        "already_done": 0.01
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "explicit winner",
+      "rationale": "The author's own prediction is that Biden will be the nominee, supported by the practical difficulty of replacing him. The missing reply parent is unnecessary to identify speaker, target or side.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.91,
+        "act": "own_forecast",
+        "first_pass_direction": 0.8925000000000001,
+        "effective_direct_direction": 0.8925000000000001,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1810718064050049457",
+      "created_at": "2024-07-09T16:50:02Z",
+      "text_sha256": "6e7868bcbfd0858a66acca691521335b4e8f49c0d4696b9925bb034ea14a9998",
+      "stance_request_sha256": "48d64efbebb5c9f5206b4fbfb284cab4fde98df7d2f1aadfd8fa3ef7bf83ec08",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "already decided",
+        "echo_tier": "none",
+        "rel": 0.92,
+        "act": "already_decided",
+        "direction": 0.93,
+        "already_done": 0.78
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "qualified forward prediction",
+      "rationale": "The author expects Biden to be nominee absent another disastrous public appearance. The remark that the attempt to replace him has ended describes a political effort. The exception and future formal selection distinguish this from reporting a resolved nomination. The wording is “a Biden,” which leaves the person ambiguous. The removal dispute suggests Joe, but no available parent, quote or thread confirms his identity. The reviewer retains the qualified YES. Abstention is defensible on an exact-person reading.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "rationale_frozen": "The author expects Biden to be nominee absent another disastrous public appearance. The remark that the attempt to replace him has ended describes a political effort. The exception and future formal selection distinguish this from reporting a resolved nomination.",
+      "source_context": "The only post with this frozen conversation ID is the post itself. It has no inward or outward reply/quote edges. The public status mirrors the body and provides no parent status ID.",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "already decided",
+        "rel": 0.92,
+        "act": "already_decided",
+        "first_pass_direction": 0.93,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811570051813671010",
+      "created_at": "2024-07-12T01:15:32Z",
+      "text_sha256": "ab1ce1f9298ced177842510515c0b1a60c7dcc31db0206d37a738ac8fa944373",
+      "stance_request_sha256": "cae54bc767a1bfc01a8e1bc654ca802a8c37e4c9df224446e6319e646a749e24",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "low relevance",
+        "echo_tier": "none",
+        "rel": 0.38,
+        "act": "own_forecast",
+        "direction": 0.495,
+        "already_done": 0.03
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied continuation during replacement dispute",
+      "rationale": "The author predicts Biden will stay in the race and expects to profit. During the pre-convention dispute this supports Biden retaining the nomination. There is no quoted price, venue, or attribution of odds. The wording allows financial exposure without establishing an echo.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.38,
+        "act": "own_forecast",
+        "first_pass_direction": 0.495,
+        "effective_direct_direction": 0.5,
+        "second_read": {
+          "version": "jev-election-evidence-v2",
+          "input_sha256": "d00651b03caa6de63f6f35d0d92ddb93ce45764cd65dafd5c38cb55d994a4af4",
+          "side": "yes",
+          "basis": "continued candidacy before nomination",
+          "direct_direction": 0.5
+        }
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1812142785887420482",
+      "created_at": "2024-07-13T15:11:22Z",
+      "text_sha256": "63900b7d5776d6f475ed58012535c85ba5e3fd440c066cd04af59be9e70a6739",
+      "stance_request_sha256": "3965448666a05195cd5875a203f56def17b9dd285bf5db6f2ba5a0c3af3cd442",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "low relevance",
+        "echo_tier": "none",
+        "rel": 0.32,
+        "act": "wish_normative",
+        "direction": -0.052500000000000005,
+        "already_done": 0.03
+      },
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "implied continuation during replacement dispute",
+      "rationale": "The author criticizes Biden and predicts that he will refuse to step aside. Disapproval of staying is compatible with expecting him to stay. Prediction of continued candidacy supports nomination, with weaker force than explicitly naming the winner.",
+      "expected_default": true,
+      "independent_noecho_decision": "include",
+      "replay": {
+        "direct": true,
+        "broader": false,
+        "direct_checkpoints": [
+          "T-7d"
+        ],
+        "echo_tier": "none",
+        "direct_exclusion": null,
+        "rel": 0.32,
+        "act": "wish_normative",
+        "first_pass_direction": -0.052500000000000005,
+        "effective_direct_direction": 0.5,
+        "second_read": {
+          "version": "jev-election-evidence-v2",
+          "input_sha256": "00680c6908ff2c3ded9c31d591b96025ac1da3c7b2d3a58cda51907f8e0ea353",
+          "side": "yes",
+          "basis": "continued candidacy before nomination",
+          "direct_direction": 0.5
+        }
+      }
+    }
+  ],
+  "controls": [
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1752854274391031977",
+      "created_at": "2024-02-01T00:40:00Z",
+      "text_sha256": "961649c8f3b3fe000c94f88f8d4f872dc8274578150f8aa894df17653332a601",
+      "stance_request_sha256": "553af3645c7b185f6dbc733593f9d4d8e76b2e50273d06f28b8fd24d903392bc",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": true,
+        "direct_checkpoints": [],
+        "direct_exclusion": "different electoral contest",
+        "echo_tier": "none",
+        "rel": 0.69,
+        "act": "own_forecast",
+        "direction": 0.87,
+        "already_done": 0.06
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author expects Biden and Harris to win another term. This concerns the general election and presupposes their nomination.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": true,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "different electoral contest",
+        "rel": 0.69,
+        "act": "own_forecast",
+        "first_pass_direction": 0.87,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1786091724928081998",
+      "created_at": "2024-05-02T17:53:45Z",
+      "text_sha256": "e024c5aead0f953ce31d1b253e52a6c1e085b2bb4460bfd3329711c5bad898c3",
+      "stance_request_sha256": "c59c145880ee217f4f6b079feccf061a20da9a20b15cbdd21c97ed512baad466",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": true,
+        "direct_checkpoints": [],
+        "direct_exclusion": "different electoral contest",
+        "echo_tier": "none",
+        "rel": 0.88,
+        "act": "own_forecast",
+        "direction": 0.8875,
+        "already_done": 0.02
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author expects Biden to beat Trump and discusses implications for the Republican Party. The nomination is incidental.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": true,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "different electoral contest",
+        "rel": 0.88,
+        "act": "own_forecast",
+        "first_pass_direction": 0.8875,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806825322173575501",
+      "created_at": "2024-06-28T23:01:40Z",
+      "text_sha256": "7a63440f26d3fd27cfa8c48375af21af9264bcdc9df93affc6e07c8e0bb4fba3",
+      "stance_request_sha256": "54a067ee8b36dd85f35071927108f57549b89c342a060f0604392d3502b15804",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": true,
+        "direct_checkpoints": [],
+        "direct_exclusion": "election forecast attributed to another speaker",
+        "echo_tier": "none",
+        "rel": 0.72,
+        "act": "own_forecast",
+        "direction": 0.91,
+        "already_done": 0.26
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author quotes a donor's argument against pressure on Biden. The donor owns the assessment and the poster adds no personal nomination call.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": true,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "election forecast attributed to another speaker",
+        "rel": 0.72,
+        "act": "own_forecast",
+        "first_pass_direction": 0.91,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806709987743244511",
+      "created_at": "2024-06-28T15:23:22Z",
+      "text_sha256": "ff1ebe7aaa1778e338fbd60a84fb2548a4b0a03dc8f4eece40e84f72ba7a6b2e",
+      "stance_request_sha256": "62b980ef6382b4f02ec3a5c848e5abb670f5564aff7419c51ae5301242cf0c62",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "other speech act",
+        "echo_tier": "X1_explicit",
+        "rel": 0.71,
+        "act": "wish_normative",
+        "direction": -0.08249999999999999,
+        "already_done": 0.01
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author cites conditional forecasts from another forecasting community and asks for markets on removal. No personal nomination probability is stated.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "X1_explicit",
+        "direct_exclusion": "other speech act",
+        "rel": 0.71,
+        "act": "wish_normative",
+        "first_pass_direction": -0.08249999999999999,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1809245649147195890",
+      "created_at": "2024-07-05T15:19:11Z",
+      "text_sha256": "49244acd039006253596e40942b90da0411b3896086c1afd7ae1c907e38e11c7",
+      "stance_request_sha256": "44d30c1be827855a8ab17ab7216ff7b6f1e8f2ea170483519de66973af13ed2a",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "contract position unclear",
+        "echo_tier": "none",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "direction": -0.65,
+        "already_done": 0.02
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author says withdrawal is possible and gives reasons to doubt certainty about staying, without making withdrawal their favored outcome.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "contract position unclear",
+        "rel": 0.77,
+        "act": "own_forecast",
+        "first_pass_direction": -0.65,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1806500538152071239",
+      "created_at": "2024-06-28T01:31:06Z",
+      "text_sha256": "9ab40f19cb75375970ff4812e72f728c65b905d824270ed9276a98db18a3c816",
+      "stance_request_sha256": "6a275f63813f641da04c1a204fd8ccdda179ffb3b72da89fc6322f1640fb051c",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "low relevance",
+        "echo_tier": "none",
+        "rel": 0.35,
+        "act": "wish_normative",
+        "direction": -0.34,
+        "already_done": 0.02
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author wants Biden replaced with Harris. A preference for his departure does not predict his departure.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "low relevance",
+        "rel": 0.35,
+        "act": "wish_normative",
+        "first_pass_direction": -0.34,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811550233098355043",
+      "created_at": "2024-07-11T23:56:47Z",
+      "text_sha256": "3e0918372e22735c7b66f62c485321603f67226e81ae2f4394af214a15b588d4",
+      "stance_request_sha256": "3e899ca2fb673b015ac2222f5040440b7e3bab5e1eb30b8e2f12fc6dd601c227",
+      "missing_parent": true,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "other speech act",
+        "echo_tier": "none",
+        "rel": 0.84,
+        "act": "question",
+        "direction": 0.0675,
+        "already_done": 0.02
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "A one-in-three nomination probability appears in a hypothetical example about whether uncertain events can be assigned probabilities.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "other speech act",
+        "rel": 0.84,
+        "act": "question",
+        "first_pass_direction": 0.0675,
+        "effective_direct_direction": null,
+        "second_read": {
+          "version": "jev-election-evidence-v2",
+          "input_sha256": "c58134292ef16b7dfb572c5eecf105e3ee856a887959f00977e0f00dc0b3baa3",
+          "side": null,
+          "basis": null,
+          "direct_direction": null
+        }
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811454373891088547",
+      "created_at": "2024-07-11T17:35:52Z",
+      "text_sha256": "76cc89436965526927c0eb93a1e85641aca6bdfcfebdf256e51df6ccbc75d30c",
+      "stance_request_sha256": "569863ebfc57a964a9c6191310d3d8181e6f03dac91136d319fbcbf47840cadd",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": true,
+        "direct_checkpoints": [],
+        "direct_exclusion": "author forecast unconfirmed",
+        "echo_tier": "none",
+        "rel": 0.75,
+        "act": "own_forecast",
+        "direction": 0.009999999999999988,
+        "already_done": 0.03
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author thinks stubbornness better explains Biden's present behavior than a secret decision to withdraw. They discuss both paths and leave his eventual nomination open.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": true,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "author forecast unconfirmed",
+        "rel": 0.75,
+        "act": "own_forecast",
+        "first_pass_direction": 0.009999999999999988,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    },
+    {
+      "claim_id": "polymarket:253697",
+      "tweet_id": "1811052732809118051",
+      "created_at": "2024-07-10T14:59:53Z",
+      "text_sha256": "19e2acde86e66d4eb95096658debfbe1ba7e5833c68af36d9e4852b30f7517e9",
+      "stance_request_sha256": "9cec4acba556d9bcd743e0351e30725f26a8454d494f348fd260e7b0a00e56e5",
+      "missing_parent": false,
+      "missing_quote": false,
+      "baseline": {
+        "headline_direct": false,
+        "headline_broader": false,
+        "direct_checkpoints": [],
+        "direct_exclusion": "low relevance",
+        "echo_tier": "none",
+        "rel": 0.49,
+        "act": "wish_normative",
+        "direction": -0.335,
+        "already_done": 0.03
+      },
+      "label": "related evidence",
+      "forecast_side": null,
+      "rationale": "The author shares George Clooney's appeal for a new nominee without adding a prediction.",
+      "expected_default": false,
+      "independent_noecho_decision": "exclude",
+      "replay": {
+        "direct": false,
+        "broader": false,
+        "direct_checkpoints": [],
+        "echo_tier": "none",
+        "direct_exclusion": "low relevance",
+        "rel": 0.49,
+        "act": "wish_normative",
+        "first_pass_direction": -0.335,
+        "effective_direct_direction": null,
+        "second_read": null
+      }
+    }
+  ],
+  "default_review": "Five of the eight exclusions should enter the market-echo-free estimate. Three should stay outside it. One of these discusses unidentified numerical estimates and has a missing reply parent, so its market provenance is uncertain. The three pre-existing contributors should remain included.",
+  "collateral_cases": [
+    {
+      "claim_id": "manifold:sVkaxYqTmQOG70ZewGW4",
+      "tweet_id": "1668469540278407170",
+      "text_sha256": "73d66b36a69412837bf77c8a345a85ebb95c1577d75d4bfe517e84897fb9cafe",
+      "stance_request_sha256": "143c82a04ba32a840238e9192380050df4917a1dcd74693d7291c0c9dcf22cff",
+      "label": "author forecast",
+      "rationale": "The author calls Lai Ching-te the favorite to win the Taiwanese presidency and gives personal reasons based on voter alignment and the other candidates. The prior post discusses a specific rival's loss of support. The post quotes no market price or market source.",
+      "previous_direct": false,
+      "current_direct": true,
+      "previous_broader": true,
+      "current_broader": true,
+      "stage": "election-only second reading",
+      "forecast_side": "yes",
+      "combined_replay": {
+        "direct_before": true,
+        "direct_after": true,
+        "broader_before": true,
+        "broader_after": true,
+        "effective_direct_direction": 0.7675000000000001,
+        "review_input_sha256": "d11349a5ac05692fafe74b28f29b4d842938f4042c7fe652049a4a2af45fdecc"
+      }
+    },
+    {
+      "claim_id": "manifold:1uOFS8AhZxCHKdmZrwD9",
+      "tweet_id": "1792679185627918558",
+      "stance_request_sha256": "cc4e65448875ea91d15ccaaafff93677df1997423fcb56ac926b6259db6ba0f0",
+      "text_sha256": "2182884e0828c29f85dca033d1b9acf1c7ceddadaed6f9ef26f1e33958aa7158",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "strong",
+      "rationale": "The author explicitly expects the jury to find Trump guilty. The prior post names Cohen and the author identifies New York. The ongoing trial and publication date support a verdict before the election.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": true,
+        "broader_before": true,
+        "broader_after": true,
+        "effective_direct_direction": 0.8674999999999999,
+        "review_input_sha256": "597491c428b5951d26649bd3df8642b47e6b99d80592b220d2e1b57ed0d07ebc"
+      }
+    },
+    {
+      "claim_id": "polymarket:253750",
+      "tweet_id": "1784598710346821771",
+      "stance_request_sha256": "91f699f9830737fc94febd09840c2267c86926705173e86d21be864f1d797094",
+      "text_sha256": "d5f4073fb1a0d89047cdb77f058f750ca28f272da4b007cd2a54784c96d06fac",
+      "label": "author forecast",
+      "forecast_side": "no",
+      "strength": "strong",
+      "rationale": "The author treats a May ETH ETF denial as the premise for their own price forecast. The market's late-May approval decision is the natural referent.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": true,
+        "broader_before": false,
+        "broader_after": false,
+        "effective_direct_direction": -0.6699999999999999,
+        "review_input_sha256": "3f582fe94df57f4c9040eeb51cf2273f2a275e443c041dff8ed234385b08b54d"
+      }
+    }
+  ],
+  "replay": {
+    "all_claims": 70,
+    "scored_pairs_same_first_requests_and_texts": 6285,
+    "changed": {
+      "direct": {
+        "headline": {
+          "before": 65,
+          "after": 70,
+          "gained": 5,
+          "lost": 0
+        },
+        "any_checkpoint": {
+          "before": 66,
+          "after": 71,
+          "gained": 5,
+          "lost": 0
+        },
+        "checkpoint_uses": {
+          "before": 174,
+          "after": 187,
+          "gained": 13,
+          "lost": 0
+        }
+      },
+      "broader": {
+        "headline": {
+          "before": 302,
+          "after": 302,
+          "gained": 0,
+          "lost": 0
+        },
+        "any_checkpoint": {
+          "before": 307,
+          "after": 307,
+          "gained": 0,
+          "lost": 0
+        },
+        "checkpoint_uses": {
+          "before": 881,
+          "after": 881,
+          "gained": 0,
+          "lost": 0
+        }
+      }
+    },
+    "biden_prior_and_revised": {
+      "n_authors": [
+        2,
+        6
+      ],
+      "n_tweets": [
+        3,
+        7
+      ],
+      "p_tw_noecho": [
+        0.6023,
+        0.6669
+      ],
+      "p_market": [
+        0.615,
+        0.615
+      ]
+    },
+    "nine_controls_default_excluded": true,
+    "review_matched": 10
+  },
+  "non_election_diagnostic_cases": [
+    {
+      "claim_id": "manifold:1uOFS8AhZxCHKdmZrwD9",
+      "tweet_id": "1792679185627918558",
+      "stance_request_sha256": "cc4e65448875ea91d15ccaaafff93677df1997423fcb56ac926b6259db6ba0f0",
+      "text_sha256": "2182884e0828c29f85dca033d1b9acf1c7ceddadaed6f9ef26f1e33958aa7158",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "strong",
+      "rationale": "The author explicitly expects the jury to find Trump guilty. The prior post names Cohen and the author identifies New York. The ongoing trial and publication date support a verdict before the election.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": true,
+        "broader_before": true,
+        "broader_after": true,
+        "effective_direct_direction": 0.8674999999999999,
+        "review_input_sha256": "597491c428b5951d26649bd3df8642b47e6b99d80592b220d2e1b57ed0d07ebc"
+      }
+    },
+    {
+      "claim_id": "polymarket:1198423",
+      "tweet_id": "2017289499168899111",
+      "stance_request_sha256": "1ba87b5b8eab3b8f94fa1900a90da8b687e1ab10c6ac86641ed0052b94007936",
+      "text_sha256": "430f9df6c02f3627c05e177352cb45b7f14ce27864a8ac16e51a3b2303e93d7d",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "qualified",
+      "rationale": "On January 30 the author expects imminent strikes on Iran and attributes the motive to the US government's domestic political interests. US action within the February deadline is a reasonable inference. The method and exact target are unspecified.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": false,
+        "broader_before": true,
+        "broader_after": true
+      }
+    },
+    {
+      "claim_id": "polymarket:253750",
+      "tweet_id": "1762891490139717798",
+      "stance_request_sha256": "6e7a62f7038560fcbcc4ac8e2a8c9c76502c6c4371c72178b6d1e137a3346d2f",
+      "text_sha256": "f42c69cb972ae28eee42048939f112b8c8f62f5204175a9c2858474d4e345459",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "qualified",
+      "rationale": "The author recommends buying ETH ahead of prospective investors who would see an ETH ETF in March. The recommendation endorses that prospective scenario. A US spot approval is inferred from the parallel with the Bitcoin ETF. The post does not state the regulator or the word spot.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": false,
+        "broader_before": true,
+        "broader_after": true
+      }
+    },
+    {
+      "claim_id": "polymarket:253750",
+      "tweet_id": "1784598710346821771",
+      "stance_request_sha256": "91f699f9830737fc94febd09840c2267c86926705173e86d21be864f1d797094",
+      "text_sha256": "d5f4073fb1a0d89047cdb77f058f750ca28f272da4b007cd2a54784c96d06fac",
+      "label": "author forecast",
+      "forecast_side": "no",
+      "strength": "strong",
+      "rationale": "The author treats a May ETH ETF denial as the premise for their own price forecast. The market's late-May approval decision is the natural referent.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": true,
+        "broader_before": false,
+        "broader_after": false,
+        "effective_direct_direction": -0.6699999999999999,
+        "review_input_sha256": "3f582fe94df57f4c9040eeb51cf2273f2a275e443c041dff8ed234385b08b54d"
+      }
+    },
+    {
+      "claim_id": "polymarket:588775",
+      "tweet_id": "2003224920915128388",
+      "stance_request_sha256": "7f7e2f5008b3a9bbc794e2370f0d52fb8f2cc84641022dfbe96b52eeb7be716e",
+      "text_sha256": "78e30ed9411a8caa9e0a3ad3ff570113ce823fd1c9f4f5168651ac0857e43bb8",
+      "label": "author forecast",
+      "forecast_side": "yes",
+      "strength": "qualified",
+      "rationale": "The author expects war in Venezuela by Christmas. The prior quoted post names the United States and Venezuela. US involvement and a December deadline are reasonably implied, though the post does not specify a direct engagement between their forces.",
+      "stage": "separate non-election second reading",
+      "combined_replay": {
+        "direct_before": false,
+        "direct_after": false,
+        "broader_before": true,
+        "broader_after": true
+      }
+    }
+  ],
+  "combined_replay_vs_election_only": {
+    "direct_headline": {
+      "before": 70,
+      "after": 72,
+      "gained": 2,
+      "lost": 0
+    },
+    "direct_at_any_checkpoint": {
+      "before": 71,
+      "after": 73,
+      "gained": 2,
+      "lost": 0
+    },
+    "direct_checkpoint_appearances": {
+      "before": 187,
+      "after": 190,
+      "gained": 3,
+      "lost": 0
+    },
+    "broader_headline": {
+      "before": 302,
+      "after": 302,
+      "gained": 0,
+      "lost": 0
+    },
+    "broader_checkpoint_appearances": {
+      "before": 881,
+      "after": 881,
+      "gained": 0,
+      "lost": 0
+    }
+  }
+}
