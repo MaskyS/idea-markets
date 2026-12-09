@@ -350,6 +350,37 @@
   const current = () => BY_ID.get(state.id) || null;
   const shownM = () => state.preview ?? state.asOf;
 
+  // The dates the reader can land on: every day since the market opened, the events on the chart
+  // and the checked dates. q.asof gives each one with the market price the pipeline gives then,
+  // and each venue's series holds its exact as-of price at each one. The "as of" date only ever
+  // rests on these dates, so no price shown is read from between the drawn samples.
+  function landingIndex(q, minute) {
+    const a = q.asof;
+    let lo = 0, hi = a.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (a[mid][0] < minute) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo > 0 && minute - a[lo - 1][0] <= a[lo][0] - minute ? lo - 1 : lo;
+  }
+  const snap = (q, minute) => (minute == null || !q.asof.length ? minute : q.asof[landingIndex(q, minute)][0]);
+  // Dates the pointer and the arrow keys stop at on their way: checked dates and chart events.
+  const eventMinutes = (q) =>
+    (q._events ??= [...new Set([...q.stops.map((s) => s.m), q.clear, q.resolved])].sort((a, b) => a - b));
+
+  // One arrow-key step (a day, or a week with Shift): the first event it crosses, else the
+  // furthest landing date it reaches.
+  function stepTo(q, m, step) {
+    const lo = Math.min(m, m + step) - 0.5, hi = Math.max(m, m + step) + 0.5;
+    const inside = (x) => x > lo && x < hi && Math.abs(x - m) >= 0.5;
+    const crossed = eventMinutes(q).filter(inside);
+    if (crossed.length) return step > 0 ? crossed[0] : crossed[crossed.length - 1];
+    const reached = q.asof.map((a) => a[0]).filter(inside);
+    if (!reached.length) return m;
+    return step > 0 ? reached[reached.length - 1] : reached[0];
+  }
+
   function venueAt(m, minute) {
     const s = m.s;
     let lo = 0, hi = s.length;
@@ -369,14 +400,16 @@
     return found;
   }
 
-  // Published values on a checked date; between dates, each venue's price then and the last
-  // checked tweet consensus.
+  // Published values on a checked date; on another landing date, each venue's exact as-of price
+  // then, the market price the pipeline gives then and the last checked tweet consensus.
+  // `priced` names the venues the market price is the mean of: same rules, same outcome, priced.
   function valuesAt(q, minute) {
     const here = stopOn(q, minute);
     const last = here || stopBefore(q, minute);
     const prices = q.markets.map((m) => ({ m, p: here ? here.vp[m.platform] ?? null : venueAt(m, minute) }));
-    const priced = prices.filter((v) => v.m.exact && v.p != null);
-    const market = here ? here.pm : priced.length ? priced.reduce((a, v) => a + v.p, 0) / priced.length : null;
+    const priced = prices.filter((v) => v.m.exact && v.m.agrees && v.p != null);
+    const mark = q.asof.length ? q.asof[landingIndex(q, minute)] : null;
+    const market = here ? here.pm : mark && mark[1] != null ? mark[1] / 10000 : null;
     return { here, last, prices, priced, market, tc: last ? last.pt : null, n: last ? last.n : null };
   }
 
@@ -821,11 +854,11 @@
       laneNote.attr("x", nx).text(note);
     }
 
-    // Snap to a checked date when the pointer is within a few pixels of it.
+    // Snap to a checked date or chart event within a few pixels of the pointer, else to the
+    // nearest landing date.
     function pointerM(event) {
       const [px] = d3.pointer(event, main);
-      const near = q.stops.find((s) => Math.abs(toX(s.m) - px) <= 5);
-      return near ? near.m : toM(px);
+      return eventMinutes(q).find((m) => Math.abs(toX(m) - px) <= 5) ?? snap(q, toM(px));
     }
     main.addEventListener("pointermove", (event) => setPreview(pointerM(event)));
     main.addEventListener("pointerleave", () => setPreview(null));
@@ -928,23 +961,28 @@
   const schedule = () => {
     if (!pending) pending = requestAnimationFrame(update);
   };
+  // Both land on a landing date, so the values shown are always exact as-of values.
   function setPreview(minute) {
-    state.preview = minute;
+    const q = current();
+    state.preview = q && minute != null ? snap(q, minute) : null;
     schedule();
   }
   function pin(minute) {
+    const q = current();
+    if (!q) return;
+    minute = snap(q, minute);
     state.asOf = minute;
     state.preview = null;
     schedule();
-    const q = current();
-    if (q) {
-      const v = valuesAt(q, minute);
-      els.live.textContent = `${longDate(q, minute)}: ${marketText(q, v)}. ${tcText(q, v)}.`;
-    }
+    const v = valuesAt(q, minute);
+    els.live.textContent = `${longDate(q, minute)}: ${marketText(q, v)}. ${tcText(q, v)}.`;
   }
 
+  const averaged = (q, v) =>
+    v.here ? q.markets.filter((m) => m.exact && m.agrees && v.here.vp[m.platform] != null) : v.priced.map((it) => it.m);
+
   function marketText(q, v) {
-    const who = v.here ? q.markets.filter((m) => m.exact && v.here.vp[m.platform] != null) : v.priced.map((it) => it.m);
+    const who = averaged(q, v);
     if (v.market == null) return "No market price yet";
     return who.length === 1 ? `${who[0].label} ${pct(v.market)} YES` : `Markets average ${pct(v.market)} YES`;
   }
@@ -957,7 +995,7 @@
   function readout(q, minute, v) {
     const stop = v.here;
     document.getElementById("qv-asof-date").innerHTML = `<strong>${shortDate(q, minute)}</strong>${stop ? `<span> · ${esc(stop.short)}</span>` : ""}`;
-    const who = v.here ? q.markets.filter((m) => m.exact && v.here.vp[m.platform] != null) : v.priced.map((it) => it.m);
+    const who = averaged(q, v);
     document.getElementById("qv-read-market").innerHTML =
       v.market == null
         ? "No market price yet"
@@ -1188,13 +1226,9 @@
     const m = state.asOf;
     let next;
     const step = (event.shiftKey ? 7 : 1) * DAY;
-    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
-      const crossed = [...q.stops].reverse().find((s) => s.m < m - 0.5 && s.m >= m - step);
-      next = crossed ? crossed.m : m - step;
-    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
-      const crossed = q.stops.find((s) => s.m > m + 0.5 && s.m <= m + step);
-      next = crossed ? crossed.m : m + step;
-    } else if (event.key === "PageUp") {
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") next = stepTo(q, m, -step);
+    else if (event.key === "ArrowRight" || event.key === "ArrowUp") next = stepTo(q, m, step);
+    else if (event.key === "PageUp") {
       next = [...q.stops].reverse().find((s) => s.m < m - 0.5)?.m ?? 0;
     } else if (event.key === "PageDown") {
       next = q.stops.find((s) => s.m > m + 0.5)?.m ?? q.end;

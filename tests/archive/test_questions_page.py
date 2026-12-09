@@ -16,7 +16,7 @@ from idea_markets.report.shared_explorer import (
     render_explorer_html,
     render_questions_parts,
 )
-from idea_markets.report.study_results import with_study_results
+from idea_markets.report.study_results import _market_at, _price_at, _prices, with_study_results
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -263,6 +263,106 @@ def test_scored_dates_keep_published_values_and_exact_prices():
     )
 
 
+DAY_MS = 86_400_000
+HOUR_MS = 3_600_000
+
+
+def ms(value):
+    return round(datetime.fromisoformat(value).timestamp() * 1000)
+
+
+def shown_at(series, minute):
+    """The value a step series gives at a minute, as the page reads it."""
+    return [v for m, v in series if m <= minute][-1]
+
+
+def bp(p):
+    return None if p is None else round(p * 10_000)
+
+
+def harris_shaped():
+    """A busy venue that falls from 79% to under 1% the evening before the outcome is clear.
+
+    Shaped like Manifold on Harris winning the 2024 popular vote: a quote every two hours for
+    three weeks, then the fall at 22:52 UTC on November 6, an hour before the outcome became
+    clear. There are too many quotes to draw each one. A quiet venue quotes once a day, each
+    quote holding two days, and misses a week.
+    """
+    open_ts = "2024-01-10T00:00:03+00:00"
+    start, fall = ms(open_ts), ms("2024-11-06T22:52:32+00:00")
+    busy = [
+        [t, 0.7868, t + 7 * DAY_MS]
+        for t in range(ms("2024-10-15T00:00:00+00:00"), fall - HOUR_MS, 2 * HOUR_MS)
+    ]
+    busy.append([fall, 0.0091, fall + 7 * DAY_MS])
+    quiet = [
+        [start + i * DAY_MS, 0.6001, start + (i + 2) * DAY_MS]
+        for i in range(320)
+        if not 200 <= i < 207
+    ]
+    base = claim()["venues"][0]
+    venues = [
+        {**base, "y": 0, "outcome": "NO", "quotes": quiet},
+        {
+            **base,
+            "platform": "manifold",
+            "listing_key": "manifold:harris",
+            "grade": "A_exact",
+            "y": 0,
+            "outcome": "NO",
+            "quotes": busy,
+        },
+    ]
+    week_before = "2024-10-31T00:00:03+00:00"
+    venue_p = {v["platform"]: _price_at(_prices(v), ms(week_before)) for v in venues}
+    market = (venue_p["polymarket"] + venue_p["manifold"]) / 2
+    stop = checkpoint("T-7d", week_before, market, 0.5, 0, [], venue_p)
+    data = {
+        **claim(),
+        "y": 0,
+        "outcome": "NO",
+        "open_ts": open_ts,
+        "t_star": "2024-11-07T00:00:03+00:00",
+        "resolution_ts": "2024-11-12T10:03:19+00:00",
+        "venues": venues,
+        "checkpoints": [stop],
+        "headline": stop,
+        "tweets": [],
+    }
+    return {"summary": payload()["summary"], "claims": [data]}
+
+
+def test_dated_prices_are_exact_as_of_prices_not_the_drawn_sample():
+    data = harris_shaped()
+    claim_ = data["claims"][0]
+    q = questions_data(data)["questions"][0]
+    quiet, busy = q["markets"]
+    assert len(claim_["venues"][1]["quotes"]) > shared_explorer._SERIES_POINTS
+    # As of the moment the outcome became clear, the busy venue's last quote is 0.91%.
+    assert shown_at(busy["s"], q["clear"]) == 91
+    marks = dict(q["asof"])
+    assert marks[q["clear"]] == bp((0.6001 + 0.0091) / 2)
+
+    # Every date the reader can land on carries each venue's exact as-of price and the market
+    # price by the pipeline's rule: every whole day, the chart's events and the scored date.
+    prices = [_prices(v) for v in claim_["venues"]]
+    start = ms(claim_["open_ts"])
+    moments = {m: start + m * 60_000 for m in range(0, q["end"] + 1, 1440)}
+    moments[q["clear"]] = ms(claim_["t_star"])
+    moments[q["resolved"]] = ms(claim_["resolution_ts"])
+    assert set(moments) | {s["m"] for s in q["stops"]} == set(marks)
+    for minute, moment in moments.items():
+        for market, venue in zip(q["markets"], prices, strict=True):
+            assert shown_at(market["s"], minute) == bp(_price_at(venue, moment))
+        assert marks[minute] == bp(_market_at(prices, None, moment))
+    stop = q["stops"][0]
+    assert marks[stop["m"]] == bp(stop["pm"])
+
+    # A quote that no longer holds gives no price: the quiet venue misses days 200 to 206.
+    assert shown_at(quiet["s"], 203 * 1440) is None
+    assert shown_at(quiet["s"], 199 * 1440) == 6001
+
+
 def test_any_number_of_checked_dates_including_unnamed_ones():
     data = payload()
     claim = data["claims"][0]
@@ -336,11 +436,15 @@ def test_pooling_matches_the_published_formula_for_one_post():
     assert _pooled_inputs([], at) == (0.5, 0, {})
 
 
-def test_venues_link_to_market_pages_not_api_records():
+def test_venues_link_to_market_pages_not_api_records(monkeypatch):
     data_json = render_questions_parts(payload())["data_json"]
     assert "gamma-api" not in data_json and "trade-api" not in data_json
     markets = json.loads(data_json)["questions"][0]["markets"]
-    assert markets[1]["url"] == "https://kalshi.com/markets/kxtest"
+    # A Kalshi contract nobody looked up gets no link: a series page would open another event.
+    assert markets[1]["url"] is None
+    page = "https://kalshi.com/markets/kxtest/test/kxtest-26mar"
+    monkeypatch.setattr(shared_explorer, "_venue_urls", lambda: {"kalshi:KXTEST-26MAR-T1": page})
+    assert questions_data(payload())["questions"][0]["markets"][1]["url"] == page
     assert markets[1]["reversed"] and markets[1]["rules"] == "same"
     assert markets[0]["volume"] == "$1.2M" and markets[1]["volume"] == "12.0k contracts"
     # Each venue keeps its own question text; Kalshi, which offers only a wordmark, has no logo.
