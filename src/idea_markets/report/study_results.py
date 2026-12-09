@@ -1,17 +1,44 @@
-"""Paired descriptive results for the Explorer's fixed, as-published forecast settings."""
+"""Paired descriptive results for the Explorer's fixed, as-published forecast settings.
+
+Intervals come from a bootstrap over question families. `robustness` rebuilds the tweet
+consensus under the Explorer's other settings, using the port in `consensus.py`.
+"""
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime
 from statistics import fmean, median
 from typing import Any
+
+import numpy as np
+
+from idea_markets.report.consensus import (
+    DEFAULT_PARAMS,
+    PRESETS,
+    checkpoint_posts,
+    epoch_ms,
+    pool,
+    published,
+)
 
 # One row is a comparison against the same settled outcome at the same checkpoint.
 Observation = tuple[int, float, float, bool]
 TIMING_THRESHOLD = 0.60
 # Brier gaps this small are float noise, not a closer forecast.
 TIE_EPS = 1e-10
+# Always guessing 50% scores 0.25; skill is the share of that error a source removes.
+BASELINE_BRIER = 0.25
+# Intervals resample whole question families, so related questions move together.
+BOOTSTRAP_DRAWS = 2000
+BOOTSTRAP_SEED = 20260125
+CONFIDENCE = 0.95
+CHECKPOINT_ORDER = ("25% life", "50% life", "75% life", "90% life", "T-7d")
+CALIBRATION_BINS = 5
+VENUE_LABELS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
+GRID_K0 = (1, 2, 5, 10)
+GRID_HALF_LIFE_DAYS = (7, 14, 30)
 
 
 def _scores(rows: list[Observation]) -> dict[str, Any]:
@@ -56,7 +83,7 @@ def _synthesis(paired: list[tuple[dict, dict]]) -> dict[str, Any]:
             }
         )
     quadrants = dict.fromkeys(("both", "market_only", "archive_only", "neither"), 0)
-    archive_closer = archive_closer_market_wrong = 0
+    archive_closer = archive_closer_market_wrong = archive_closer_with_posts = 0
     for row in per_question:
         market_right = row["p_outcome_market"] > 0.5
         archive_right = row["p_outcome_archive"] > 0.5
@@ -74,6 +101,7 @@ def _synthesis(paired: list[tuple[dict, dict]]) -> dict[str, Any]:
         if (row["p_market"] - y) ** 2 - (row["p_archive"] - y) ** 2 > TIE_EPS:
             archive_closer += 1
             archive_closer_market_wrong += row["p_outcome_market"] < 0.5
+            archive_closer_with_posts += row["n_authors"] > 0
     market_outcome = [row["p_outcome_market"] for row in per_question]
     archive_outcome = [row["p_outcome_archive"] for row in per_question]
     return {
@@ -91,7 +119,209 @@ def _synthesis(paired: list[tuple[dict, dict]]) -> dict[str, Any]:
         },
         "archive_closer": archive_closer,
         "archive_closer_market_wrong_side": archive_closer_market_wrong,
+        "archive_closer_with_posts": archive_closer_with_posts,
+        "archive_closer_without_posts": archive_closer - archive_closer_with_posts,
     }
+
+
+def _errors(rows: list[Observation]) -> tuple[list[float], list[float]]:
+    return [(q - y) ** 2 for y, _, q, _ in rows], [(p - y) ** 2 for y, p, _, _ in rows]
+
+
+def _family_means(families: list[str], *columns: list[float]) -> np.ndarray:
+    """Question-weighted column means over family resamples, shape (columns, draws)."""
+    keys = {family: i for i, family in enumerate(dict.fromkeys(families))}
+    index = np.array([keys[family] for family in families])
+    counts = np.bincount(index, minlength=len(keys))
+    sums = np.stack([np.bincount(index, weights=col, minlength=len(keys)) for col in columns])
+    # A fresh generator per call keeps every interval independent of call order.
+    draws = np.random.default_rng(BOOTSTRAP_SEED).integers(
+        0, len(keys), size=(BOOTSTRAP_DRAWS, len(keys))
+    )
+    return sums[:, draws].sum(axis=2) / counts[draws].sum(axis=1)
+
+
+def _bounds(samples: np.ndarray) -> tuple[float, float]:
+    tail = (1 - CONFIDENCE) / 2
+    lo, hi = np.quantile(samples, [tail, 1 - tail])
+    return float(lo), float(hi)
+
+
+def _skill(rows: list[Observation], families: list[str]) -> dict[str, Any]:
+    """Brier skill against always guessing 50%, with family-bootstrap intervals."""
+    n_families = len(set(families))
+    block = {
+        "n": len(rows),
+        "n_families": n_families,
+        "baseline_brier": BASELINE_BRIER,
+        "level": CONFIDENCE,
+        "draws": BOOTSTRAP_DRAWS,
+        "seed": BOOTSTRAP_SEED,
+        "reason": None,
+    }
+    if n_families < 2:
+        empty = {"value": None, "lo": None, "hi": None}
+        reason = "No paired questions." if not rows else "Needs questions from at least 2 families."
+        return {
+            **block,
+            "reason": reason,
+            "market": empty,
+            "archive": dict(empty),
+            "difference": dict(empty),
+        }
+    market, archive = _errors(rows)
+    market_skill, archive_skill = 1 - _family_means(families, market, archive) / BASELINE_BRIER
+    points = 1 - fmean(market) / BASELINE_BRIER, 1 - fmean(archive) / BASELINE_BRIER
+    blocks = {}
+    for name, value, samples in (
+        ("market", points[0], market_skill),
+        ("archive", points[1], archive_skill),
+        ("difference", points[0] - points[1], market_skill - archive_skill),
+    ):
+        lo, hi = _bounds(samples)
+        blocks[name] = {"value": value, "lo": lo, "hi": hi}
+    return {**block, **blocks}
+
+
+def _group_scores(rows: list[Observation], families: list[str], label: str) -> dict[str, Any]:
+    """A topic or venue row: the shared scores plus a family-bootstrap interval of the gap."""
+    scores = _scores(rows)
+    n_families = len(set(families))
+    diff = scores["market_brier"] - scores["archive_brier"] if rows else None
+    lo = hi = None
+    if n_families >= 2:
+        market_mean, archive_mean = _family_means(families, *_errors(rows))
+        lo, hi = _bounds(market_mean - archive_mean)
+    return {
+        **scores,
+        "label": label,
+        "n_families": n_families,
+        "diff": diff,
+        "diff_lo": lo,
+        "diff_hi": hi,
+    }
+
+
+def _accuracy(rows: list[Observation]) -> dict[str, Any]:
+    market, archive = _errors(rows)
+    market_brier, archive_brier = fmean(market), fmean(archive)
+    return {
+        "n": len(rows),
+        "market_brier": market_brier,
+        "archive_brier": archive_brier,
+        "market_mean_p_outcome": fmean(q if y else 1 - q for y, _, q, _ in rows),
+        "archive_mean_p_outcome": fmean(p if y else 1 - p for y, p, _, _ in rows),
+        "market_skill": 1 - market_brier / BASELINE_BRIER,
+        "archive_skill": 1 - archive_brier / BASELINE_BRIER,
+    }
+
+
+def _by_checkpoint(claims: list[dict]) -> list[dict[str, Any]]:
+    """Accuracy at each checkpoint label, on questions priced by both sources at that label."""
+    rows: dict[str, list[Observation]] = defaultdict(list)
+    days: dict[str, list[float]] = defaultdict(list)
+    for claim in claims:
+        seen = set()
+        for cp in claim["checkpoints"]:
+            label = cp["label"]
+            if cp.get("p_market") is None or cp.get("p_tw_noecho") is None or label in seen:
+                continue
+            seen.add(label)
+            active = cp.get("n_authors", 0) > 0
+            rows[label].append((claim["y"], cp["p_tw_noecho"], cp["p_market"], active))
+            if cp.get("days_before") is not None:
+                days[label].append(cp["days_before"])
+    order = sorted(
+        rows,
+        key=lambda label: (
+            CHECKPOINT_ORDER.index(label) if label in CHECKPOINT_ORDER else len(CHECKPOINT_ORDER),
+            label,
+        ),
+    )
+    return [
+        {
+            "label": label,
+            **_accuracy(rows[label]),
+            "median_days_before": median(days[label]) if days[label] else None,
+        }
+        for label in order
+    ]
+
+
+def _calibration(rows: list[Observation]) -> dict[str, list[dict[str, Any]]]:
+    """Equal-width bins of chance of YES; each bin holds lo <= p < hi, the last also p = 1."""
+    edges = [i / CALIBRATION_BINS for i in range(CALIBRATION_BINS + 1)]
+    result = {}
+    for source, column in (("market", 2), ("archive", 1)):
+        bins: list[list[tuple[float, int]]] = [[] for _ in range(CALIBRATION_BINS)]
+        for row in rows:
+            p = row[column]
+            bins[min(max(bisect_right(edges, p) - 1, 0), CALIBRATION_BINS - 1)].append((p, row[0]))
+        result[source] = [
+            {
+                "lo": edges[i],
+                "hi": edges[i + 1],
+                "n": len(members),
+                "mean_forecast": fmean(p for p, _ in members) if members else None,
+                "observed_rate": fmean(y for _, y in members) if members else None,
+            }
+            for i, members in enumerate(bins)
+        ]
+    return result
+
+
+def _settings() -> list[dict[str, Any]]:
+    grid = [
+        {
+            "setting": f"grid-k0-{k0}-hl-{half_life}",
+            "label": f"{k0} {'voice' if k0 == 1 else 'voices'} to move off 50%, "
+            f"{half_life}-day memory",
+            "params": {"k0": float(k0), "halfLifeDays": float(half_life)},
+            "kind": "grid",
+        }
+        for k0 in GRID_K0
+        for half_life in GRID_HALF_LIFE_DAYS
+    ]
+    return [{**preset, "kind": "preset"} for preset in PRESETS] + grid
+
+
+def _robustness(paired: list[tuple[dict, dict]]) -> list[dict[str, Any]]:
+    """The headline comparison with the tweet consensus rebuilt under other Explorer settings.
+
+    Needs the scored posts behind every headline checkpoint; without them it returns [].
+    """
+    samples = []
+    for claim, headline in paired:
+        posts = checkpoint_posts(claim, headline)
+        if posts is None:
+            return []
+        samples.append((claim["y"], headline["p_market"], posts, epoch_ms(headline["t"])))
+    if not samples:
+        return []
+    results = []
+    for setting in _settings():
+        params = {**DEFAULT_PARAMS, **setting["params"]}
+        rows = []
+        for y, q, posts, t_ms in samples:
+            signal = pool(posts, t_ms, params)
+            rows.append((y, published(signal["p"]), q, signal["n_authors"] > 0))
+        scores = _scores(rows)
+        results.append(
+            {
+                "setting": setting["setting"],
+                "label": setting["label"],
+                "kind": setting["kind"],
+                "params": params,
+                "n": scores["n"],
+                "archive_brier": scores["archive_brier"],
+                "archive_skill": 1 - scores["archive_brier"] / BASELINE_BRIER,
+                "market_brier": scores["market_brier"],
+                "archive_closer": scores["archive_closer"],
+                "market_closer": scores["market_closer"],
+                "archive_mean_p_outcome": fmean(p if y else 1 - p for y, p, _, _ in rows),
+            }
+        )
+    return results
 
 
 def _crossings(checkpoints: list[dict], y: int, platform: str | None = None):
@@ -150,14 +380,19 @@ def _timing(crossings: list[tuple[datetime | None, datetime | None]]) -> dict[st
 def study_results(claims: list[dict]) -> dict[str, Any]:
     """Give each question one vote. Ignore missing quotes and never mix headline clocks."""
     rows: list[Observation] = []
+    families: list[str] = []
     paired: list[tuple[dict, dict]] = []
     post_release: list[Observation] = []
     domains: dict[str, list[Observation]] = defaultdict(list)
+    domain_families: dict[str, list[str]] = defaultdict(list)
+    domain_labels: dict[str, str] = {}
     venues: dict[str, list[Observation]] = defaultdict(list)
+    venue_families: dict[str, list[str]] = defaultdict(list)
     crossings = []
     venue_crossings = defaultdict(list)
-    for claim in claims:
+    for index, claim in enumerate(claims):
         y = claim["y"]
+        family = claim.get("family_key") or claim.get("id") or f"#{index}"
         priced = [
             cp
             for cp in claim["checkpoints"]
@@ -169,14 +404,19 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
             active = headline["n_authors"] > 0
             row = (y, p, headline["p_market"], active)
             rows.append(row)
+            families.append(family)
             paired.append((claim, headline))
             if headline.get("clean"):
                 post_release.append(row)
-            domains[claim["domain"]].append(row)
+            domain = claim["domain"]
+            domains[domain].append(row)
+            domain_families[domain].append(family)
+            domain_labels.setdefault(domain, claim.get("domain_label") or domain)
             for leg in claim["venues"]:
                 q = headline["venue_p"].get(leg["platform"])
                 if q is not None and leg["is_exact"] and leg["y"] == y:
                     venues[leg["platform"]].append((y, p, q, active))
+                    venue_families[leg["platform"]].append(family)
         consensus_times = _crossings(priced, y)
         if consensus_times is not None:
             crossings.append(consensus_times)
@@ -189,12 +429,24 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
     return {
         "headline": _scores(rows),
         "synthesis": _synthesis(paired),
+        "skill": _skill(rows, families),
+        "by_checkpoint": _by_checkpoint(claims),
+        "calibration": _calibration(rows),
+        "robustness": _robustness(paired),
         "post_release": _scores(post_release),
         "covered": _scores([row for row in rows if row[3]]),
         "timing": _timing(crossings),
         "venue_timing": {platform: _timing(group) for platform, group in venue_crossings.items()},
-        "venues": {platform: _scores(group) for platform, group in venues.items()},
-        "domains": {domain: _scores(group) for domain, group in domains.items()},
+        "venues": {
+            platform: _group_scores(
+                group, venue_families[platform], VENUE_LABELS.get(platform, platform.title())
+            )
+            for platform, group in venues.items()
+        },
+        "domains": {
+            domain: _group_scores(group, domain_families[domain], domain_labels[domain])
+            for domain, group in domains.items()
+        },
     }
 
 
