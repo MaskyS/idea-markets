@@ -22,9 +22,9 @@ apply to every page the build writes. Tokens live in `src/idea_markets/report/to
 | Study | `index.html` | Title, summary, the two synthesis charts, accuracy over time, calibration, results by topic and venue |
 | Questions | `questions.html` | The question list (sortable) and the question view (chart, resolution, posts, venues) |
 | Open questions | `open.html` | Current market prices next to the tweet consensus for unresolved contracts |
-| Method | `method.html` | How the tweet consensus is built, the robustness of results to its settings, checks, data notes, scorer release |
+| Method | `method.html` | How the tweet consensus is built, its settings (the study's and the open snapshot's), when sources are compared, calibration and skill against always guessing 50%, robustness to settings, before and after the model's release, checks, data notes, the AI model |
 | Search audits | `search-*.html`, `election-*.html`, `subject-*.html` | Belong to a question. The breadcrumb leads back to it. |
-| Earlier study | `previous-study.html` | The 70-question study, with a banner pointing to the current study |
+| Earlier study | `previous-study.html` | The 70-question study, kept as published in its original design, with a banner pointing to the current study |
 
 Every page uses one shell:
 - a masthead ("Community Archive / Prediction markets")
@@ -112,5 +112,5 @@ Colour encodes the source and nothing else:
   `{"html", "css", "js", "data_json"}` for the Questions page.
 - `open_questions.render_open_questions(snapshot)` returns the Open questions body. It exports
   `OPEN_QUESTIONS_CSS`.
-- `method.render_method(results, summary)` returns the Method page body. It exports
-  `METHOD_CSS` and `METHOD_JS`.
+- `method.render_method(results, summary, controls=, open_snapshot=)` returns the Method page
+  body, with every chart's data in `#method-data`. It exports `METHOD_CSS` and `METHOD_JS`.

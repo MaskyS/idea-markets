@@ -7,6 +7,7 @@ build alongside, through ``search_matches.render_matches``. See DESIGN.md.
 
 from __future__ import annotations
 
+import html
 import json
 import re
 import shutil
@@ -51,6 +52,15 @@ def redirect_js(current_ids) -> str:
     )
 
 
+def _heading(body: str) -> str | None:
+    """The text of a page body's h1, so the browser title says what the page says."""
+    match = re.search(r"<h1\b[^>]*>(.*?)</h1>", body, flags=re.DOTALL)
+    if not match:
+        return None
+    text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", match[1])).split())
+    return text or None
+
+
 def _study(public, results, summary) -> str:
     from idea_markets.report.study_overview import HERO_JS, OVERVIEW_CSS, render_study_overview
 
@@ -59,13 +69,14 @@ def _study(public, results, summary) -> str:
         "window.DATA = window.DATA || "
         'JSON.parse(document.getElementById("study-data").textContent);\n'
     )
+    body = render_study_overview(results, summary)
     return page(
-        title=f"Prediction markets and the tweet consensus on {n} resolved questions",
+        title=_heading(body) or f"Tweets and prediction markets on {n} resolved questions",
         description=(
             f"How close prediction-market prices and the tweet consensus from Community Archive "
             f"posts came to what actually happened on {n} resolved questions."
         ),
-        body=render_study_overview(results, summary),
+        body=body,
         css=OVERVIEW_CSS,
         js=bridge + HERO_JS,
         active="study",
@@ -114,14 +125,16 @@ def _open(open_snapshot, summary) -> str:
     )
 
 
-def _method(public, results, summary) -> str:
+def _method(public, results, summary, open_snapshot=None) -> str:
     return page(
         title="Method: how the tweet consensus is built",
         description=(
             "How the tweet consensus is built from Community Archive posts, how much the results "
             "change under other settings, and the checks on the scoring."
         ),
-        body=render_method(results, summary, controls=public.get("controls")),
+        body=render_method(
+            results, summary, controls=public.get("controls"), open_snapshot=open_snapshot
+        ),
         css=METHOD_CSS,
         js=METHOD_JS,
         active="method",
@@ -208,7 +221,10 @@ def wrap_previous_study(html: str, *, n_previous: int | None, n_current: int | N
         else ' <a href="index.html">See the current study →</a>'
     )
     earlier = f"earlier {n_previous}-question study" if n_previous else "earlier study"
-    banner = f'<div class="site-chrome site-banner"><p>This is the {earlier}.{current}</p></div>'
+    banner = (
+        f'<div class="site-chrome site-banner"><p>This is the {earlier}, kept as published, in '
+        f"its original design.{current}</p></div>"
+    )
     retoken = "".join(f"--{mine}: {_token(token)}; " for mine, token in PREVIOUS_TOKENS.items())
     out = out.replace("</head>", f"<style>:root {{ {retoken}}}</style>\n</head>", 1)
     return out.replace("<body>", "<body>\n" + chrome() + banner, 1)
@@ -244,14 +260,14 @@ def write_site(
         "index.html": _study(public, results, summary),
         "questions.html": _questions(public, summary),
         "open.html": _open(open_snapshot, summary),
-        "method.html": _method(public, results, summary),
+        "method.html": _method(public, results, summary, open_snapshot),
     }
     if previous_study is not None:
         pages["previous-study.html"] = wrap_previous_study(
             previous_study, n_previous=n_previous, n_current=_count(public)
         )
-    for name, html in pages.items():
-        (output / name).write_text(html, encoding="utf-8")
+    for name, document in pages.items():
+        (output / name).write_text(document, encoding="utf-8")
     (output / "explorer_data.json").write_text(
         json.dumps(public, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
         encoding="utf-8",

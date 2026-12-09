@@ -9,9 +9,9 @@ import pytest
 from idea_markets.report import shared_explorer, study_overview
 from idea_markets.report.consensus import DEFAULT_PARAMS
 from idea_markets.report.explorer import render_explorer_html
-from idea_markets.report.method import _example, render_method
+from idea_markets.report.method import _ceiling, _example, render_method
 from idea_markets.report.pages import write_site
-from idea_markets.report.search_matches import audit_filename, render_matches
+from idea_markets.report.search_matches import audit_filename, clean_title, render_matches
 from idea_markets.report.site_shell import SHELL_CSS, page
 from idea_markets.report.study_results import with_study_results
 from idea_markets.report.tokens import TOKENS_CSS
@@ -139,7 +139,8 @@ def test_shell_puts_tokens_first_and_marks_the_current_page():
     assert view.current == ["method.html"]
     crumbs = html[html.index('class="site-crumbs"') :]
     assert '<li aria-current="page">Audit</li>' in crumbs and "Q &amp; A" in crumbs
-    assert "jev-9.9.9" in view.visible and "January 2, 2027" in view.visible
+    assert "Posts read by the AI model jev-9.9.9 (released January 2, 2027)" in view.visible
+    assert "About the model" in view.visible and "pinned" not in view.visible
     payload = re.search(r'id="payload">(.*?)</script>', html, re.DOTALL)[1]
     assert json.loads(payload) == {"text": "</script><b>"}
     assert "vendor/plot.umd.min.js" not in html
@@ -176,9 +177,8 @@ def test_write_site_writes_every_page_with_nav_and_calm_titles(tmp_path, public,
         assert "method.html" in view.links and "explorer_data.json" in view.links
         assert view.title.endswith("· Community Archive")
         assert not re.search(r"earlier or more accurate|\bTwitter\b", view.title, re.IGNORECASE)
-    assert Page((tmp_path / "index.html").read_text()).title.startswith(
-        "Prediction markets and the tweet consensus on 2 resolved questions"
-    )
+    # The Study page's browser title repeats its h1.
+    assert Page((tmp_path / "index.html").read_text()).title == "Study of 2 · Community Archive"
 
     index = (tmp_path / "index.html").read_text()
     data = json.loads(re.search(r'id="study-data">(.*?)</script>', index, re.DOTALL)[1])
@@ -204,7 +204,10 @@ def test_previous_study_gets_the_shell_and_a_banner(tmp_path, public, stubs):
     write_site(tmp_path, public, None, previous_study=previous, n_previous=70)
     html = (tmp_path / "previous-study.html").read_text()
     view = Page(html)
-    assert "This is the earlier 70-question study." in view.visible
+    assert (
+        "This is the earlier 70-question study, kept as published, in its original design."
+        in view.visible
+    )
     assert "The current study covers 2 questions" in view.visible and "index.html" in view.links
     assert "earlier or more accurate" not in view.title.lower()
     h1 = re.search(r"<h1>(.*?)</h1>", html)[1]
@@ -296,23 +299,76 @@ def _results():
             "market_brier": 0.1998,
         },
         "synthesis": {"n": 110, "mean_p_outcome": {"market": 0.761, "archive": 0.509}},
-        "skill": {"baseline_brier": 0.25},
+        "skill": {
+            "baseline_brier": 0.25,
+            "market": {"value": 0.570, "lo": 0.427, "hi": 0.695},
+            "archive": {"value": 0.028, "lo": -0.006, "hi": 0.061},
+            "difference": {"value": 0.543, "lo": 0.394, "hi": 0.669},
+        },
+        "calibration": {
+            "market": [
+                {"lo": 0.0, "hi": 0.2, "n": 53, "mean_forecast": 0.08, "observed_rate": 0.075},
+                {"lo": 0.8, "hi": 1.0, "n": 0, "mean_forecast": None, "observed_rate": None},
+            ],
+            "archive": [
+                {"lo": 0.4, "hi": 0.6, "n": 100, "mean_forecast": 0.496, "observed_rate": 0.33},
+            ],
+        },
         "robustness": ROBUSTNESS,
     }
+
+
+OPEN = {
+    "as_of": "2026-12-09T06:38:21Z",
+    "archive_as_of": "2026-12-08T07:00:45Z",
+    "archive_run": {
+        "model": "jev-1.14.0",
+        "window_days": 90,
+        "embargo_seconds": 3600,
+        "sample_limit": 96,
+        "prior_probability": 0.5,
+        "prior_weight": 5.0,
+    },
+    "claims": [
+        {
+            "venues": [
+                {"platform": "polymarket", "quote": {"basis": "bid–ask midpoint"}},
+                {"platform": "manifold", "quote": {"basis": "probability"}},
+            ]
+        }
+    ],
+}
+
+
+def _method_data(html):
+    return json.loads(re.search(r'id="method-data">(.*?)</script>', html, re.DOTALL)[1])
 
 
 def test_method_page_lays_out_robustness_release_and_checks():
     html = render_method(_results(), SUMMARY, controls=CONTROLS)
     view = Page(html).visible
     assert html.count("<h1>") == 1
-    for anchor in ("consensus", "robustness", "release", "checks", "data", "scorer"):
-        assert f'id="{anchor}"' in html
-    one = round(_example(1, DEFAULT_PARAMS) * 100)
-    assert f"one person to {one}%" in view
-    assert "halves every 30 days" in view and "“2 voices to move off 50%”" in view
-    assert "between 50% and 51%" in view and "Markets gave it 76%" in view
+    for anchor in (
+        "consensus",
+        "settings",
+        "week-before",
+        "accuracy",
+        "calibration",
+        "skill",
+        "robustness",
+        "release",
+        "checks",
+        "data",
+        "scorer",
+    ):
+        assert f'id="{anchor}"' in html, anchor
+    # Step titles name their settings in straight quotes.
+    assert 'Setting "2 voices to move off 50%"' in view and 'Setting "30-day memory"' in view
+    assert "“" not in view and "”" not in view
+    assert "halves every 30 days" in view
+    assert "50% to 51% on average" in view and "Markets gave it 76%" in view
     assert "The markets' Brier score is 0.107 in every row." in view
-    chart = json.loads(re.search(r'id="method-data">(.*?)</script>', html, re.DOTALL)[1])
+    chart = _method_data(html)
     assert [g["title"] for g in chart["groups"]] == ["Preset settings", "Voices × memory"]
     assert chart["groups"][0]["rows"][0] == {
         "label": "Published settings",
@@ -325,18 +381,99 @@ def test_method_page_lays_out_robustness_release_and_checks():
     release = html[html.index('id="release"') : html.index('id="checks"')]
     assert "All 110 questions" in release and "After the release (14 questions)" in release
     assert "16 of 110" in release and "3 of 14" in release and "0.258" in release
+    assert "With 14 questions, the later group is small." in release
+    rows = {r["label"]: r for r in chart["release"]["rows"]}
+    assert rows["Tweet consensus closer"]["all"] == 16 / 110
+    assert rows["Tweet consensus closer"]["after"] == 3 / 14
+    assert rows["No post counted"]["after_text"] == "3 of 14"
     checks = html[html.index('id="checks"') : html.index('id="data"')]
-    assert checks.count("<svg") == 2 and "Passed" in checks and "Flagged" in checks
-    assert "largest sum was 0.10, above the 0.05 tolerance" in checks
+    assert checks.count('class="mt-icon"') == 2 and "Passed" in checks and "Flagged" in checks
+    assert "largest sum was 0.10; we allow 0.05." in checks and "0.05 allowed" in checks
     assert "always saying 50% scores 0.25" in view and "jev-9.9.9" in view
-    assert not re.search(r"archive estimate|\bTW\b|stance|canonical", view, re.IGNORECASE)
+    assert not re.search(r"archive estimate|\bTW\b|stance|canonical|pinned", view, re.IGNORECASE)
+
+
+def test_method_charts_come_from_the_pipeline_and_the_consensus_port():
+    html = render_method(_results(), SUMMARY, controls=CONTROLS)
+    data = _method_data(html)
+    # People against the consensus: the published pooling rule, not typed-in numbers.
+    assert [v["n"] for v in data["voices"]] == list(range(11))
+    for v in data["voices"]:
+        assert v["p"] == round(_example(v["n"], DEFAULT_PARAMS), 4)
+    assert data["voices"][0]["p"] == 0.5 and data["voices_marked"] == [1, 2, 10]
+    assert data["ceiling"] == round(_ceiling(DEFAULT_PARAMS), 4)
+    # Moved from the Study page: calibration bins (empty ones dropped) and the skill scores.
+    assert [b["n"] for b in data["calibration"]["market"]] == [53]
+    assert data["skill"]["market"] == {"value": 0.570, "lo": 0.427, "hi": 0.695}
+    assert "Gap between them: 54 points (95% interval 39 to 67)." in Page(html).visible
+    # The comparison-date illustration enters the band and stays there on its clear date.
+    week = data["week"]
+    assert week["compare"] == week["clear"] - 7
+    after = [p["p"] for p in week["series"] if p["d"] >= week["clear"]]
+    before = [p["p"] for p in week["series"] if p["d"] < week["clear"]]
+    assert min(after) >= week["hi"] and before[-1] < week["hi"]
+
+
+def test_method_sampling_reads_the_summary_and_the_open_snapshot():
+    bare = {"jev_model": "jev-9.9.9"}
+    view = Page(render_method(_results(), bare)).visible
+    assert not re.search(r"\b28 posts|up to 28", view) and "takes up to" not in view
+    assert "Search by meaning" not in view and "Weekly scored dates" not in view
+
+    rerun = {
+        **SUMMARY,
+        "budget_mode": "ceiling",
+        "window_ceiling": 200,
+        "semantic_search": True,
+        "semantic_window_days": 90,
+        "relevance_gate": True,
+        "gate_backend": "jev",
+        "weekly_dates": True,
+        "election_candidates": True,
+        "directional_overflow": True,
+        "supplemental_subjects": True,
+        "confirm_forecasts": True,
+        "election_contest": True,
+    }
+    html = render_method(_results(), rerun, controls=CONTROLS, open_snapshot=OPEN)
+    view = Page(html).visible
+    assert (
+        "reads every matching post in each 30-day window of the year before, up to 200 per window"
+        in view
+    )
+    assert "takes up to 28" not in view
+    assert "finds posts close in meaning from the 90 days before" in view
+    assert "the same model answers one yes-or-no question about each post" in view
+    assert "scores every week from the market's opening" in view
+    assert "Election questions get an extra search" in view and "clearly back a side" in view
+    assert "confirms that a post is its author's own forecast" in view
+    settings = Page(html[html.index('id="settings"') : html.index('id="week-before"')]).visible
+    for words in (
+        "Weight of the 50% start 2 voices 5 voices",
+        "Posts read every match, up to 200 per window up to 96 per question",
+        "Posts searched 30-day windows across the year before each scored date the 90 days before",
+        "Search by meaning on, the 90 days before",
+        "Relevance check before reading on, a yes-or-no question to the same model",
+        "Posts available through February 1, 2027 December 8, 2026",
+        "heavier weight at 50%",
+    ):
+        assert words in settings, words
+    data = Page(html[html.index('id="data"') :]).visible
+    assert "Polymarket's price is the midpoint of the best bid and ask" in data
+    assert "Manifold's price is the chance it shows" in data
+    dates = re.findall(r'<li><time datetime="([\d-]+)">', html)
+    assert dates == sorted(dates) and "2026-12-08" in dates and "2027-01-02" in dates
 
 
 def test_method_page_without_reruns_or_checks_still_renders():
     results = {**_results(), "robustness": []}
     html = render_method(results, SUMMARY)
     assert "no reruns with other settings" in html
-    assert 'id="method-data"' not in html and 'id="checks"' not in html
+    assert 'id="mt-robust-chart"' not in html and 'id="checks"' not in html
+    assert "groups" not in _method_data(html)
+    bare = render_method({}, {})
+    assert 'id="accuracy"' not in bare and 'id="release"' not in bare
+    assert _method_data(bare)["voices"]
 
 
 # ---------------------------------------------------------------- audit pages
@@ -382,12 +519,29 @@ def test_audit_pages_lead_back_to_their_question(current, back, root):
     view = Page(html)
     crumbs = re.findall(r'<li><a href="([^"]+)">', html[html.index('class="site-crumbs"') :])
     assert crumbs == [root, back.replace("&", "&amp;")]
-    assert "Will &lt;it&gt; happen?" in html and "Search audit" in view.visible
+    assert "Will &lt;it&gt; happen?" in html and "Posts the search found" in view.visible
     assert view.current == (["questions.html"] if current else [])
     assert ("See it in the earlier study" in view.visible) is current
-    assert "2 of 8 matches by the cutoff were scored (25%)." in view.visible
-    assert 'role="img" aria-label="2 of 8 matches by the cutoff were scored (25%)."' in html
+    assert ("This search ran for the earlier study." in view.visible) is current
+    # One bar for the matches and a date strip for the window, labelled directly.
+    for words in ("2 scored", "6 not scored", "3 after the comparison date", "comparison date"):
+        assert words in view.visible, words
+    assert "8 posts matched by the comparison date, 2 of them scored" in view.visible
+    assert 'style="flex-basis:18.182%"' in html  # 2 of the 11 matches
+    assert "January 1, 2024" in view.visible and "July 1, 2024" in view.visible
+    assert "cutoff" not in view.visible.lower()
     assert "Counted in the tweet consensus at the comparison date" in view.visible
     assert "@someone" in view.visible and "Community Archive / Prediction markets" in view.visible
     assert audit_filename("kalshi:ABC").startswith("search-")
     assert "./?claim=" not in html and "Return to the claim" not in html
+
+
+def test_audit_titles_drop_trailing_topic_tags():
+    assert clean_title("Will TikTok be banned by December 31, 2024? (Bans)") == (
+        "Will TikTok be banned by December 31, 2024?"
+    )
+    assert clean_title("Will (it) happen by 2027?") == "Will (it) happen by 2027?"
+    claim = _audit_claim("kalshi:TIK")
+    claim["title"] = "Will it be banned? (Bans)"
+    html = render_matches(claim, {"101": ("7", "")}, {}, {"7"}, current_ids={"kalshi:TIK"})
+    assert "(Bans)" not in html and "<h1>Will it be banned?</h1>" in html
