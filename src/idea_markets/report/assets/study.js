@@ -71,7 +71,7 @@
       Outcome: (d) => (d.y ? "Resolved YES" : "Resolved NO"),
       Markets: (d) => pct(d.p_outcome_market),
       "Tweet consensus": (d) => pct(d.p_outcome_archive),
-      "Posts from": (d) => (d.n_authors ? plural(d.n_authors, "person", "people") : "nobody"),
+      "Counted posts from": (d) => (d.n_authors ? plural(d.n_authors, "person", "people") : "no one"),
     },
     tip: {
       ...tipStyle,
@@ -81,13 +81,10 @@
 
   function drawRows(host, width) {
     const phone = width < 600;
-    const r = phone ? 2.4 : 3;
-    const step = 2 * r + 0.8;
-    const quiet = perQuestion.filter((d) => d.n_authors === 0);
-    const quietAt = [...new Set(quiet.map((d) => d.p_outcome_archive))];
-    // Questions with no posts all sit at one value; one labelled marker stands in for them.
-    const collapse = quiet.length > 1 && quietAt.length === 1;
-    const row = (label, key, avg, color, data, extra) => {
+    // One dot per question in both rows. Each row is as tall as its densest stack, so the
+    // questions where no post counted (all at 50%) show as the column they really are.
+    const row = (label, key, avg, color, r, hollow) => {
+      const step = 2 * r + 0.8;
       const lab = document.createElement("p");
       lab.className = "so-rowlabel";
       const swatch = document.createElement("span");
@@ -96,7 +93,7 @@
       lab.append(swatch, label);
       host.append(lab);
       const inner = width - 20;
-      const bins = d3.rollup(data, (v) => v.length, (d) => Math.round((d[key] * inner) / step));
+      const bins = d3.rollup(perQuestion, (v) => v.length, (d) => Math.round((d[key] * inner) / step));
       const height = Math.max(96, (d3.max(bins.values()) || 1) * step + 64);
       host.append(Plot.plot({
         width, height, marginLeft: 10, marginRight: 10, marginTop: 30, marginBottom: 28, style,
@@ -104,37 +101,28 @@
         x: { domain: [0, 1], tickFormat: pct, ticks: phone ? 5 : 10, label: null },
         marks: [
           Plot.ruleX([0.5], { stroke: GUIDE, strokeDasharray: "3,3" }),
-          Plot.dot(data, Plot.dodgeY({ anchor: "middle", padding: 0.8 }, {
-            x: key, r, fill: color, stroke: PAPER, strokeWidth: 0.8, ...questionTip,
+          Plot.dot(perQuestion, Plot.dodgeY({ anchor: "middle", padding: 0.8 }, {
+            x: key, r,
+            fill: (d) => (hollow(d) ? PAPER : color),
+            stroke: (d) => (hollow(d) ? color : PAPER),
+            strokeWidth: (d) => (hollow(d) ? 1.1 : 0.8),
+            ...questionTip,
           })),
           Plot.ruleX([avg], { stroke: color, strokeWidth: 2 }),
           Plot.text([avg], {
             x: (d) => d, frameAnchor: "top", dy: -18, dx: 6, textAnchor: "start",
             text: (d) => `average ${pct(d)}`, fill: color, fontWeight: 700,
           }),
-          ...extra,
         ],
       }));
     };
     const all = `all ${plural(syn.n, "question", "questions")}`;
-    row(`Prediction markets · ${all}`, "p_outcome_market", syn.mean_p_outcome.market, INK, perQuestion, []);
-    const extra = [];
-    let tweets = perQuestion;
-    if (collapse) {
-      tweets = perQuestion.filter((d) => d.n_authors !== 0);
-      const at = quietAt[0];
-      const text = phone
-        ? `${quiet.length} with no posts, at ${pct(at)}`
-        : `${plural(quiet.length, "question", "questions")} with no posts, all at ${pct(at)}`;
-      extra.push(
-        Plot.dot([at], { x: (d) => d, frameAnchor: "top", dy: -18, r: 4, fill: PAPER, stroke: TC, strokeWidth: 1.4 }),
-        Plot.text([at], {
-          x: (d) => d, frameAnchor: "top", dy: -18, dx: -10, textAnchor: "end", text: () => text,
-          fill: TC, fontWeight: 600,
-        }),
-      );
-    }
-    row(`Tweet consensus · ${all}`, "p_outcome_archive", syn.mean_p_outcome.archive, TC, tweets, extra);
+    const quiet = num(syn.no_contributing_posts) ? syn.no_contributing_posts : perQuestion.filter((d) => d.n_authors === 0).length;
+    row(`Prediction markets · ${all}`, "p_outcome_market", syn.mean_p_outcome.market, INK, phone ? 2.4 : 3, () => false);
+    row(
+      `Tweet consensus · ${all}` + (quiet ? ` · hollow: no post counted (${quiet})` : ""),
+      "p_outcome_archive", syn.mean_p_outcome.archive, TC, phone ? 2.2 : 2.6, (d) => d.n_authors === 0,
+    );
     const ends = document.createElement("div");
     ends.className = "so-ends";
     ends.innerHTML = "<span>← confidently wrong</span><span>coin flip</span><span>confidently right →</span>";

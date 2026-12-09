@@ -240,6 +240,14 @@ def test_script_reads_the_embedded_study_data():
         assert f'"{host}"' in HERO_JS
 
 
+def test_questions_without_counted_posts_are_named_as_such():
+    # Posts were often found and scored without counting, so "no posts" would be wrong.
+    html = render()
+    assert "no posts" not in html and "no posts" not in HERO_JS
+    assert "hollow: no post counted" in html
+    assert "hollow: no post counted" in HERO_JS
+
+
 def test_css_uses_the_shared_tokens():
     assert ":root" not in OVERVIEW_CSS
     sizes = set(re.findall(r"font-size:\s*([^;]+);", OVERVIEW_CSS))
