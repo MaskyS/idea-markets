@@ -1,40 +1,97 @@
-"""Render a selectable sample from the lexical search before and after its cutoff."""
+"""Search audit pages: a selectable sample of the keyword search before and after its cutoff.
+
+Each page belongs to one question. Its breadcrumb and links lead back to that question on the
+Questions page when the current study includes it, otherwise to the earlier study.
+"""
 
 import hashlib
+from collections.abc import Collection, Mapping
+from datetime import UTC, datetime
 from html import escape
 from urllib.parse import urlencode
+
+from idea_markets.report.site_shell import page
+
+CHANNEL_NAMES = {
+    "primary": ("search", "Search audit"),
+    "supplemental": ("subject", "Name search audit"),
+    "election": ("election", "Election search audit"),
+}
+SHOWN_LIMIT = 384
 
 
 def audit_filename(claim_id, *, channel="primary"):
     digest = hashlib.sha256(claim_id.encode()).hexdigest()[:16]
-    prefix = {"primary": "search", "supplemental": "subject", "election": "election"}[channel]
-    return f"{prefix}-{digest}.html"
+    return f"{CHANNEL_NAMES[channel][0]}-{digest}.html"
 
 
-def render_matches(claim, posts, names, eligible, *, channel="primary"):
+def question_link(claim_id: str, current_ids: Collection[str]) -> str:
+    """Where a question lives: the Questions page for the current study, else the earlier study."""
+    if claim_id in current_ids:
+        return "questions.html?" + urlencode({"q": claim_id})
+    return "previous-study.html?" + urlencode({"claim": claim_id})
+
+
+def _when(value: str, *, clock: bool = False) -> str:
+    try:
+        moment = datetime.fromisoformat(value)
+    except ValueError:
+        return escape(value)
+    if moment.tzinfo:
+        moment = moment.astimezone(UTC)
+    label = f"{moment:%B} {moment.day}, {moment.year}"
+    if clock:
+        label += f", {moment:%H:%M} UTC"
+    stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ" if moment.tzinfo else "%Y-%m-%dT%H:%M:%S")
+    return f'<time datetime="{stamp}">{label}</time>'
+
+
+def _plural(n: int, one: str, many: str | None = None) -> str:
+    return f"{n:,} {one if n == 1 else (many or one + 's')}"
+
+
+def render_matches(
+    claim,
+    posts,
+    names,
+    eligible,
+    *,
+    channel="primary",
+    current_ids: Collection[str] = frozenset(),
+    scorer: Mapping | None = None,
+):
     audit = claim["search_audit"] if channel == "primary" else claim["search_audit"][channel]
     retrieval = claim["retrieval"]
     supplemental_ids = set(retrieval.get("supplemental_ids", []))
     election_ids = set(retrieval.get("election_ids", []))
     directional_ids = set(retrieval.get("directional_overflow_ids", []))
-    description = "These posts matched the original lexical query."
+    description = "Posts by Community Archive accounts that matched this question's search terms."
     query_details = ""
     if channel == "election":
-        description = ("These posts matched the additional query for this electoral contest. "
-                       "A post can also match the original query.")
+        description = (
+            "Posts that matched the extra search for this election. A post can also match the "
+            "main search terms."
+        )
         query = retrieval["election_query"]
-        groups = query["concepts"][:query["required_count"]]
+        groups = query["concepts"][: query["required_count"]]
         terms = " AND ".join("(" + " / ".join(escape(w) for w in group) + ")" for group in groups)
         priority = escape(query.get("priority_pattern", ""))
-        query_details = (f"<details><summary>Election query terms</summary><p>{terms}</p>"
-                         f"<p>Directional phrases can also qualify a post. The expression used was</p>"
-                         f"<code>{priority}</code></details>")
+        query_details = (
+            '<details class="au-query"><summary>Election search terms</summary>'
+            f"<p><code>{terms}</code></p><p>A post that uses wording that takes a side, matched by "
+            f"this pattern, can also qualify:</p><p><code>{priority}</code></p></details>"
+        )
     elif channel == "supplemental":
         aliases = " / ".join(retrieval["supplemental_query"]["concepts"][0])
-        description = f"These posts matched the additional search for {escape(aliases)}. A post can also match the original query."
+        description = (
+            f"Posts that matched the extra search for {escape(aliases)}. A post can also match the "
+            "main search terms."
+        )
         if retrieval.get("supplemental_subject") == "named institution":
-            description += (" These are raw text matches. The scoring sample checks short names such as BOJ "
-                            "for uppercase spelling or nearby financial terms to exclude unrelated uses.")
+            description += (
+                " These are raw text matches. Before scoring, a short name such as BOJ had to be in "
+                "capitals or near financial terms, to rule out unrelated uses."
+            )
     scored = {t["tweet_id"] for t in claim["tweets"]}
     contributing = set(claim["headline"]["contributing_ids"])
     cards = []
@@ -55,71 +112,153 @@ def render_matches(claim, posts, names, eligible, *, channel="primary"):
                 "contributed" if tid in contributing else "scored" if tid in scored else "unscored"
             )
             label = {
-                "contributed": "Direct headline contributor",
+                "contributed": "Counted in the tweet consensus at the comparison date",
                 "scored": "Scored",
-                "unscored": "Outside scoring sample",
+                "unscored": "Not scored",
             }[status]
             if tid in supplemental_ids:
-                label += " · Added by subject-name search"
+                label += " · found by the name search"
             if tid in directional_ids:
-                label += " · Additional directional match"
+                label += " · extra match on wording that takes a side"
             elif tid in election_ids:
-                label += " · Added by election search"
+                label += " · found by the election search"
             if phase == "after":
-                label = "After the evidence cutoff"
+                label = "Written after the cutoff"
             url = "https://x.com/i/status/" + tid
             cards.append(
-                f'<article data-period="{phase}" data-status="{status}"><header>'
-                f'<a href="{escape(url)}">{escape(byline)}</a>'
-                f"<time>{escape(record['created_at'][:16])} UTC</time></header>"
+                f'<article class="au-post" data-period="{phase}" data-status="{status}"><header>'
+                f'<a href="{escape(url)}">{escape(byline)}</a>{_when(record["created_at"])}</header>'
                 f"<p>{escape(body)}</p><small>{label}</small></article>"
             )
     before, after = audit["before"], audit["after"]
-    title = escape(claim["title"])
-    dest = "./?" + urlencode({"claim": claim["id"]}) + "#claim-detail"
-    share = 100 * before["scored"] / before["matches"] if before["matches"] else 0
-    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="robots" content="noindex,follow">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Search matches · {title}</title>
-<style>
-@font-face{{font-family:Newsreader;src:url('./fonts/newsreader-latin.woff2')}}
-*{{box-sizing:border-box}}body{{margin:0 auto;max-width:54rem;padding:2rem 1.25rem 5rem;background:#faf9f6;color:#272c2b;font:1rem/1.5 system-ui}}
-h1,h2{{font:normal clamp(1.8rem,5vw,3rem)/1.12 Newsreader,Georgia,serif;max-width:23em;margin:1.1rem 0}}h2{{font-size:1.6rem}}a{{color:#165854}}
-.stats{{display:flex;gap:1rem 2rem;flex-wrap:wrap;list-style:none;padding:0}}.stats b{{display:block;font:2rem Georgia,serif}}
-.track{{background:#dcdcd6;height:.45rem}}.track i{{display:block;background:#27665f;height:100%}}
-details code{{overflow-wrap:anywhere;white-space:pre-wrap}}fieldset{{display:flex;flex-wrap:wrap;gap:.6em 1em;border:0;padding:0}}label{{display:grid;font-size:.85rem}}
-select,input{{padding:.45em;font:inherit;max-width:100%}}article{{padding:1rem 0;border-top:1px solid #d3d5cf}}
-header{{display:flex;gap:.75rem;align-items:baseline;flex-wrap:wrap}}time,small{{color:#515852;font-size:.85rem}}
-article p{{white-space:pre-wrap;overflow-wrap:anywhere;margin:.45em 0}}[hidden]{{display:none}}
-</style><main><a href="{escape(dest)}">← Return to the claim</a><h1>{title}</h1><h2>What the archive search found</h2>
-<p>{description} The scorer also receives posts through semantic search.
-Topic matches include advocacy, news, jokes and forecasts.</p>{query_details}
-<ul class="stats"><li><b>{before["matches"]:,}</b>lexical matches by cutoff</li>
-<li><b>{before["scored"]:,}</b>of those reached scoring</li><li><b>{after["matches"]:,}</b>later matches through close</li></ul>
-<div class="track" aria-hidden="true"><i style="width:{share:.2f}%"></i></div>
-<p>The evidence window ran from {escape(audit["start"][:10])} through {escape(audit["cutoff"][:16].replace("T", " "))} UTC.
-Posts after that cutoff are listed separately through {escape(audit["close"][:10])} and have no weight in the earlier estimates.</p>
-<h2>Inspect matching posts</h2><p>Each period shows all matches up to 384. For larger sets the page shows a reproducible sample chosen by a hash of the post ID. Only verified text from the current public archive appears.</p>
-<fieldset><legend hidden>Filter matching posts</legend>
-<label>Period<select id="period"><option value="before">Available by cutoff</option><option value="after">After cutoff</option></select></label>
-<label>Selection<select id="selection"><option value="">All matches</option><option value="unscored">Outside scoring sample</option><option value="scored">Reached scorer</option><option value="contributed">Direct headline contributors</option></select></label>
-<label>Find in these posts<input id="find" type="search"></label></fieldset>
-<p id="count" aria-live="polite"></p><section>{"".join(cards)}</section></main>
-<script>
-const period=document.querySelector('#period'), selection=document.querySelector('#selection'), find=document.querySelector('#find');
-const cards=[...document.querySelectorAll('article')];
-function update(){{
-  let n=0;
-  selection.disabled=period.value==='after';
-  const filter=selection.disabled?'':selection.value;
-  for(const card of cards){{
-    const status=card.dataset.status;
-    const selected=!filter||status===filter||(filter==='scored'&&status==='contributed');
-    card.hidden=!(card.dataset.period===period.value&&selected&&card.textContent.toLowerCase().includes(find.value.trim().toLowerCase()));
-    if(!card.hidden)n++;
-  }}
-  document.querySelector('#count').textContent=n+' visible '+(n===1?'post':'posts');
-}}
-for(const field of [period,selection,find]) field.addEventListener('input',update);
+    title = claim["title"]
+    current = claim["id"] in current_ids
+    back = question_link(claim["id"], current_ids)
+    crumb_name = CHANNEL_NAMES[channel][1]
+    found_title = {
+        "primary": "What the search found",
+        "supplemental": "What the name search found",
+        "election": "What the election search found",
+    }[channel]
+    if current:
+        breadcrumb = [("Questions", "questions.html"), (title, back), (crumb_name, None)]
+        origin = (
+            '<p class="pg-meta">These counts come from the earlier study, which also included this '
+            f'question. <a href="{escape(question_link(claim["id"], ()))}">See it in the earlier '
+            "study</a></p>"
+        )
+    else:
+        breadcrumb = [("Earlier study", "previous-study.html"), (title, back), (crumb_name, None)]
+        origin = ""
+    matched, reached, later = before["matches"], before["scored"], after["matches"]
+    share = 100 * reached / matched if matched else 0
+    bar = ""
+    if matched:
+        caption = f"{reached:,} of {matched:,} matches by the cutoff were scored ({round(share)}%)."
+        bar = (
+            f'<figure class="au-bar"><div class="au-track" role="img" aria-label="{caption}">'
+            f'<i style="width:{share:.2f}%"></i></div><figcaption>{caption}</figcaption></figure>'
+        )
+    body = f"""
+<div class="au">
+  <header class="pg-head">
+    <h1>{escape(title)}</h1>
+    <p class="pg-lede">{description} Posts found by meaning-based search also reached the model;
+    they aren't listed here. Matches include news, jokes and advocacy as well as forecasts.</p>
+    {origin}
+  </header>
+  <section class="au-sec" aria-labelledby="au-found">
+    <h2 id="au-found">{found_title}</h2>
+    <ul class="au-stats">
+      <li><b>{_plural(matched, "post")}</b> matched by the cutoff</li>
+      <li><b>{reached:,}</b> of them scored</li>
+      <li><b>{later:,}</b> more matched after the cutoff, through the market's close</li>
+    </ul>
+    {bar}
+    <p>The search covered {_when(audit["start"])} to {_when(audit["cutoff"], clock=True)}. Posts
+    written after that are listed separately, through {_when(audit["close"])}, and did not count
+    toward the tweet consensus.</p>
+    {query_details}
+  </section>
+  <section class="au-sec" aria-labelledby="au-posts">
+    <h2 id="au-posts">Matching posts</h2>
+    <p class="au-note">Each period lists every match up to {SHOWN_LIMIT}. Larger sets show a fixed
+    sample chosen by post ID. Only posts whose public text is unchanged appear.</p>
+    <form class="au-filters" role="search" onsubmit="return false">
+      <label>Period<select id="period"><option value="before">Written by the cutoff</option>
+      <option value="after">Written after the cutoff</option></select></label>
+      <label>Show<select id="selection"><option value="">All matches</option>
+      <option value="unscored">Not scored</option><option value="scored">Scored</option>
+      <option value="contributed">Counted in the tweet consensus</option></select></label>
+      <label>Find in these posts<input id="find" type="search"></label>
+    </form>
+    <p id="count" class="au-count" aria-live="polite"></p>
+    <div class="au-list">{"".join(cards)}</div>
+  </section>
+</div>"""
+    page_name = CHANNEL_NAMES[channel][1]
+    return page(
+        title=f"{page_name}: {title}",
+        description=f"Posts that matched the search for “{title}”, before and after its cutoff.",
+        body=body,
+        css=AUDIT_CSS,
+        js=AUDIT_JS,
+        active="questions" if current else None,
+        breadcrumb=breadcrumb,
+        scorer=scorer,
+        path=audit_filename(claim["id"], channel=channel),
+        robots="noindex,follow",
+    )
+
+
+AUDIT_CSS = r"""
+.au { max-width: 860px; }
+.au-sec { padding: 1.75rem 0 .5rem; border-top: 1px solid var(--rule); margin-top: 1rem; }
+.au h2 { font-family: var(--sans); font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; margin: 0 0 .75rem; }
+.au p { max-width: 68ch; }
+.au-stats { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 2rem; color: var(--ink-2); }
+.au-stats b { color: var(--ink); font-weight: 700; }
+.au-bar { margin: 0 0 1.25rem; max-width: 30rem; }
+.au-track { height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; }
+.au-track i { display: block; height: 100%; background: var(--tc); }
+.au-bar figcaption { font-size: var(--fs-sm); color: var(--ink-3); margin-top: .35rem; }
+.au-query { margin: .5rem 0 1rem; font-size: var(--fs-sm); color: var(--ink-2); }
+.au-query summary { cursor: pointer; width: fit-content; }
+.au-query code { font-family: var(--mono); font-size: var(--fs-xs); overflow-wrap: anywhere; white-space: pre-wrap; }
+.au-note { font-size: var(--fs-sm); color: var(--ink-3); }
+.au-filters { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: end; margin: 1rem 0 .5rem; }
+.au-filters label { display: grid; gap: .25rem; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
+.au-filters select, .au-filters input {
+  font: inherit; font-weight: 400; font-size: var(--fs-sm); color: var(--ink); background: var(--paper);
+  border: 1px solid var(--rule-strong); border-radius: 6px; padding: .4rem .55rem; min-width: 12rem;
+}
+.au-count { font-size: var(--fs-sm); color: var(--ink-3); margin: .5rem 0; }
+.au-post { padding: .9rem 0; border-top: 1px solid var(--rule); }
+.au-post header { display: flex; gap: .75rem; align-items: baseline; flex-wrap: wrap; font-size: var(--fs-sm); }
+.au-post header a { font-weight: 600; color: var(--ink); }
+.au-post time { color: var(--ink-3); }
+.au-post p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .35rem 0; }
+.au-post small { font-size: var(--fs-xs); color: var(--ink-3); }
+.au-post[data-status="contributed"] small { color: var(--tc); font-weight: 600; }
+"""
+
+AUDIT_JS = r"""
+const period = document.querySelector("#period"), selection = document.querySelector("#selection");
+const find = document.querySelector("#find");
+const cards = [...document.querySelectorAll(".au-post")];
+function update() {
+  let n = 0;
+  selection.disabled = period.value === "after";
+  const filter = selection.disabled ? "" : selection.value;
+  const needle = find.value.trim().toLowerCase();
+  for (const card of cards) {
+    const status = card.dataset.status;
+    const selected = !filter || status === filter || (filter === "scored" && status === "contributed");
+    card.hidden = !(card.dataset.period === period.value && selected && card.textContent.toLowerCase().includes(needle));
+    if (!card.hidden) n++;
+  }
+  document.querySelector("#count").textContent = n + (n === 1 ? " post shown" : " posts shown");
+}
+for (const field of [period, selection, find]) field.addEventListener("input", update);
 update();
-</script></html>"""
+"""

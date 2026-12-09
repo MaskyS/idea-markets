@@ -4,7 +4,6 @@ import gzip
 import hashlib
 import json
 import re
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -14,8 +13,8 @@ import duckdb
 from shared_snapshot import hydrate_shared
 
 from idea_markets.report.explorer import render_explorer_html
+from idea_markets.report.pages import write_site
 from idea_markets.report.search_matches import audit_filename, render_matches
-from idea_markets.report.shared_explorer import render_explorer_html as render_shared_explorer
 from idea_markets.report.study_results import with_study_results
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -197,35 +196,36 @@ def build(tweets, profiles, eligible):
         claim["tweets"] = visible
     output = ROOT / "_site"
     output.mkdir(exist_ok=True)
-    shutil.copytree(ROOT / "site/fonts", output / "fonts", dirs_exist_ok=True)
-    shutil.copytree(ROOT / "site/vendor", output / "vendor", dirs_exist_ok=True)
-    shutil.copyfile(ROOT / "site/social-preview.png", output / "social-preview.png")
+    public = with_study_results(hydrate_shared(shared, posts, parents, names, eligible))
+    current_ids = {claim["id"] for claim in public["claims"]}
     for claim in data["claims"]:
         audit = claim.get("search_audit")
         if audit:
-            primary = publish_window(claim, audit, output, posts, names, eligible)
+            context = (posts, names, eligible, current_ids, public["summary"])
+            primary = publish_window(claim, audit, output, *context)
             for channel in ("supplemental", "election"):
                 if window := audit.get(channel):
-                    primary[channel] = publish_window(claim, window, output, posts, names, eligible, channel=channel)
+                    primary[channel] = publish_window(claim, window, output, *context, channel=channel)
             claim["search_audit"] = primary
-    (output / "previous-study.html").write_text(render_explorer_html(data), encoding="utf-8")
-    public = with_study_results(hydrate_shared(shared, posts, parents, names, eligible))
-    (output / "explorer_data.json").write_text(
-        json.dumps(public, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
-        encoding="utf-8",
-    )
     open_file = ROOT / "site/open-questions.json"
-    open_snapshot = json.loads(open_file.read_bytes())
-    (output / "index.html").write_text(
-        render_shared_explorer(public, open_snapshot=open_snapshot), encoding="utf-8",
+    write_site(
+        output,
+        public,
+        json.loads(open_file.read_bytes()),
+        assets=ROOT / "site",
+        open_source=open_file,
+        previous_study=render_explorer_html(data),
+        n_previous=len(data["claims"]),
     )
-    shutil.copyfile(open_file, output / "open-questions.json")
     print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
 
 
-def publish_window(claim, window, output, posts, names, eligible, *, channel="primary"):
+def publish_window(claim, window, output, posts, names, eligible, current_ids, summary, *, channel="primary"):
     page = audit_filename(claim["id"], channel=channel)
-    (output / page).write_text(render_matches(claim, posts, names, eligible, channel=channel))
+    html = render_matches(
+        claim, posts, names, eligible, channel=channel, current_ids=current_ids, scorer=summary
+    )
+    (output / page).write_text(html, encoding="utf-8")
     return {
         "page": page, "matches": window["before"]["matches"],
         "scored": window["before"]["scored"], "later": window["after"]["matches"],
