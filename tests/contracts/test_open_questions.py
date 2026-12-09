@@ -214,6 +214,43 @@ def test_consensus_first_and_the_rest_behind_one_count_line(snapshot):
     assert "Posts gave a tweet consensus for 1 of them." in html
 
 
+def test_same_rules_come_first_and_coverage_orders_each_group(snapshot):
+    estimated = snapshot["claims"][0]
+    near = {**estimated, "id": "similar", "title": "Does approval happen?", "rule_difference": "x"}
+    snapshot["claims"] = [
+        _without_consensus(estimated, 1),
+        estimated,
+        _without_consensus(estimated, 2),
+    ]
+    snapshot["near_matches"] = [_without_consensus(near, 3), near]
+    html = render_open_questions(snapshot)
+    order = [
+        estimated["title"],
+        "2 more questions have no tweet consensus yet",
+        "Quiet question 1?",
+        "Quiet question 2?",
+        "Similar questions with different rules",
+        near["title"],
+        "1 more question has no tweet consensus yet",
+        "Quiet question 3?",
+    ]
+    assert [html.index(s) for s in order] == sorted(html.index(s) for s in order)
+    # Each group keeps its own disclosure; the same-rules one closes before the next group.
+    same = html[html.index('<details class="oq-more">') :].split(
+        "Similar questions with different rules", 1
+    )[0]
+    assert "Quiet question 2?" in same and near["title"] not in same
+    assert html.count('<details class="oq-more">') == 2
+
+    # With no consensus among them, questions with the same rules stay open, ahead of the
+    # similar ones that have one.
+    snapshot["claims"] = [_without_consensus(estimated, 1)]
+    html = render_open_questions(snapshot)
+    assert html.count('<details class="oq-more">') == 1
+    assert html.index("Quiet question 1?") < html.index('<details class="oq-more">')
+    assert html.index("Quiet question 1?") < html.index(near["title"])
+
+
 def test_every_question_shows_openly_when_none_has_a_consensus(snapshot):
     snapshot["claims"] = [_without_consensus(snapshot["claims"][0], i) for i in range(3)]
     html = render_open_questions(snapshot)
@@ -281,12 +318,14 @@ def test_snapshot_settings_show_as_a_labelled_row_linking_to_method(snapshot):
         "sample_limit": 96,
         "prior_probability": 0.5,
         "prior_weight": 5.0,
+        "policy": "explorer-direct-forecasts-v5",
     }
     html = render_open_questions(snapshot)
     spec = html[html.index('class="oq-spec"') : html.index('class="oq-board"')]
     view = ReadableSection(spec).visible
     for words in (
         "50%, weighted as 5 voices",
+        "Posts counted own forecasts only",
         "the 90 days before",
         "up to 96 per question",
         "1 hour old",
@@ -295,6 +334,30 @@ def test_snapshot_settings_show_as_a_labelled_row_linking_to_method(snapshot):
         assert words in view, words
     assert "method.html#settings" in ReadableSection(spec).links
     assert "as if 5 people" not in html
+
+
+def test_open_consensus_note_uses_the_snapshot_run_and_labels_the_study_link(snapshot):
+    snapshot["archive_run"] = {
+        "prior_probability": 0.5,
+        "prior_weight": 3.0,
+        "policy": "explorer-direct-forecasts-v5",
+    }
+    html = render_open_questions(snapshot)
+    note = html[html.index('id="oq-consensus"') :].split("</p>", 1)[0]
+    view = ReadableSection(note).visible
+    assert "counts only if a second check confirms it is the author's own forecast" in view
+    assert "starts at 50%, weighted as 3 voices" in view and "5 voices" not in view
+    # The Method page's recipe is the study's, and the link says so.
+    assert "How the study builds its tweet consensus" in view
+    assert "method.html#consensus" in ReadableSection(note).links
+    assert "How the tweet consensus is built" not in html
+
+    # Without a forecasts-only policy or a prior, the note claims neither.
+    snapshot["archive_run"] = {"model": "jev-1.14.0"}
+    html = render_open_questions(snapshot)
+    note = ReadableSection(html[html.index('id="oq-consensus"') :].split("</p>", 1)[0]).visible
+    assert "own forecast" not in note and "voices" not in note
+    assert "own forecasts only" not in html
 
 
 def test_detail_columns_sparklines_and_plain_review_notes(snapshot):
@@ -348,10 +411,12 @@ def test_left_out_pairs_point_to_the_rows_that_show_them(snapshot):
     }
     html = render_open_questions(snapshot)
     view = ReadableSection(html)
-    assert (
-        "Left out because" not in view.visible
-        and "Not treated as the same question" in view.visible
-    )
+    # Some of these pairs are on the board as similar questions, so the heading says only
+    # what they were left out of.
+    assert "Left out of the questions with the same rules" in view.visible
+    for wrong in ("Left out because", "Not treated as the same question", "averaged"):
+        assert wrong not in view.visible, wrong
+    assert 'Some appear above under "Similar questions with different rules"' in view.visible
     assert "#q-polymarket-1" in view.links and 'id="q-polymarket-1"' in html
     assert view.visible.count("Shown above") == 1
     assert (
@@ -361,6 +426,9 @@ def test_left_out_pairs_point_to_the_rows_that_show_them(snapshot):
     # Group headings sit directly under the page's h1.
     assert '<h2 class="oq-group">Similar questions with different rules</h2>' in html
     assert '<h3 class="oq-group"' not in html
+    # With no similar question on the board, nothing points above.
+    snapshot["near_matches"] = []
+    assert "Some appear above" not in ReadableSection(render_open_questions(snapshot)).visible
 
 
 def test_venue_columns_carry_the_official_marks(snapshot):
