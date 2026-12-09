@@ -9,26 +9,26 @@ from idea_markets.report.study_results import with_study_results
 
 
 @pytest.mark.parametrize(
-    ("prices", "title", "lede"),
+    ("prices", "count", "lede"),
     [
         (
             [0.9, 0.8],
-            "Tweets and prediction markets on 2 resolved questions",
+            "2 resolved questions",
             "market prices put an average <strong>85%</strong>",
         ),
         (
             [0.1],
-            "Tweets and prediction markets on 1 resolved question",
+            "1 resolved question",
             "market prices put an average <strong>10%</strong>",
         ),
         (
             [],
-            "Tweets and prediction markets",
+            None,
             "No question had both a market price and a tweet consensus",
         ),
     ],
 )
-def test_synthesis_uses_scored_rows_instead_of_cached_winner(prices, title, lede):
+def test_synthesis_uses_scored_rows_instead_of_cached_winner(prices, count, lede):
     claims = []
     for price in prices:
         checkpoint = {
@@ -62,7 +62,11 @@ def test_synthesis_uses_scored_rows_instead_of_cached_winner(prices, title, lede
     }
     published = with_study_results(payload)
     html = render_study_overview(published["study_results"], published["summary"])
-    assert re.search(r"<h1[^>]*>(.*?)</h1>", html)[1] == title
+    assert re.search(r"<h1[^>]*>(.*?)</h1>", html)[1] == (
+        "Did tweets point to outcomes earlier than prediction markets?"
+    )
+    dateline = re.search(r'<p class="so-dateline">(.*?)</p>', html)
+    assert (dateline[1].split(" · ")[0] if dateline else None) == count
     assert lede in html
     if prices:
         assert 'The tweet consensus put <strong class="so-tc">60%</strong>' in html

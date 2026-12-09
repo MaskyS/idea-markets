@@ -136,7 +136,10 @@ def _allows_echo(tw: dict, echo_mode: str, evidence_weight: float) -> bool:
 
 
 def pool(posts: list[dict], t_ms: int, params: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Pool scored posts into a chance of YES as of `t_ms`, as `aggregateJS` does."""
+    """Pool scored posts into a chance of YES as of `t_ms`, as `aggregateJS` does.
+
+    `counted` lists the IDs of the posts that passed every filter and carry weight.
+    """
     params = {**DEFAULT_PARAMS, **(params or {})}
     cutoff = t_ms - _EMBARGO_MS
     evidence_weight = params["evidenceWeight"]
@@ -148,6 +151,7 @@ def pool(posts: list[dict], t_ms: int, params: dict[str, Any] | None = None) -> 
     seen_cluster: set[str] = set()
     by_author: dict[str, list[dict]] = {}
     used = eligible = echoes = 0
+    counted: list[str] = []
     min_age_days = None
 
     ordered = sorted(posts, key=lambda tw: (epoch_ms(tw["created_at"]), str(tw["tweet_id"])))
@@ -199,6 +203,7 @@ def pool(posts: list[dict], t_ms: int, params: dict[str, Any] | None = None) -> 
         )
         min_age_days = age_days if min_age_days is None else min(min_age_days, age_days)
         used += 1
+        counted.append(str(tw["tweet_id"]))
 
     echo_share = echoes / eligible if eligible > 0 else 0
     pi = 0.5
@@ -233,6 +238,7 @@ def pool(posts: list[dict], t_ms: int, params: dict[str, Any] | None = None) -> 
             "n_ind": 0,
             "n_used": 0,
             "echo_share": echo_share,
+            "counted": counted,
         }
 
     max_r = max(rec["r"] for rec in records)
@@ -277,6 +283,7 @@ def pool(posts: list[dict], t_ms: int, params: dict[str, Any] | None = None) -> 
         "n_ind": n_ind,
         "n_used": used,
         "echo_share": echo_share,
+        "counted": counted,
     }
 
 

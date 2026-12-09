@@ -1,11 +1,14 @@
 """Paired descriptive results for the Explorer's fixed, as-published forecast settings.
 
 Intervals come from a bootstrap over question families. `robustness` rebuilds the tweet
-consensus under the Explorer's other settings, using the port in `consensus.py`.
+consensus under the Explorer's other settings, using the port in `consensus.py`. `series`
+gives each question's chance of YES over its market's life, for the Study page's overview.
 """
 
 from __future__ import annotations
 
+import math
+import re
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime
@@ -34,11 +37,67 @@ BASELINE_BRIER = 0.25
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 20260125
 CONFIDENCE = 0.95
-CHECKPOINT_ORDER = ("25% life", "50% life", "75% life", "90% life", "T-7d")
 CALIBRATION_BINS = 5
 VENUE_LABELS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
+# Topic names as every page writes them: sentence case, "and" for "&".
+DOMAIN_LABELS = {
+    "us_politics": "US politics",
+    "geopolitics": "Geopolitics",
+    "macro_finance": "Fed and economy",
+    "crypto": "Crypto",
+    "science_health": "Science and health",
+    "tech_startups": "Tech companies",
+    "ai_ml": "AI and models",
+    "internet_culture": "Internet culture",
+    "entertainment": "Entertainment",
+}
 GRID_K0 = (1, 2, 5, 10)
 GRID_HALF_LIFE_DAYS = (7, 14, 30)
+# Scored dates run on one of two clocks: a share of the market's life, or days before the
+# outcome became clear. Labels name the clock ("25% life", "T-7d").
+_LIFE_LABEL = re.compile(r"^(\d+(?:\.\d+)?)% life$")
+_DAYS_LABEL = re.compile(r"^T-(\d+(?:\.\d+)?)d$")
+# The overview series samples each market's average price at this many even steps of its
+# life, plus every scored date. Positions are thousandths of the life, prices per mille.
+SERIES_STEPS = 40
+SERIES_SCALE = 1000
+
+
+def domain_label(key: str, label: Any = None) -> str:
+    """The topic's name in sentence case, the same on every page."""
+    if key in DOMAIN_LABELS:
+        return DOMAIN_LABELS[key]
+    text = re.sub(r"\s+", " ", str(label or key).replace("&", "and").replace("_", " ")).strip()
+    return text[:1].upper() + text[1:].lower()
+
+
+def _clean_title(title: Any) -> str:
+    """Drop a venue's trailing tag such as "(Cuts)" or "[High Liquidity]" after the question."""
+    text = re.sub(r"\s+", " ", str(title or "")).strip()
+    return re.sub(r"\?\s*[\(\[][^\)\]]{1,32}[\)\]]$", "?", text)
+
+
+def _clock(label: str) -> dict[str, Any]:
+    """Which clock a scored date runs on, and where it sits on it."""
+    if match := _LIFE_LABEL.match(label):
+        return {"clock": "life", "life_share": float(match[1]) / 100, "days": None}
+    if match := _DAYS_LABEL.match(label):
+        return {"clock": "days", "life_share": None, "days": float(match[1])}
+    return {"clock": None, "life_share": None, "days": None}
+
+
+def _clock_order(label: str) -> tuple:
+    """Life shares in order, then fixed days from the most days before to the fewest."""
+    clock = _clock(label)
+    if clock["clock"] == "life":
+        return (0, clock["life_share"], label)
+    if clock["clock"] == "days":
+        return (1, -clock["days"], label)
+    return (2, 0.0, label)
+
+
+def _family(claim: dict, index: int) -> str:
+    return claim.get("family_key") or claim.get("id") or f"#{index}"
 
 
 def _scores(rows: list[Observation]) -> dict[str, Any]:
@@ -70,9 +129,9 @@ def _synthesis(paired: list[tuple[dict, dict]]) -> dict[str, Any]:
         per_question.append(
             {
                 "id": claim.get("id"),
-                "title": claim.get("title"),
+                "title": _clean_title(claim.get("title")) or None,
                 "domain": claim["domain"],
-                "domain_label": claim.get("domain_label", claim["domain"]),
+                "domain_label": domain_label(claim["domain"], claim.get("domain_label")),
                 "y": y,
                 "p_market": q,
                 "p_archive": p,
@@ -80,6 +139,8 @@ def _synthesis(paired: list[tuple[dict, dict]]) -> dict[str, Any]:
                 "p_outcome_archive": p if y else 1 - p,
                 "n_authors": headline["n_authors"],
                 "n_contributing_posts": headline.get("n_tweets"),
+                # The comparison date falls after the release of the model that read the posts.
+                "after_release": bool(headline.get("clean")),
             }
         )
     quadrants = dict.fromkeys(("both", "market_only", "archive_only", "neither"), 0)
@@ -183,8 +244,46 @@ def _skill(rows: list[Observation], families: list[str]) -> dict[str, Any]:
     return {**block, **blocks}
 
 
+def _outcome_chances(rows: list[Observation]) -> tuple[list[float], list[float]]:
+    """Chance each source gave to what actually happened: markets, then the tweet consensus."""
+    return [q if y else 1 - q for y, _, q, _ in rows], [p if y else 1 - p for y, p, _, _ in rows]
+
+
+CHANCE_KEYS = (
+    "market_mean_p_outcome",
+    "archive_mean_p_outcome",
+    "archive_minus_market_p_outcome",
+)
+
+
+def _chance(rows: list[Observation], families: list[str]) -> dict[str, Any]:
+    """Average chance each source gave to what actually happened, the tweet consensus minus
+    markets, and a family-bootstrap interval (``_lo``, ``_hi``) for each of the three."""
+    market, archive = _outcome_chances(rows)
+    points = (
+        (fmean(market), fmean(archive), fmean(archive) - fmean(market))
+        if rows
+        else (None, None, None)
+    )
+    result: dict[str, Any] = dict(zip(CHANCE_KEYS, points, strict=True))
+    for key in CHANCE_KEYS:
+        result[f"{key}_lo"] = result[f"{key}_hi"] = None
+    if len(set(families)) >= 2:
+        market_mean, archive_mean = _family_means(families, market, archive)
+        for key, samples in zip(
+            CHANCE_KEYS, (market_mean, archive_mean, archive_mean - market_mean), strict=True
+        ):
+            result[f"{key}_lo"], result[f"{key}_hi"] = _bounds(samples)
+    return result
+
+
 def _group_scores(rows: list[Observation], families: list[str], label: str) -> dict[str, Any]:
-    """A topic or venue row: the shared scores plus a family-bootstrap interval of the gap."""
+    """A topic or venue row: the shared scores, the average chance each source gave to what
+    actually happened, and family-bootstrap intervals of the gaps.
+
+    ``diff`` is market Brier minus tweet consensus Brier; ``archive_minus_market_p_outcome``
+    is the gap in average chance on what happened, positive when the tweet consensus gave more.
+    """
     scores = _scores(rows)
     n_families = len(set(families))
     diff = scores["market_brier"] - scores["archive_brier"] if rows else None
@@ -194,6 +293,7 @@ def _group_scores(rows: list[Observation], families: list[str], label: str) -> d
         lo, hi = _bounds(market_mean - archive_mean)
     return {
         **scores,
+        **_chance(rows, families),
         "label": label,
         "n_families": n_families,
         "diff": diff,
@@ -217,10 +317,16 @@ def _accuracy(rows: list[Observation]) -> dict[str, Any]:
 
 
 def _by_checkpoint(claims: list[dict]) -> list[dict[str, Any]]:
-    """Accuracy at each checkpoint label, on questions priced by both sources at that label."""
+    """Accuracy at each checkpoint label, on questions priced by both sources at that label.
+
+    Each row names its clock: ``"life"`` with ``life_share`` (0.25 for "25% life"), or
+    ``"days"`` with ``days`` before the outcome became clear (7 for "T-7d"). Rows run through
+    the life shares in order, then from the most days before to the fewest.
+    """
     rows: dict[str, list[Observation]] = defaultdict(list)
+    families: dict[str, list[str]] = defaultdict(list)
     days: dict[str, list[float]] = defaultdict(list)
-    for claim in claims:
+    for index, claim in enumerate(claims):
         seen = set()
         for cp in claim["checkpoints"]:
             label = cp["label"]
@@ -229,22 +335,19 @@ def _by_checkpoint(claims: list[dict]) -> list[dict[str, Any]]:
             seen.add(label)
             active = cp.get("n_authors", 0) > 0
             rows[label].append((claim["y"], cp["p_tw_noecho"], cp["p_market"], active))
+            families[label].append(_family(claim, index))
             if cp.get("days_before") is not None:
                 days[label].append(cp["days_before"])
-    order = sorted(
-        rows,
-        key=lambda label: (
-            CHECKPOINT_ORDER.index(label) if label in CHECKPOINT_ORDER else len(CHECKPOINT_ORDER),
-            label,
-        ),
-    )
     return [
         {
             "label": label,
+            **_clock(label),
             **_accuracy(rows[label]),
+            **_chance(rows[label], families[label]),
+            "n_families": len(set(families[label])),
             "median_days_before": median(days[label]) if days[label] else None,
         }
-        for label in order
+        for label in sorted(rows, key=_clock_order)
     ]
 
 
@@ -377,6 +480,126 @@ def _timing(crossings: list[tuple[datetime | None, datetime | None]]) -> dict[st
     }
 
 
+Prices = tuple[list[int], list[tuple[int, float, float]]]
+
+
+def _prices(venue: dict) -> Prices:
+    """A venue's quotes as (start, chance of YES, last moment the quote still holds)."""
+    quotes = venue.get("quotes")
+    if isinstance(quotes, list):
+        rows = [
+            (int(q[0]), float(q[1]), math.inf if len(q) < 3 or q[2] is None else float(q[2]))
+            for q in quotes
+            if len(q) >= 2 and q[0] is not None and q[1] is not None
+        ]
+    else:
+        rows = [
+            (epoch_ms(pt["t"]), float(pt["p"]), math.inf)
+            for pt in venue.get("curve") or []
+            if pt.get("t") and pt.get("p") is not None
+        ]
+    rows.sort(key=lambda q: q[0])
+    return [q[0] for q in rows], rows
+
+
+def _price_at(prices: Prices, at: int) -> float | None:
+    starts, quotes = prices
+    i = bisect_right(starts, at)
+    if not i:
+        return None
+    _, p, holds_until = quotes[i - 1]
+    return p if at <= holds_until else None
+
+
+def _market_at(legs: list[Prices], anchor: Prices | None, at: int) -> float | None:
+    """The scored market price: the mean of same-rules venues, else the anchor venue."""
+    values = [p for prices in legs if (p := _price_at(prices, at)) is not None]
+    if values:
+        return fmean(values)
+    return _price_at(anchor, at) if anchor else None
+
+
+def _permille(p: float | None) -> int | None:
+    return None if p is None else round(p * SERIES_SCALE)
+
+
+def _question_series(claim: dict, index: int) -> dict[str, Any] | None:
+    """One question's chance of YES over its market's life, on a clock shared by every
+    question: 0 is the market's opening and ``SERIES_SCALE`` the moment its outcome became
+    clear. ``market`` is ``[[position, per mille or None], ...]`` to draw as steps; values at
+    scored dates are the scored market price, and where no venue has a fresh quote the line
+    holds its last price (None only before the first). ``tc`` is ``[[position, per mille, people]]``
+    at each scored date. ``posts`` holds the positions of posts that counted at any scored
+    date. ``week`` is the position of the date a week before the outcome became clear.
+    """
+    if not claim.get("open_ts") or not claim.get("t_star"):
+        return None
+    start, clear = epoch_ms(claim["open_ts"]), epoch_ms(claim["t_star"])
+    span = clear - start
+    if span <= 0:
+        return None
+
+    def position(at: int) -> int:
+        return round((at - start) / span * SERIES_SCALE)
+
+    venues = claim.get("venues") or []
+    legs = [_prices(v) for v in venues if v.get("is_exact") and v.get("outcome_consistent", True)]
+    anchor = next((_prices(v) for v in venues if v.get("grade") == "anchor"), None)
+    scored = sorted(
+        (cp for cp in claim.get("checkpoints") or [] if cp.get("t")),
+        key=lambda cp: epoch_ms(cp["t"]),
+    )
+    values: dict[int, float | None] = {}
+    for step in range(SERIES_STEPS + 1):
+        at = start + span * step // SERIES_STEPS
+        values[position(at)] = _market_at(legs, anchor, at)
+    tc = []
+    counted: dict[str, str] = {}
+    week = None
+    headline = None
+    for cp in scored:
+        at = epoch_ms(cp["t"])
+        if not start <= at <= clear:
+            continue
+        if cp.get("p_market") is not None:
+            values[position(at)] = cp["p_market"]
+        if cp.get("p_tw_noecho") is not None:
+            tc.append([position(at), _permille(cp["p_tw_noecho"]), int(cp.get("n_authors") or 0)])
+        if cp.get("label") == "T-7d":
+            week, headline = position(at), cp
+        posts = checkpoint_posts(claim, cp)
+        if posts:
+            created = {str(post["tweet_id"]): post.get("created_at") for post in posts}
+            for tid in pool(posts, at)["counted"]:
+                if created.get(tid):
+                    counted[tid] = created[tid]
+    market: list[list] = []
+    for at in sorted(values):
+        value = _permille(values[at])
+        if value is None and market:
+            value = market[-1][1]  # no fresh quote anywhere: the line holds its last price
+        if market and market[-1][1] == value and at != SERIES_SCALE:
+            continue
+        market.append([at, value])
+    posts_at = sorted(
+        p for created in counted.values() if 0 <= (p := position(epoch_ms(created))) <= SERIES_SCALE
+    )
+    domain = claim.get("domain") or ""
+    return {
+        "id": claim.get("id") or f"#{index}",
+        "title": _clean_title(claim.get("title")) or None,
+        "domain": domain,
+        "domain_label": domain_label(domain, claim.get("domain_label")),
+        "y": claim["y"],
+        "after_release": bool(headline and headline.get("clean")),
+        "people": int(headline.get("n_authors") or 0) if headline else None,
+        "week": week,
+        "market": market,
+        "tc": tc,
+        "posts": posts_at,
+    }
+
+
 def study_results(claims: list[dict]) -> dict[str, Any]:
     """Give each question one vote. Ignore missing quotes and never mix headline clocks."""
     rows: list[Observation] = []
@@ -392,7 +615,7 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
     venue_crossings = defaultdict(list)
     for index, claim in enumerate(claims):
         y = claim["y"]
-        family = claim.get("family_key") or claim.get("id") or f"#{index}"
+        family = _family(claim, index)
         priced = [
             cp
             for cp in claim["checkpoints"]
@@ -411,7 +634,7 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
             domain = claim["domain"]
             domains[domain].append(row)
             domain_families[domain].append(family)
-            domain_labels.setdefault(domain, claim.get("domain_label") or domain)
+            domain_labels.setdefault(domain, domain_label(domain, claim.get("domain_label")))
             for leg in claim["venues"]:
                 q = headline["venue_p"].get(leg["platform"])
                 if q is not None and leg["is_exact"] and leg["y"] == y:
@@ -426,8 +649,9 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
                 times = _crossings(priced, y, platform)
                 if times is not None:
                     venue_crossings[platform].append(times)
+    series = [_question_series(claim, index) for index, claim in enumerate(claims)]
     return {
-        "headline": _scores(rows),
+        "headline": {**_scores(rows), **_chance(rows, families)},
         "synthesis": _synthesis(paired),
         "skill": _skill(rows, families),
         "by_checkpoint": _by_checkpoint(claims),
@@ -447,6 +671,7 @@ def study_results(claims: list[dict]) -> dict[str, Any]:
             domain: _group_scores(group, domain_families[domain], domain_labels[domain])
             for domain, group in domains.items()
         },
+        "series": [entry for entry in series if entry is not None],
     }
 
 
