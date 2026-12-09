@@ -519,6 +519,24 @@ def test_method_draws_only_the_calibration_bands_the_pipeline_supplies():
     assert "if the questions in a group were independent and each resolved YES at the group's average chance" in view  # fmt: skip
 
 
+def test_method_settings_show_the_open_scorer_confirms_own_forecasts():
+    def confirm_row(summary, snapshot):
+        html = render_method(_results(), summary, open_snapshot=snapshot)
+        settings = Page(html[html.index('id="settings"') : html.index('id="week-before"')]).visible
+        match = re.search(r"Check that a post is its author's own forecast (\S+) (\S+)", settings)
+        return match and match.groups()
+
+    run = {**OPEN["archive_run"], "policy": "explorer-direct-forecasts-v5"}
+    assert confirm_row({**SUMMARY, "confirm_forecasts": True}, {**OPEN, "archive_run": run}) == (
+        "on",
+        "on",
+    )
+    # The study's summary doesn't record the check here; the open run's policy still does.
+    assert confirm_row(SUMMARY, {**OPEN, "archive_run": run}) == ("–", "on")
+    # An open run without a direct-forecast policy says nothing about the check.
+    assert confirm_row({**SUMMARY, "confirm_forecasts": True}, OPEN) == ("on", "–")
+
+
 def test_method_copy_states_the_staleness_and_freshness_rules():
     view = Page(render_method(_results(), SUMMARY)).visible
     # The evidence weight halves with the newest post's age, not the consensus itself.

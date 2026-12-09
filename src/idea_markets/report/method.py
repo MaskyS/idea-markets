@@ -22,6 +22,12 @@ from idea_markets.report.consensus import DEFAULT_PARAMS, epoch_ms, pool
 from idea_markets.report.open_questions import price_basis_note
 from idea_markets.report.site_shell import long_date, safe_json
 from idea_markets.report.study_results import BASELINE_BRIER
+from idea_markets.signal.aggregator import (
+    DIRECT_FORECAST_POLICY,
+    ELECTION_DIRECT_FORECAST_POLICY,
+    GROUNDED_DIRECT_FORECAST_POLICY,
+    REVIEWED_FORECAST_POLICY,
+)
 
 __all__ = ["METHOD_CSS", "METHOD_JS", "render_method"]
 
@@ -29,6 +35,16 @@ TYPESAFE_DOCS = "https://docs.typesafe.ai/api"
 REPO = "https://github.com/MaskyS/idea-markets/blob/main/"
 EXAMPLE_PEOPLE = (1, 2, 10)
 MOST_PEOPLE = 10
+# Scoring policies that drop posts not confirmed as the author's own forecast
+# (`aggregator.direct_exclusion`). The open snapshot names its policy in `archive_run`.
+DIRECT_FORECAST_POLICIES = frozenset(
+    {
+        DIRECT_FORECAST_POLICY,
+        GROUNDED_DIRECT_FORECAST_POLICY,
+        ELECTION_DIRECT_FORECAST_POLICY,
+        REVIEWED_FORECAST_POLICY,
+    }
+)
 
 
 def _e(value: Any) -> str:
@@ -394,9 +410,12 @@ def _settings(summary: Mapping[str, Any], snapshot: Mapping[str, Any]) -> str:
         rows.append(("Extra search for elections", on("election_candidates", side), "–"))
     if "supplemental_subjects" in summary:
         rows.append(("Extra search on a named subject", on("supplemental_subjects"), "–"))
-    if "confirm_forecasts" in summary:
+    # Every direct-forecast policy counts only posts confirmed as the author's own forecast.
+    open_confirms = "on" if str(run.get("policy")) in DIRECT_FORECAST_POLICIES else "–"
+    if "confirm_forecasts" in summary or open_confirms != "–":
+        study_confirms = on("confirm_forecasts") if "confirm_forecasts" in summary else "–"
         rows.append(
-            ("Check that a post is its author's own forecast", on("confirm_forecasts"), "–")
+            ("Check that a post is its author's own forecast", study_confirms, open_confirms)
         )
     if "weekly_dates" in summary:
         rows.append(
