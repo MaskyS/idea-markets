@@ -431,7 +431,7 @@
     const venues = q.markets
       .map((m) => `<span class="qv-meta-venue">${logo(m, 14)}${esc(m.label)}</span>`)
       .join('<span class="qv-sep" aria-hidden="true">·</span>');
-    const audit = q.audit && q.audit[0];
+    const audits = (q.audit || []).map((a) => `<a href="${esc(a.href)}">${esc(a.label)} →</a>`);
     return `<nav class="qv-nav" aria-label="Questions">
         <a class="qv-back" href="${esc(urlFor(null))}" data-back>${chevron(-1)}All questions</a>
         <span class="qv-steps">${step(prev, -1)}<span class="qv-pos">${i >= 0 ? `${i + 1} of ${order.length}` : ""}</span>${step(next, 1)}</span>
@@ -445,7 +445,7 @@
           `<span>${esc(q.dlabel)}</span>`,
           venues,
           q.condition ? `<button type="button" class="qv-rules-toggle" aria-expanded="false" aria-controls="qv-rules">Exact rules${chevron(1)}</button>` : "",
-          audit ? `<a href="${esc(audit.href)}">${esc(audit.label)} →</a>` : "",
+          ...audits,
         ]
           .filter(Boolean)
           .join('<span class="qv-sep" aria-hidden="true">·</span>')}</p>
@@ -509,7 +509,7 @@
     }
     state.stopShown = undefined;
     const order = visible().some((o) => String(o.id) === String(q.id)) ? visible() : sorted();
-    const audit = q.audit && q.audit[0];
+    const audits = (q.audit || []).map((a) => `<a class="qv-audit" href="${esc(a.href)}">${esc(a.label)} →</a>`).join("");
     els.view.innerHTML = `
       ${headHTML(q, order)}
       ${readoutHTML()}
@@ -527,7 +527,7 @@
         <div class="qv-section-head">
           <h2 id="qv-posts-title"></h2>
           <div class="qv-section-tools">
-            ${audit ? `<a class="qv-audit" href="${esc(audit.href)}">${esc(audit.label)} →</a>` : ""}
+            ${audits}
             <div class="qv-seg" role="group" aria-label="Which posts to list">
               <button type="button" data-mode="counted" aria-pressed="true">Counted</button><button type="button" data-mode="all" aria-pressed="false">All</button>
             </div>

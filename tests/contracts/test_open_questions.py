@@ -198,7 +198,7 @@ def _without_consensus(claim, i):
     }
 
 
-def test_consensus_first_and_the_rest_behind_one_count_line(snapshot):
+def test_lede_counts_the_questions_with_a_consensus(snapshot):
     estimated = snapshot["claims"][0]
     snapshot["claims"] = [
         _without_consensus(estimated, 1),
@@ -206,15 +206,10 @@ def test_consensus_first_and_the_rest_behind_one_count_line(snapshot):
         _without_consensus(estimated, 2),
     ]
     html = render_open_questions(snapshot)
-    assert html.count('<details class="oq-more">') == 1
-    more = html.index('<details class="oq-more">')
-    assert html.index(estimated["title"]) < more
-    assert "2 more questions have no tweet consensus yet" in html
-    assert more < html.index("Quiet question 1?") < html.index("Quiet question 2?")
     assert "Posts gave a tweet consensus for 1 of them." in html
 
 
-def test_same_rules_come_first_and_coverage_orders_each_group(snapshot):
+def test_same_rules_come_first_and_each_group_keeps_snapshot_order(snapshot):
     estimated = snapshot["claims"][0]
     near = {**estimated, "id": "similar", "title": "Does approval happen?", "rule_difference": "x"}
     snapshot["claims"] = [
@@ -224,31 +219,19 @@ def test_same_rules_come_first_and_coverage_orders_each_group(snapshot):
     ]
     snapshot["near_matches"] = [_without_consensus(near, 3), near]
     html = render_open_questions(snapshot)
+    # The snapshot ranks each group by activity; a question without a tweet consensus keeps
+    # its place instead of moving behind the ones that have one.
     order = [
-        estimated["title"],
-        "2 more questions have no tweet consensus yet",
         "Quiet question 1?",
+        estimated["title"],
         "Quiet question 2?",
         "Similar questions with different rules",
-        near["title"],
-        "1 more question has no tweet consensus yet",
         "Quiet question 3?",
+        near["title"],
     ]
     assert [html.index(s) for s in order] == sorted(html.index(s) for s in order)
-    # Each group keeps its own disclosure; the same-rules one closes before the next group.
-    same = html[html.index('<details class="oq-more">') :].split(
-        "Similar questions with different rules", 1
-    )[0]
-    assert "Quiet question 2?" in same and near["title"] not in same
-    assert html.count('<details class="oq-more">') == 2
-
-    # With no consensus among them, questions with the same rules stay open, ahead of the
-    # similar ones that have one.
-    snapshot["claims"] = [_without_consensus(estimated, 1)]
-    html = render_open_questions(snapshot)
-    assert html.count('<details class="oq-more">') == 1
-    assert html.index("Quiet question 1?") < html.index('<details class="oq-more">')
-    assert html.index("Quiet question 1?") < html.index(near["title"])
+    assert '<details class="oq-more">' not in html
+    assert html.count('<span class="oq-nil">None yet</span>') == 3
 
 
 def test_every_question_shows_openly_when_none_has_a_consensus(snapshot):

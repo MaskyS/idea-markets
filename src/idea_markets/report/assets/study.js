@@ -205,7 +205,15 @@
   // under the line), the week-before date (grey rule) and what happened (diamond and label).
   function spark(s, width, height, key) {
     const at = (v) => v / SCALE;
-    const market = (s.market || []).map(([x, p]) => ({ x: at(x), y: p == null ? NaN : p / SCALE }));
+    // A null price is a gap: no venue had a fresh quote. The last price holds until the gap
+    // starts, and the line breaks there.
+    const market = [];
+    for (const [x, p] of s.market || []) {
+      const y = p == null ? NaN : p / SCALE;
+      const prev = market[market.length - 1];
+      if (!num(y) && prev && num(prev.y)) market.push({ x: at(x), y: prev.y });
+      market.push({ x: at(x), y });
+    }
     const tc = (s.tc || []).filter((d) => d[1] != null).map(([x, p, n]) => ({ x: at(x), y: p / SCALE, n }));
     const tcLine = tc.length ? [...tc, { x: 1, y: tc[tc.length - 1].y }] : [];
     const out = s.y === 1 ? 1 : 0;

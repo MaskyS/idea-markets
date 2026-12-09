@@ -599,8 +599,9 @@ def test_series_draws_each_question_on_its_market_life():
         "after_release": True,
         "people": 0,
         "week": 300,
-        # 40% until the quote lapses, held until the 60% quote, which holds to the end.
-        "market": [[0, 400], [500, 600], [1000, 600]],
+        # 40% until the quote lapses, then a gap (None) until the 60% quote, which lapses a
+        # day later; no price is carried past the point where every quote has gone stale.
+        "market": [[0, 400], [325, None], [500, 600], [625, None], [1000, None]],
         "tc": [[300, 500, 0], [500, 550, 1]],
         # Only the on-topic post counted; it was written two days in.
         "posts": [200],

@@ -614,9 +614,7 @@ def _question_series(claim: dict, index: int) -> dict[str, Any] | None:
                     counted[tid] = created[tid]
     market: list[list] = []
     for at in sorted(values):
-        value = _permille(values[at])
-        if value is None and market:
-            value = market[-1][1]  # no fresh quote anywhere: the line holds its last price
+        value = _permille(values[at])  # None where no venue has a fresh quote: a gap
         if market and market[-1][1] == value and at != SERIES_SCALE:
             continue
         market.append([at, value])

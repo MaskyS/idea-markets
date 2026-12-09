@@ -2,8 +2,8 @@
 
 Static, escaped HTML with no scripts. Market quotes and the tweet consensus come from different
 dates and are never subtracted. Questions with the same rules on every venue come first, then
-similar questions whose rules differ. Within each group, questions with a tweet consensus come
-first and the rest sit behind one disclosure. Venue prices sit in fixed columns (Polymarket,
+similar questions whose rules differ. Within each group, questions keep the snapshot's
+activity order; a row without a tweet consensus says "None yet". Venue prices sit in fixed columns (Polymarket,
 Kalshi, Manifold) so they scan down a column. Each question opens onto a venue table (price with
 its bid–ask range, recent prices drawn as a small line, closing date, 24-hour trading) and the
 tweet consensus with how recent its newest counted post is. Public names:
@@ -564,7 +564,7 @@ def _consensus(a: Mapping[str, Any], snapshot_time: datetime | None) -> tuple[st
         reason = STATUS_TEXT.get(status or "", STATUS_TEXT["unavailable"])
     through = f" Posts through {_time_html(end, date_only=True)}." if end else ""
     count = f" {read}." if read else ""
-    cell = '<span class="oq-nil" aria-hidden="true">–</span><span class="oq-sr">none</span>'
+    cell = '<span class="oq-nil">None yet</span>'
     return cell, (
         f'<strong>No tweet consensus.</strong> <span class="oq-quiet">{reason}{count}{through}</span>'
     )
@@ -678,18 +678,9 @@ def _covered(c: Mapping[str, Any], as_of: datetime | None) -> bool:
 
 
 def _group(items: list[tuple[Mapping[str, Any], bool]], as_of: datetime | None) -> str:
-    """One group's questions. When only some have a tweet consensus, the rest sit behind one
-    disclosure at the end of the group, so a group never hides behind the one after it."""
-    shown = [(c, n) for c, n in items if _covered(c, as_of)]
-    rest = [(c, n) for c, n in items if not _covered(c, as_of)]
-    if not (shown and rest):
-        return _rows(items, as_of)
-    word = "question has" if len(rest) == 1 else "questions have"
-    return (
-        _rows(shown, as_of)
-        + f'<details class="oq-more"><summary>{len(rest)} more {word} no tweet consensus '
-        "yet</summary>" + _columns() + _rows(rest, as_of) + "</details>"
-    )
+    """One group's questions in the snapshot's order, which ranks them by trading activity.
+    A question without a tweet consensus says so in its row rather than moving out of order."""
+    return _rows(items, as_of)
 
 
 def _board(
@@ -979,7 +970,7 @@ OPEN_QUESTIONS_CSS = r"""
 .oq-cell { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.4; }
 .oq-cell small { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-3); white-space: nowrap; }
 .oq-tc b { color: var(--tc); font-weight: 700; }
-.oq-nil { color: var(--rule-strong); font-weight: 400; }
+.oq-nil { color: var(--ink-3); font-size: var(--fs-sm); font-weight: 400; }
 .oq-none { color: var(--ink-3); font-weight: 400; }
 .oq-old, .oq-cell small.oq-old { color: var(--flag); font-weight: 600; white-space: nowrap; }
 .oq-icon { width: 12px; height: 12px; margin-right: .25rem; vertical-align: -1px; }
