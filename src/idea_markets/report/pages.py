@@ -235,6 +235,8 @@ def write_site(
     if assets is not None:
         shutil.copytree(assets / "fonts", output / "fonts", dirs_exist_ok=True)
         shutil.copytree(assets / "vendor", output / "vendor", dirs_exist_ok=True)
+        if (assets / "logos").is_dir():
+            shutil.copytree(assets / "logos", output / "logos", dirs_exist_ok=True)
         if (assets / "social-preview.png").exists():
             shutil.copyfile(assets / "social-preview.png", output / "social-preview.png")
     results, summary = public["study_results"], public["summary"]
