@@ -2,7 +2,13 @@
 
 [Open the prediction market Explorer](https://maskys.github.io/idea-markets/)
 
-Explore 70 resolved questions across seven domains. Compare Polymarket, Kalshi, and Manifold price histories with forecasts derived from public Community Archive posts. Select a claim and scrub its timeline to see which prices and posts contribute at each checkpoint.
+The public homepage compares 110 resolved questions across Polymarket, Kalshi and Manifold. One week before the study endpoint, markets were closer on 94 questions and estimates from archived Twitter posts were closer on 16. Markets reached 60% confidence in the eventual outcome on 97 questions and the archive on eight. The overview includes coverage, timing and venue breakdowns. Select a question to inspect the prices and public posts behind it.
+
+The build hydrates the score-only snapshot in `site/shared-110-scores.json.gz` from the current public archive release. [Research code and frozen cohort](https://github.com/MaskyS/community-archive/tree/c1ba69ab2b10c18502e092f757a3f639e8f20b20/research/idea-markets)
+
+## Previous 70-question study
+
+[Open the previous Explorer](https://maskys.github.io/idea-markets/previous-study.html) to explore 70 resolved questions across seven domains. Compare Polymarket, Kalshi, and Manifold price histories with forecasts derived from public Community Archive posts. Select a claim and scrub its timeline to see which prices and posts contribute at each checkpoint.
 
 Twenty-eight questions have multiple venues and nine have an exact or polarity-reversed counterpart. The primary view pools posts that predict the contract outcome in the author's own voice. The broader view uses the original scoring rules for forecasts and observations. A post recovered by an additional direct-forecast check can therefore appear only in the primary view. Both use a 30-day half-life, a per-author cap, and a 50% prior with weight five. A prior-only segment shows where no posts contributed.
 

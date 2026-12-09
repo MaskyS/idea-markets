@@ -1,5 +1,6 @@
 """Build the static Explorer using tweet text from the current Community Archive release."""
 
+import gzip
 import hashlib
 import json
 import re
@@ -10,9 +11,11 @@ from pathlib import Path
 from urllib.request import urlopen
 
 import duckdb
+from shared_snapshot import hydrate_shared
 
 from idea_markets.report.explorer import render_explorer_html
 from idea_markets.report.search_matches import audit_filename, render_matches
+from idea_markets.report.shared_explorer import render_explorer_html as render_shared_explorer
 
 ROOT = Path(__file__).resolve().parents[1]
 LATEST = "https://fabxmporizzqflnftavs.supabase.co/storage/v1/object/public/community-archive-public-export/latest.json"
@@ -52,6 +55,8 @@ def build(tweets, profiles, eligible):
     data = json.loads((ROOT / "site/snapshot.json").read_text())
     rows = [tw for claim in data["claims"] for tw in claim["tweets"]]
     ids = {tw["tweet_id"] for tw in rows}
+    shared = json.loads(gzip.decompress((ROOT / "site/shared-110-scores.json.gz").read_bytes()))
+    ids.update(row["tweet_id"] for c in shared["claims"] for row in c["scored_post_views"])
     subject_experiments = json.loads((ROOT / "fixtures/archive/experimental_subject_scores.json").read_text())
     ids.update(
         post["tweet_id"] for experiment in subject_experiments.values()
@@ -201,7 +206,13 @@ def build(tweets, profiles, eligible):
                 if window := audit.get(channel):
                     primary[channel] = publish_window(claim, window, output, posts, names, eligible, channel=channel)
             claim["search_audit"] = primary
-    (output / "index.html").write_text(render_explorer_html(data), encoding="utf-8")
+    (output / "previous-study.html").write_text(render_explorer_html(data), encoding="utf-8")
+    public = hydrate_shared(shared, posts, parents, names, eligible)
+    (output / "explorer_data.json").write_text(
+        json.dumps(public, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+        encoding="utf-8",
+    )
+    (output / "index.html").write_text(render_shared_explorer(public), encoding="utf-8")
     print(f"Published evidence rows: {len(rows) - withheld}/{len(rows)}")
 
 
