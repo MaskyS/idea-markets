@@ -346,9 +346,36 @@ def test_calibration_bins_are_left_closed_and_keep_empty_bins():
     assert [b["n"] for b in market] == [1, 2, 0, 1, 1]
     assert market[1]["mean_forecast"] == pytest.approx(0.295)
     assert market[1]["observed_rate"] == pytest.approx(0.5)
-    assert market[2] == {"lo": 0.4, "hi": 0.6, "n": 0, "mean_forecast": None, "observed_rate": None}
+    assert market[2] == {
+        "lo": 0.4,
+        "hi": 0.6,
+        "n": 0,
+        "mean_forecast": None,
+        "observed_rate": None,
+        "band_lo": None,
+        "band_hi": None,
+    }
     assert [b["n"] for b in bins["archive"]] == [0, 0, 5, 0, 0]
     assert bins["archive"][2]["observed_rate"] == pytest.approx(0.6)
+
+
+@pytest.mark.parametrize(
+    ("n", "p", "band"),
+    [
+        # The binomial 5th and 95th percentiles of the count of YES, divided by n, as checked
+        # with exact fractions. Summing from (1 - p) ** n in floats underflows at n = 500.
+        (500, 0.9, (439 / 500, 461 / 500)),
+        (100, 0.496, (0.41, 0.58)),
+        (53, 0.08, (1 / 53, 8 / 53)),
+        (10, 0.3, (0.1, 0.5)),
+        (1, 1.0, (1.0, 1.0)),
+    ],
+)
+def test_calibration_band_is_the_middle_90_percent_at_the_mean_forecast(n, p, band):
+    claims = [claim(f"q{i}", i % 2, p, 0.5) for i in range(n)]
+    (filled,) = [b for b in study_results(claims)["calibration"]["market"] if b["n"]]
+    assert filled["n"] == n and filled["mean_forecast"] == pytest.approx(p)
+    assert (filled["band_lo"], filled["band_hi"]) == pytest.approx(band)
 
 
 def test_archive_closer_splits_by_contributing_posts():

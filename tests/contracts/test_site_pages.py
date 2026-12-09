@@ -9,7 +9,7 @@ import pytest
 from idea_markets.report import shared_explorer, study_overview
 from idea_markets.report.consensus import DEFAULT_PARAMS
 from idea_markets.report.explorer import render_explorer_html
-from idea_markets.report.method import _ceiling, _example, render_method
+from idea_markets.report.method import METHOD_JS, _ceiling, _example, render_method
 from idea_markets.report.pages import write_site
 from idea_markets.report.search_matches import audit_filename, clean_title, render_matches
 from idea_markets.report.site_shell import SHELL_CSS, page
@@ -474,6 +474,30 @@ def test_method_page_without_reruns_or_checks_still_renders():
     bare = render_method({}, {})
     assert 'id="accuracy"' not in bare and 'id="release"' not in bare
     assert _method_data(bare)["voices"]
+
+
+def test_method_draws_only_the_calibration_bands_the_pipeline_supplies():
+    calibration = {
+        "market": [
+            {
+                "lo": 0.8,
+                "hi": 1.0,
+                "n": 500,
+                "mean_forecast": 0.9,
+                "observed_rate": 0.89,
+                "band_lo": 0.878,
+                "band_hi": 0.922,
+            }
+        ],
+        "archive": [],
+    }
+    html = render_method({**_results(), "calibration": calibration}, SUMMARY)
+    (b,) = _method_data(html)["calibration"]["market"]
+    assert (b["band_lo"], b["band_hi"]) == (0.878, 0.922)
+    # No band is computed in the browser.
+    assert "calibratedBand" not in METHOD_JS and "Math.pow" not in METHOD_JS
+    view = Page(html).visible
+    assert "if the questions in a group were independent and each resolved YES at the group's average chance" in view  # fmt: skip
 
 
 # ---------------------------------------------------------------- audit pages

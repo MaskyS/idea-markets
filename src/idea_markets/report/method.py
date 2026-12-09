@@ -530,7 +530,8 @@ def _accuracy(results: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
         calibration = f"""
   <h3 id="calibration">How often YES happened at each chance given</h3>
   <p>Questions are grouped by the chance of YES each source gave. A source whose chances were
-  right lands on the dashed line, and the grey bar shows where it would land 9 times in 10.</p>
+  right lands on the dashed line. The grey bar shows where it would land 9 times in 10 if the
+  questions in a group were independent and each resolved YES at the group's average chance.</p>
   <div class="mt-panels">{"".join(panels)}</div>"""
     skill = _map(results.get("skill"))
     has_skill = any(
@@ -1291,21 +1292,8 @@ METHOD_JS = r"""
 
   // ------------------------------------------------------------ calibration
 
-  // 5th and 95th percentiles of the share of YES among n questions that each had chance p.
-  function calibratedBand(n, p) {
-    const pp = Math.min(Math.max(p, 1e-9), 1 - 1e-9);
-    let mass = Math.pow(1 - pp, n);
-    let cdf = 0;
-    let lo = null;
-    for (let k = 0; k <= n; k++) {
-      if (k > 0) mass *= ((n - k + 1) / k) * (pp / (1 - pp));
-      cdf += mass;
-      if (lo === null && cdf >= 0.05) lo = k;
-      if (cdf >= 0.95) return [lo / n, k / n];
-    }
-    return [lo === null ? 0 : lo / n, 1];
-  }
-
+  // The grey bars are the pipeline's band_lo and band_hi; a bin without them gets no bar.
+  const banded = (b) => num(b.band_lo) && num(b.band_hi);
   const calibration = data.calibration || {};
   const calBins = (key) => (calibration[key] || []).filter(
     (b) => b && num(b.n) && b.n > 0 && num(b.mean_forecast) && num(b.observed_rate),
@@ -1319,9 +1307,8 @@ METHOD_JS = r"""
       const inner = size - m.left - m.right;
       const radius = d3.scaleSqrt().domain([0, largestBin]).range([0, 14]);
       const bins = calBins(key).map((b) => {
-        const [lo, hi] = num(b.band_lo) && num(b.band_hi) ? [b.band_lo, b.band_hi] : calibratedBand(b.n, b.mean_forecast);
         const rad = Math.max(3, radius(b.n));
-        return { ...b, band_lo: lo, band_hi: hi, rad, labelX: b.mean_forecast + (rad + 5) / inner };
+        return { ...b, rad, labelX: b.mean_forecast + (rad + 5) / inner };
       });
       host.append(Plot.plot({
         width: size, height: size, marginLeft: m.left, marginRight: m.right, marginTop: m.top, marginBottom: m.bottom, style,
@@ -1331,12 +1318,12 @@ METHOD_JS = r"""
         r: { type: "identity" },
         marks: [
           Plot.line([[0, 0], [1, 1]], { stroke: GUIDE, strokeDasharray: "4,4" }),
-          Plot.ruleX(bins, { x: "mean_forecast", y1: "band_lo", y2: "band_hi", stroke: RULE, strokeWidth: 10 }),
+          Plot.ruleX(bins.filter(banded), { x: "mean_forecast", y1: "band_lo", y2: "band_hi", stroke: RULE, strokeWidth: 10 }),
           Plot.dot(bins, {
             x: "mean_forecast", y: "observed_rate", r: "rad", fill: color, fillOpacity: 0.85, stroke: PAPER, strokeWidth: 1,
             channels: {
               Given: (d) => pct(d.mean_forecast), "Resolved YES": (d) => pct(d.observed_rate),
-              Questions: "n", "Expected range": (d) => `${pct(d.band_lo)}–${pct(d.band_hi)}`,
+              Questions: "n", "Expected range": (d) => (banded(d) ? `${pct(d.band_lo)}–${pct(d.band_hi)}` : "–"),
             },
             tip: { ...tipStyle, format: { x: false, y: false, r: false } },
           }),

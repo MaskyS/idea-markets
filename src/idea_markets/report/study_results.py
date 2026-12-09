@@ -16,6 +16,7 @@ from statistics import fmean, median
 from typing import Any
 
 import numpy as np
+from scipy.stats import binom
 
 from idea_markets.report.consensus import (
     DEFAULT_PARAMS,
@@ -38,6 +39,8 @@ BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 20260125
 CONFIDENCE = 0.95
 CALIBRATION_BINS = 5
+# Each calibration bin's expected range holds the middle 90% of outcomes.
+CALIBRATION_BAND = 0.90
 VENUE_LABELS = {"polymarket": "Polymarket", "kalshi": "Kalshi", "manifold": "Manifold"}
 # Topic names as every page writes them: sentence case, "and" for "&".
 DOMAIN_LABELS = {
@@ -351,8 +354,25 @@ def _by_checkpoint(claims: list[dict]) -> list[dict[str, Any]]:
     ]
 
 
+def _band(n: int, p: float) -> tuple[float, float]:
+    """The middle ``CALIBRATION_BAND`` of the share of YES among ``n`` questions.
+
+    Assumes the outcomes are independent and each is YES with chance ``p``. Each bound is a
+    binomial quantile (the smallest count of YES whose cumulative chance reaches the tail,
+    5% and 95% at a 90% band), divided by ``n``.
+    """
+    tail = (1 - CALIBRATION_BAND) / 2
+    lo, hi = binom.ppf([tail, 1 - tail], n, p)
+    return float(lo) / n, float(hi) / n
+
+
 def _calibration(rows: list[Observation]) -> dict[str, list[dict[str, Any]]]:
-    """Equal-width bins of chance of YES; each bin holds lo <= p < hi, the last also p = 1."""
+    """Equal-width bins of chance of YES; each bin holds lo <= p < hi, the last also p = 1.
+
+    ``band_lo`` and ``band_hi`` bound the share of YES a source with right chances would
+    show in that bin 90% of the time (see ``_band``), taking the bin's questions as
+    independent, each YES with the bin's mean forecast. Empty bins carry None.
+    """
     edges = [i / CALIBRATION_BINS for i in range(CALIBRATION_BINS + 1)]
     result = {}
     for source, column in (("market", 2), ("archive", 1)):
@@ -360,16 +380,21 @@ def _calibration(rows: list[Observation]) -> dict[str, list[dict[str, Any]]]:
         for row in rows:
             p = row[column]
             bins[min(max(bisect_right(edges, p) - 1, 0), CALIBRATION_BINS - 1)].append((p, row[0]))
-        result[source] = [
-            {
-                "lo": edges[i],
-                "hi": edges[i + 1],
-                "n": len(members),
-                "mean_forecast": fmean(p for p, _ in members) if members else None,
-                "observed_rate": fmean(y for _, y in members) if members else None,
-            }
-            for i, members in enumerate(bins)
-        ]
+        result[source] = []
+        for i, members in enumerate(bins):
+            mean = fmean(p for p, _ in members) if members else None
+            band_lo, band_hi = _band(len(members), mean) if members else (None, None)
+            result[source].append(
+                {
+                    "lo": edges[i],
+                    "hi": edges[i + 1],
+                    "n": len(members),
+                    "mean_forecast": mean,
+                    "observed_rate": fmean(y for _, y in members) if members else None,
+                    "band_lo": band_lo,
+                    "band_hi": band_hi,
+                }
+            )
     return result
 
 
