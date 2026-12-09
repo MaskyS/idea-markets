@@ -4,7 +4,12 @@ import numpy as np
 import pytest
 
 from idea_markets.report.consensus import epoch_ms, pool, published
-from idea_markets.report.study_results import BOOTSTRAP_DRAWS, _family_means, study_results
+from idea_markets.report.study_results import (
+    BOOTSTRAP_DRAWS,
+    _family_means,
+    domain_label,
+    study_results,
+)
 
 
 def claim(qid, y, market, archive, *, authors=1, posts=2, label="T-7d", family=None):
@@ -45,7 +50,7 @@ def test_flipped_winner_counts_archive_closer_with_market_on_wrong_side():
         "id": "flip",
         "title": "Question flip",
         "domain": "test",
-        "domain_label": "test",
+        "domain_label": "Test",
         "y": 1,
         "p_market": 0.30,
         "p_archive": 0.55,
@@ -53,6 +58,7 @@ def test_flipped_winner_counts_archive_closer_with_market_on_wrong_side():
         "p_outcome_archive": 0.55,
         "n_authors": 1,
         "n_contributing_posts": 2,
+        "after_release": False,
     }
     assert easy["p_outcome_market"] == pytest.approx(0.90)
     assert easy["p_outcome_archive"] == pytest.approx(0.60)
@@ -177,6 +183,58 @@ def test_domain_and_venue_rows_carry_a_label_and_a_family_interval():
         assert row["diff_hi"] == pytest.approx(0.36 - 0.09)  # family B alone
 
 
+def test_domain_and_venue_rows_carry_the_chance_given_to_what_happened():
+    claims = two_families()
+    for item in claims:
+        item["venues"] = [{"platform": "kalshi", "is_exact": True, "y": item["y"]}]
+        item["headline"]["venue_p"] = {"kalshi": item["headline"]["p_market"]}
+    results = study_results(claims)
+    for row in (results["domains"]["test"], results["venues"]["kalshi"], results["headline"]):
+        # Family A gives what happened 90% (markets) and 50%; family B 40% and 70%.
+        assert row["market_mean_p_outcome"] == pytest.approx((3 * 0.9 + 0.4) / 4)
+        assert row["archive_mean_p_outcome"] == pytest.approx((3 * 0.5 + 0.7) / 4)
+        assert row["archive_minus_market_p_outcome"] == pytest.approx(0.55 - 0.775)
+        # Resampling whole families: family A alone, then family B alone.
+        assert row["archive_minus_market_p_outcome_lo"] == pytest.approx(0.5 - 0.9)
+        assert row["archive_minus_market_p_outcome_hi"] == pytest.approx(0.7 - 0.4)
+        assert row["market_mean_p_outcome_lo"] == pytest.approx(0.4)
+        assert row["market_mean_p_outcome_hi"] == pytest.approx(0.9)
+        assert row["archive_mean_p_outcome_lo"] == pytest.approx(0.5)
+        assert row["archive_mean_p_outcome_hi"] == pytest.approx(0.7)
+    assert json.loads(json.dumps(results, allow_nan=False)) == results
+
+
+def test_one_family_has_chance_figures_but_no_intervals():
+    results = study_results([claim("only", 1, 0.8, 0.6)])
+    row = results["domains"]["test"]
+    assert row["market_mean_p_outcome"] == pytest.approx(0.8)
+    assert row["archive_minus_market_p_outcome"] == pytest.approx(-0.2)
+    assert row["archive_minus_market_p_outcome_lo"] is None
+    assert row["archive_minus_market_p_outcome_hi"] is None
+
+
+@pytest.mark.parametrize(
+    ("key", "label", "expected"),
+    [
+        ("macro_finance", "Macro & Fed", "Fed and economy"),
+        ("us_politics", "US Politics", "US politics"),
+        ("ai_ml", None, "AI and models"),
+        ("bio_tech", "Bio & Tech", "Bio and tech"),
+        ("space_travel", None, "Space travel"),
+    ],
+)
+def test_topic_names_are_sentence_case(key, label, expected):
+    assert domain_label(key, label) == expected
+
+
+def test_topic_rows_use_sentence_case_names():
+    item = claim("q", 1, 0.8, 0.6)
+    item.update(domain="science_health", domain_label="Science & Health")
+    results = study_results([item])
+    assert results["domains"]["science_health"]["label"] == "Science and health"
+    assert results["synthesis"]["per_question"][0]["domain_label"] == "Science and health"
+
+
 @pytest.mark.parametrize(
     "claims",
     [
@@ -240,6 +298,32 @@ def test_by_checkpoint_runs_in_time_order_on_pairs_priced_at_each_label():
     assert late["market_skill"] == pytest.approx(1 - 0.01 / 0.25)
     assert headline["median_days_before"] is None
     assert headline["archive_mean_p_outcome"] == pytest.approx((0.6 + 0.6) / 2)
+    assert (early["clock"], early["life_share"], early["days"]) == ("life", 0.25, None)
+    assert (headline["clock"], headline["life_share"], headline["days"]) == ("days", None, 7.0)
+    # Two questions from two families: the interval runs between the one-question figures.
+    assert early["n_families"] == 2
+    assert early["market_mean_p_outcome_lo"] == pytest.approx(0.6)
+    assert early["market_mean_p_outcome_hi"] == pytest.approx(0.6)
+    assert late["market_mean_p_outcome_lo"] is None  # one family priced at 90% of life
+
+
+def test_by_checkpoint_puts_life_shares_first_then_days_from_most_to_fewest():
+    item = claim("weekly", 1, 0.8, 0.6)
+    labels = ["T-7d", "T-21d", "75% life", "T-14d", "25% life", "later"]
+    item["checkpoints"] = [
+        checkpoint(label, "2026-01-01T00:00:00+00:00", 0.7, 0.5) for label in labels
+    ]
+    rows = study_results([item])["by_checkpoint"]
+    assert [row["label"] for row in rows] == [
+        "25% life",
+        "75% life",
+        "T-21d",
+        "T-14d",
+        "T-7d",
+        "later",
+    ]
+    assert [row["days"] for row in rows[2:5]] == [21.0, 14.0, 7.0]
+    assert rows[-1]["clock"] is None
 
 
 def test_calibration_bins_are_left_closed_and_keep_empty_bins():
@@ -378,3 +462,108 @@ def test_default_preset_reproduces_the_published_tweet_consensus():
     assert rows["moderate"]["archive_brier"] == pytest.approx((0.4227**2 + 0.4457**2) / 2)
     assert rows["raw"]["archive_brier"] == pytest.approx((0.3475**2 + 0.4137**2) / 2)
     assert json.loads(json.dumps(results, allow_nan=False)) == results
+
+
+DAY_MS = 86_400_000
+
+
+def day(n):
+    return f"2026-01-{1 + n:02d}T00:00:00+00:00"
+
+
+def post(tid, created, rel):
+    return {
+        "tweet_id": tid,
+        "account_id": f"account-{tid}",
+        "created_at": created,
+        "conversation_id": tid,
+        "is_thread_child": False,
+        "rel": rel,
+        "own_forecast_prob": 0.9,
+        "primary_evidence_prob": 0.0,
+        "cond": 0.0,
+        "direction": 0.5,
+        "context_tier": 1,
+    }
+
+
+def life_claim():
+    """Ten days from opening to the outcome becoming clear, one venue, two scored dates."""
+    start = epoch_ms(day(0))
+    quotes = [
+        [start, 0.40, start + 3 * DAY_MS],  # holds for three days
+        [start + 5 * DAY_MS, 0.60, start + 6 * DAY_MS],
+    ]
+    week = {
+        **checkpoint("T-7d", day(3), 0.40, 0.50),
+        "n_authors": 0,
+        "clean": True,
+        "tweets": [],
+    }
+    half = {
+        **checkpoint("50% life", day(5), 0.60, 0.55),
+        "n_authors": 1,
+        "tweets": [post("counted", day(2), 0.9), post("off-topic", day(1), 0.1)],
+    }
+    return {
+        **claim("life", 1, 0.40, 0.50),
+        "title": "Will it happen?  (Cuts)",
+        "domain": "macro_finance",
+        "domain_label": "Macro & Fed",
+        "open_ts": day(0),
+        "t_star": day(10),
+        "venues": [
+            {
+                "platform": "polymarket",
+                "grade": "anchor",
+                "is_exact": True,
+                "y": 1,
+                "quotes": quotes,
+            },
+            # Not the same rules: left out of the average.
+            {
+                "platform": "manifold",
+                "is_exact": False,
+                "y": 1,
+                "quotes": [[start, 0.99, start + DAY_MS]],
+            },
+        ],
+        "headline": week,
+        "checkpoints": [half, week],
+    }
+
+
+def test_series_draws_each_question_on_its_market_life():
+    (entry,) = study_results([life_claim()])["series"]
+    assert entry == {
+        "id": "life",
+        "title": "Will it happen?",
+        "domain": "macro_finance",
+        "domain_label": "Fed and economy",
+        "y": 1,
+        "after_release": True,
+        "people": 0,
+        "week": 300,
+        # 40% until the quote lapses, held until the 60% quote, which holds to the end.
+        "market": [[0, 400], [500, 600], [1000, 600]],
+        "tc": [[300, 500, 0], [500, 550, 1]],
+        # Only the on-topic post counted; it was written two days in.
+        "posts": [200],
+    }
+
+
+def test_series_keeps_the_scored_market_price_at_scored_dates():
+    item = life_claim()
+    item["checkpoints"][0]["p_market"] = 0.65
+    (entry,) = study_results([item])["series"]
+    assert [500, 650] in entry["market"]
+
+
+def test_series_skips_questions_without_a_market_life():
+    assert study_results([claim("no-dates", 1, 0.8, 0.6)])["series"] == []
+
+
+def test_pool_names_the_posts_that_counted():
+    posts = [post("counted", day(2), 0.9), post("off-topic", day(1), 0.1)]
+    assert pool(posts, epoch_ms(day(5)))["counted"] == ["counted"]
+    assert pool([], epoch_ms(day(5)))["counted"] == []
