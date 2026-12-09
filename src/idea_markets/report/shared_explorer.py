@@ -12,8 +12,9 @@ draws the timelines, filters and sorts the rows, and renders the question view.
 
 Every figure the page states comes from the pipeline: the study synthesis for the list, and each
 scored checkpoint for the question view. This module only reshapes those figures, works out
-each post's share of the tweet consensus with the published settings, and samples venue prices
-for drawing. The browser never recomputes a published number.
+each post's share of the tweet consensus with the published settings, samples venue prices for
+drawing, and takes each venue's and the market's exact as-of price, by the pipeline's rule, at
+every date the reader can land on. The browser never recomputes a published number.
 """
 
 from __future__ import annotations
@@ -21,7 +22,6 @@ from __future__ import annotations
 import json
 import math
 import re
-from bisect import bisect_right
 from datetime import UTC, datetime
 from functools import cache
 from html import escape
@@ -30,7 +30,13 @@ from typing import Any
 from urllib.parse import urlencode
 
 from idea_markets.report.search_matches import audit_filename
-from idea_markets.report.study_results import TIE_EPS, with_study_results
+from idea_markets.report.study_results import (
+    TIE_EPS,
+    _market_at,
+    _price_at,
+    _prices,
+    with_study_results,
+)
 from idea_markets.report.tokens import TOKENS_CSS
 
 __all__ = [
@@ -104,7 +110,8 @@ _ACT_REASONS = {
     "already_decided": "Says it had already happened",
     "market_relay": "Repeats market odds",
 }
-# Venues with more quotes than this are sampled on an even grid for drawing.
+# Venues with more quotes than this are drawn from an even sample (plus the dates the reader can
+# land on, where every price is exact).
 _SERIES_POINTS = 240
 
 
@@ -225,15 +232,13 @@ def _venue_urls() -> dict[str, str]:
 
 
 def _venue_url(venue: dict[str, Any]) -> str | None:
-    """The venue's own market page. Never an API record."""
-    key = str(venue.get("listing_key") or "")
-    known = _venue_urls().get(key)
-    if known:
-        return known
-    platform, _, native = key.partition(":")
-    if platform == "kalshi" and native:
-        return f"https://kalshi.com/markets/{native.split('-')[0].lower()}"
-    return None
+    """The venue's own market page, as ``scripts/venue_urls.py`` looked it up. Never an API record.
+
+    No page is guessed for a listing it has not looked up: a Kalshi contract's page names its
+    event and the series slug, which only Kalshi's API gives, and a series page opens whichever
+    event is current rather than this one.
+    """
+    return _venue_urls().get(str(venue.get("listing_key") or "")) or None
 
 
 @cache
@@ -447,48 +452,71 @@ def _pooled_inputs(
 # ---------------------------------------------------------------- venue prices for drawing
 
 
-def _venue_series(venue: dict[str, Any], t0: int, t1: int, stops: list[int]) -> list[list]:
+def _bp(p: float | None) -> int | None:
+    return None if p is None else round(p * 10_000)
+
+
+def _landing(t0: int, t1: int, events: list[int | None], stops: list[int]) -> dict[int, int]:
+    """The minutes the reader can land on, each mapped to the moment it stands for.
+
+    These are every whole day since the market opened, the end of the chart, the events on it
+    (the outcome becoming clear, the resolution) and the scored dates. Clicks, hovering and the
+    arrow keys move the "as of" date between them, so every price the page states at a date is
+    an exact as-of price. A scored date is written last so it keeps its own moment.
+    """
+    marks = {round(day / 60_000): t0 + day for day in range(0, t1 - t0 + 1, _DAY_MS)}
+    for at in [t1, *events, *stops]:
+        if at is not None and t0 <= at <= t1:
+            marks[round((at - t0) / 60_000)] = at
+    return marks
+
+
+def _venue_series(venue: dict[str, Any], t0: int, t1: int, marks: dict[int, int]) -> list[list]:
     """Step points ``[minute, basis points or None]`` from t0 to t1.
 
-    Values at the scored dates equal the as-of price the pipeline scored. Noisy venues are
-    sampled on an even grid so the line stays readable; sparse venues keep every step.
+    At every minute in ``marks`` the value is the venue's exact as-of price at that mark's
+    moment: its last quote at or before then, or None once that quote no longer holds (the
+    pipeline's rule, so scored dates equal the price the pipeline scored). Sparse venues keep
+    every step, placed on the first whole minute it applies to, so they are exact at any
+    minute. Noisy venues are drawn from an even sample between the marks.
     """
-    quotes = venue.get("quotes")
-    if not isinstance(quotes, list):
-        points = [(_ms(pt.get("t")), _prob(pt.get("p"))) for pt in venue.get("curve") or []]
-        quotes = [[at, p, math.inf] for at, p in points if at is not None and p is not None]
-    quotes = sorted(quotes, key=lambda q: q[0])
-    starts = [q[0] for q in quotes]
+    prices = _prices(venue)
+    end = round((t1 - t0) / 60_000)
 
-    def as_of(at: int) -> float | None:
-        i = bisect_right(starts, at)
-        if not i:
-            return None
-        _, p, expiry = quotes[i - 1]
-        return p if at <= expiry else None
+    def first_minute(at: float) -> int:
+        return max(0, math.ceil((at - t0) / 60_000))
 
-    inside = [q for q in quotes if q[0] <= t1 and q[2] >= t0]
+    inside = [q for q in prices[1] if q[0] <= t1 and q[2] >= t0]
     if len(inside) <= _SERIES_POINTS:
-        times = {max(t0, int(q[0])) for q in inside}
-        times |= {int(q[2]) + 1 for q in inside if q[2] < t1}
+        minutes = {first_minute(q[0]) for q in inside}
+        minutes |= {first_minute(q[2] + 1) for q in inside if q[2] < t1}
     else:
-        step = (t1 - t0) / _SERIES_POINTS
-        times = {t0 + round(i * step) for i in range(_SERIES_POINTS + 1)}
-    values: dict[int, int | None] = {}
-    for at in sorted((times | {t0, t1}) - set(stops)):
-        if t0 <= at <= t1:
-            p = as_of(at)
-            values[round((at - t0) / 60_000)] = None if p is None else round(p * 10_000)
-    for at in stops:  # Written last so a scored date keeps its exact price.
-        p = as_of(at)
-        values[round((at - t0) / 60_000)] = None if p is None else round(p * 10_000)
+        minutes = {round(i * end / _SERIES_POINTS) for i in range(_SERIES_POINTS + 1)}
+    values = {m: _bp(_price_at(prices, t0 + m * 60_000)) for m in minutes if 0 <= m <= end}
+    for minute, at in marks.items():  # Written last: each mark keeps its own moment's price.
+        values[minute] = _bp(_price_at(prices, at))
     series: list[list] = []
-    stop_minutes = {round((at - t0) / 60_000) for at in stops}
     for minute in sorted(values):
-        if series and series[-1][1] == values[minute] and minute not in stop_minutes:
+        if series and series[-1][1] == values[minute] and minute != end:
             continue
         series.append([minute, values[minute]])
     return series
+
+
+def _market_marks(
+    venues: list[dict[str, Any]], marks: dict[int, int], scored: dict[int, float | None]
+) -> list[list]:
+    """``[minute, basis points or None]`` at every mark: the market price the pipeline scores.
+
+    That is the mean of the same-rules venues with a quote that still holds, else the anchor
+    venue (``study_results``). Scored dates keep the published ``p_market``.
+    """
+    legs = [_prices(v) for v in venues if v.get("is_exact") and v.get("outcome_consistent", True)]
+    anchor = next((_prices(v) for v in venues if v.get("grade") == "anchor"), None)
+    return [
+        [m, _bp(scored[m]) if m in scored else _bp(_market_at(legs, anchor, at))]
+        for m, at in sorted(marks.items())
+    ]
 
 
 # ---------------------------------------------------------------- page data
@@ -565,6 +593,9 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
             }
         )
     venues = claim.get("venues", [])
+    clear_at, resolved_at = (_ms(claim.get(k)) for k in ("t_star", "resolution_ts"))
+    marks = _landing(t0, t1, [clear_at, resolved_at], stamps)
+    scored = {stop["m"]: stop["pm"] for stop in stops}
     anchor = next((v for v in venues if v.get("grade") == "anchor"), None)
     anchor_label = PLATFORMS.get((anchor or {}).get("platform"), "original")
     markets = []
@@ -586,7 +617,7 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
                 "outcome": venue.get("outcome"),
                 "agrees": venue.get("outcome_consistent", True),
                 "volume": _volume(venue),
-                "s": _venue_series(venue, t0, t1, stamps),
+                "s": _venue_series(venue, t0, t1, marks),
             }
         )
     market_outcome = consensus_outcome = None
@@ -612,8 +643,9 @@ def _question(claim: dict[str, Any], row: dict[str, Any] | None) -> dict[str, An
         "audit": _audit_links(claim),
         "t0": t0,
         "end": minute(t1),
-        "clear": minute(_ms(claim.get("t_star")) or t1),
-        "resolved": minute(_ms(claim.get("resolution_ts")) or t1),
+        "clear": minute(clear_at or t1),
+        "resolved": minute(resolved_at or t1),
+        "asof": _market_marks(venues, marks, scored),
         "mo": market_outcome,
         "to": consensus_outcome,
         "n": people,
